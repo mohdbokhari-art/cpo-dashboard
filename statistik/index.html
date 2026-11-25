@@ -3402,12 +3402,12 @@ function applyFilters() {
     if (fKatPremis.length && !fKatPremis.includes(r.__katpremis)) return false;
     if (fJenisPremis.length && !fJenisPremis.includes(r.__jenispremis)) return false;
     if (fKatItem.length && !fKatItem.includes(r.__katitem)) return false;
-    if (fPengkelasan && r.__pengkelasan && r.__pengkelasan !== fPengkelasan) return false;
-    if (fPendaftaran && r.__statuspendaftaran && r.__statuspendaftaran !== fPendaftaran) return false;
-    if (fNotifikasi && r.__statusnotifikasi && r.__statusnotifikasi !== fNotifikasi) return false;
-    if (fSerbuan && r.__statusserbuan && r.__statusserbuan !== fSerbuan) return false;
+    if (fPengkelasan && r.__pengkelasan !== fPengkelasan) return false;
+    if (fPendaftaran && r.__statuspendaftaran !== fPendaftaran) return false;
+    if (fNotifikasi && r.__statusnotifikasi !== fNotifikasi) return false;
+    if (fSerbuan && r.__statusserbuan !== fSerbuan) return false;
     if (fTindakan && r.__tindakan !== fTindakan) return false;
-    if (fOnline && r.__online && r.__online !== fOnline) return false;
+    if (fOnline && r.__online !== fOnline) return false;
     if (fAgensi.length && !fAgensi.some(t => r.__agensi_f.some(a => a.toLowerCase().includes(t)))) return false;
     if (fNamaPremis.length && !fNamaPremis.some(t => r.__namapremis_lc.includes(t))) return false;
     if (fAlamat.length && !fAlamat.some(t => r.__alamat_lc.includes(t))) return false;
@@ -5452,7 +5452,7 @@ function scApplyState(state) {
   ['f-tahun','f-bulan','f-negeri','f-katitem'].forEach(id => {
     [...document.getElementById(id).options].forEach(o => o.selected = false);
   });
-  ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi'].forEach(id => {
+  ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan'].forEach(id => {
     document.getElementById(id).value = '';
   });
   ['katkhas','namaracun','namaproduk','namapremis','alamat','katpremis','jenispremis','agensi'].forEach(f => clearAllTags(f));
@@ -5483,7 +5483,7 @@ function scSummaryHTML(state) {
     'f-katitem':'Kat. Item','agensi':'Agensi',
     'f-statusserbuan':'Status Serbuan','f-online':'Jualan Online',
     'f-pengkelasan':'Pengkelasan','f-statuspendaftaran':'Status Pendaftaran',
-    'f-statusnotifikasi':'Status Notifikasi',
+    'f-statusnotifikasi':'Status Notifikasi','f-tindakan':'Tindakan',
     'katkhas':'Kat. Khas','namaracun':'Nama Racun','namaproduk':'Nama Produk',
     'namapremis':'Nama Premis','alamat':'Alamat',
     'katpremis':'Kat. Premis','jenispremis':'Jenis Premis'
