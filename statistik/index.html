@@ -2314,6 +2314,10 @@
           <div class="tag-suggestions" id="sug-jenispremis"></div>
         </div>
         <div class="filter-group">
+          <label class="filter-label">Nature of Business <small style="opacity:.6;font-weight:normal">(padan mana-mana yang dipilih)</small></label>
+          <select class="filter-select" id="f-nob" multiple onchange="applyFilters()"></select>
+        </div>
+        <div class="filter-group">
           <label class="filter-label">Status Serbuan</label>
           <select class="filter-select" id="f-statusserbuan" onchange="applyFilters()">
             <option value="">— Semua —</option>
@@ -2908,6 +2912,7 @@ function detectColumns(headers) {
     'No Rujukan Serbuan':'No Rujukan Serbuan',
     'Kategori Premis':'Kategori Premis',
     'Jenis Premis':'Jenis Premis',
+    'Nature of Business':'Nature of Business',
     'Nama Produk':'Nama Produk',
     'Kategori Item':'Kategori Item',
     'Pengkelasan Produk':'Pengkelasan Produk',
@@ -2938,6 +2943,11 @@ function detectColumns(headers) {
       if (trimmed === k || trimmed.startsWith(k)) COL[k] = h;
     });
   });
+  // Fallback: nama lajur Nature of Business mungkin sedikit berbeza (cth. "Nature Of Business (NOB)")
+  if (!COL['Nature of Business']) {
+    const nob = headers.find(h => /nature\s*of\s*business/i.test(String(h)));
+    if (nob) COL['Nature of Business'] = nob;
+  }
 }
 
 
@@ -3091,6 +3101,12 @@ function preprocessRow(row) {
   })();
   row.__katpremis = safeStr(row, 'Kategori Premis');
   row.__jenispremis = safeStr(row, 'Jenis Premis');
+  // Nature of Business: satu serbuan boleh ada >1 nilai, dipisahkan koma
+  row.__nob = (function() {
+    const raw = safeStr(row, 'Nature of Business');
+    if (!raw) return [];
+    return [...new Set(raw.split(',').map(s => s.trim()).filter(Boolean))];
+  })();
   row.__katitem = safeStr(row, 'Kategori Item');
   row.__pengkelasan = safeStr(row, 'Pengkelasan Produk');
   row.__statuspendaftaran = safeStr(row, 'Status Pendaftaran');
@@ -3295,6 +3311,18 @@ function buildFilters() {
   })();
   fillMultiSelect('f-negeri','Negeri');
   fillMultiSelect('f-katitem','Kategori Item');
+  // Nature of Business: pilihan = nilai unik selepas dipecahkan ikut koma
+  (function() {
+    const sel = document.getElementById('f-nob');
+    sel.innerHTML = '';
+    const s = new Set();
+    rawData.forEach(r => (r.__nob || []).forEach(v => s.add(v)));
+    [...s].sort((a,b) => a.localeCompare(b)).forEach(v => {
+      const opt = document.createElement('option');
+      opt.value = v; opt.textContent = v;
+      sel.appendChild(opt);
+    });
+  })();
   fillSingleSelect('f-pengkelasan','Pengkelasan Produk');
   fillSingleSelect('f-statuspendaftaran','Status Pendaftaran');
   fillSingleSelect('f-statusnotifikasi','Status Notifikasi Kosmetik');
@@ -3318,7 +3346,7 @@ function getSingle(id) { return document.getElementById(id).value; }
 function getText(id) { return document.getElementById(id).value.trim().toLowerCase(); }
 
 function resetFilters() {
-  ['f-tahun','f-negeri','f-katitem','f-bulan'].forEach(id => {
+  ['f-tahun','f-negeri','f-katitem','f-bulan','f-nob'].forEach(id => {
     const sel = document.getElementById(id);
     [...sel.options].forEach(o => o.selected = false);
   });
@@ -3338,6 +3366,7 @@ function applyFilters() {
   const fNegeri = getSelected('f-negeri');
   const fKatPremis = tagState.katpremis;
   const fJenisPremis = tagState.jenispremis;
+  const fNob = getSelected('f-nob');
   const fTindakan = getSingle('f-tindakan');
   const fSerbuan = getSingle('f-statusserbuan');
   const fOnline = getSingle('f-online');
@@ -3363,6 +3392,7 @@ function applyFilters() {
   if (fNegeri.length) countSerbuan++;
   if (fKatPremis.length) countSerbuan++;
   if (fJenisPremis.length) countSerbuan++;
+  if (fNob.length) countSerbuan++;
   if (fSerbuan) countSerbuan++;
   if (fOnline) countSerbuan++;
   if (fAgensi.length) countSerbuan++;
@@ -3401,6 +3431,7 @@ function applyFilters() {
     if (fNegeri.length && !fNegeri.includes(r.__negeri)) return false;
     if (fKatPremis.length && !fKatPremis.includes(r.__katpremis)) return false;
     if (fJenisPremis.length && !fJenisPremis.includes(r.__jenispremis)) return false;
+    if (fNob.length && !fNob.some(v => r.__nob.includes(v))) return false;
     if (fKatItem.length && !fKatItem.includes(r.__katitem)) return false;
     if (fPengkelasan && r.__pengkelasan !== fPengkelasan) return false;
     if (fPendaftaran && r.__statuspendaftaran !== fPendaftaran) return false;
@@ -5424,7 +5455,7 @@ function scSave(list) {
 }
 
 function scCaptureState() {
-  const multi = ['f-tahun','f-bulan','f-negeri','f-katitem'];
+  const multi = ['f-tahun','f-bulan','f-negeri','f-katitem','f-nob'];
   const single = ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan'];
   const tags = ['katkhas','namaracun','namaproduk','namapremis','alamat','katpremis','jenispremis','agensi'];
   const state = { multi:{}, single:{}, tags:{} };
@@ -5449,7 +5480,7 @@ function scIsEmpty(state) {
 
 function scApplyState(state) {
   // Reset all first
-  ['f-tahun','f-bulan','f-negeri','f-katitem'].forEach(id => {
+  ['f-tahun','f-bulan','f-negeri','f-katitem','f-nob'].forEach(id => {
     [...document.getElementById(id).options].forEach(o => o.selected = false);
   });
   ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan'].forEach(id => {
@@ -5480,7 +5511,7 @@ function scSummaryHTML(state) {
   const lines = [];
   const LABELS = {
     'f-tahun':'Tahun','f-bulan':'Bulan','f-negeri':'Negeri',
-    'f-katitem':'Kat. Item','agensi':'Agensi',
+    'f-katitem':'Kat. Item','f-nob':'Nature of Business','agensi':'Agensi',
     'f-statusserbuan':'Status Serbuan','f-online':'Jualan Online',
     'f-pengkelasan':'Pengkelasan','f-statuspendaftaran':'Status Pendaftaran',
     'f-statusnotifikasi':'Status Notifikasi','f-tindakan':'Tindakan',
