@@ -2517,6 +2517,42 @@
               </div>
             </div>
           </div>
+
+          <!-- TREND KATEGORI KHAS -->
+          <div class="charts-row" style="margin-top:12px;margin-bottom:0">
+            <div class="chart-panel" style="flex:1">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;gap:10px;flex-wrap:wrap">
+                <div class="panel-title" style="margin-bottom:0">TREND KATEGORI KHAS <span id="kk-trend-sub">nilai rampasan (RM) mengikut tahun</span></div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap">
+                  <select class="filter-select" id="kk-metric" onchange="updateKatKhasTrend()" style="height:auto;padding:6px 10px;font-size:11px;width:auto;min-width:160px;border-color:rgba(0,245,255,0.25)">
+                    <option value="harga">Nilai Rampasan (RM)</option>
+                    <option value="kuantiti">Kuantiti Rampasan</option>
+                    <option value="serbuan">Bilangan Serbuan</option>
+                    <option value="perkara">Bilangan Perkara</option>
+                  </select>
+                  <select class="filter-select" id="kk-topn" onchange="updateKatKhasTrend()" style="height:auto;padding:6px 10px;font-size:11px;width:auto;border-color:rgba(0,245,255,0.25)">
+                    <option value="5">Top 5</option>
+                    <option value="8" selected>Top 8</option>
+                    <option value="10">Top 10</option>
+                    <option value="15">Top 15</option>
+                    <option value="20">Top 20</option>
+                    <option value="999">Semua</option>
+                  </select>
+                  <select class="filter-select" id="kk-type" onchange="updateKatKhasTrend()" style="height:auto;padding:6px 10px;font-size:11px;width:auto;border-color:rgba(0,245,255,0.25)">
+                    <option value="rank">Ranking (bar mendatar)</option>
+                    <option value="line">Garis (trend)</option>
+                    <option value="bar">Bar menegak</option>
+                  </select>
+                </div>
+              </div>
+              <div class="chart-container" style="height:380px">
+                <canvas id="chart-katkhas-trend"></canvas>
+              </div>
+              <div style="margin-top:6px;font-size:10px;color:var(--text-muted);font-family:'Share Tech Mono',monospace">
+                Satu produk boleh ada lebih daripada satu kategori khas, jadi ia dikira dalam setiap kategori (jumlah antara kategori bertindih). Kosong, "-" dan "Tidak Berkaitan" dikecualikan.
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -2883,7 +2919,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 8.3&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 8.4&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -3127,6 +3163,29 @@ function preprocessRow(row) {
   row.__agensi = parseAgensi(safeStr(row, 'Agensi Lain Yang Terlibat'), safeStr(row, 'Nyatakan Agensi'));
   row.__agensi_f = row.__agensi.length ? row.__agensi : [AGENSI_NONE];
   row.__katkhas_lc = safeStr(row, 'Kategori Khas').toLowerCase();
+  // Senarai Kategori Khas (huruf asal) untuk graf trend — satu produk boleh ada banyak.
+  // Pisah ikut | ; koma atau baris baru (koma dalam kurungan tidak dipecahkan).
+  // Kosong, '-', '0' dan 'Tidak Berkaitan (Not Applicable)' dikecualikan.
+  row.__katkhas_list = (function() {
+    const raw = safeStr(row, 'Kategori Khas');
+    if (!raw) return [];
+    const parts = []; let cur = '', depth = 0;
+    for (const ch of raw) {
+      if (ch === '(') depth++;
+      else if (ch === ')') depth = Math.max(0, depth - 1);
+      if (depth === 0 && (ch === '|' || ch === ';' || ch === ',' || ch === '\n' || ch === '\r')) { parts.push(cur); cur = ''; }
+      else cur += ch;
+    }
+    parts.push(cur);
+    const out = new Set();
+    parts.forEach(p => {
+      const t = p.replace(/\s+/g, ' ').trim();
+      if (!t || t === '-' || t === '—' || t === '0') return;
+      if (/tidak\s*berkaitan|not\s*applicable/i.test(t)) return;
+      out.add(t);
+    });
+    return [...out];
+  })();
   row.__namaracun_lc = safeStr(row, 'Nama Racun').toLowerCase();
   row.__namaproduk_lc = safeStr(row, 'Nama Produk').toLowerCase();
   row.__namapremis_lc = safeStr(row, 'Nama Perniagaan / Syarikat').toLowerCase();
@@ -3473,6 +3532,7 @@ function applyFilters() {
   updateNegeriTable();
   requestAnimationFrame(updateCharts);
   requestAnimationFrame(updateAgensiCharts);
+  requestAnimationFrame(updateKatKhasTrend);
   requestAnimationFrame(updateKpiObb);
   scheduleHeatmapUpdate();
   if (currentMapView === 'poskod') updatePoskodMap();
@@ -3627,6 +3687,7 @@ function toggleVsec(id) {
     // Update charts bila trend section dibuka
     if (id === 'trend' && typeof updateCharts === 'function') {
       setTimeout(updateCharts, 50);
+      setTimeout(updateKatKhasTrend, 60);
     }
   } else {
     body.classList.remove('open');
@@ -3720,6 +3781,149 @@ function updateCharts() {
     charts.kategori.data.datasets[0].data = katVals;
     charts.kategori.update('none');
   }
+}
+
+// ─────────────────────────────────────────────
+// TREND KATEGORI KHAS (mengikut tahun)
+// ─────────────────────────────────────────────
+function updateKatKhasTrend() {
+  const canvas = document.getElementById('chart-katkhas-trend');
+  if (!canvas) return;
+  const metric = document.getElementById('kk-metric').value;
+  const topN   = parseInt(document.getElementById('kk-topn').value, 10) || 8;
+  const type   = document.getElementById('kk-type').value;
+  const META = {
+    harga:    { sub: 'nilai rampasan (RM) mengikut tahun',   fmt: v => 'RM ' + Math.round(v).toLocaleString('ms-MY') },
+    kuantiti: { sub: 'kuantiti rampasan mengikut tahun',     fmt: v => Math.round(v).toLocaleString('ms-MY') },
+    serbuan:  { sub: 'bilangan serbuan mengikut tahun',      fmt: v => v.toLocaleString('ms-MY') },
+    perkara:  { sub: 'bilangan perkara mengikut tahun',      fmt: v => v.toLocaleString('ms-MY') }
+  };
+  const cfg = META[metric];
+  document.getElementById('kk-trend-sub').textContent = cfg.sub + (type === 'rank' ? ' · disusun tertinggi → terendah' : '');
+
+  // kh → tahun → { harga, kuantiti, perkara, set }
+  const agg = {}; const yearSet = new Set();
+  (filteredData || []).forEach(r => {
+    const yr = r.__tahun;
+    if (!yr || !r.__katkhas_list || !r.__katkhas_list.length) return;
+    yearSet.add(yr);
+    const ruj = r.__rujukan;
+    r.__katkhas_list.forEach(kh => {
+      if (!agg[kh]) agg[kh] = {};
+      if (!agg[kh][yr]) agg[kh][yr] = { harga: 0, kuantiti: 0, perkara: 0, set: new Set() };
+      const a = agg[kh][yr];
+      a.harga += r.__harga_num; a.kuantiti += r.__kuantiti_num;
+      if (r.__nama_produk) a.perkara += 1;
+      if (ruj) a.set.add(ruj);
+    });
+  });
+  const years = [...yearSet].sort();
+  const val = (kh, yr) => { const a = agg[kh] && agg[kh][yr]; if (!a) return 0; return metric === 'serbuan' ? a.set.size : a[metric]; };
+  const ranked = Object.keys(agg)
+    .map(kh => ({ kh, total: years.reduce((s, y) => s + val(kh, y), 0) }))
+    .filter(x => x.total > 0)
+    .sort((a, b) => b.total - a.total).slice(0, topN);
+
+  const PALETTE = ['#00f5ff','#0084ff','#b000ff','#00ff88','#ff6b00','#ffe600','#ff0090','#5580a0','#7cf5c4','#ff9fb2','#a3a3ff','#ffc266','#66d9ff','#d9ff66','#c78bff'];
+  const short = s => s.split(' (')[0];
+  const AXIS = { color: '#5580a0', font: { size: 10, family: "'Share Tech Mono'" } };
+  const GRID = { color: 'rgba(0,132,255,0.06)' };
+  const tickFmt = v => v >= 1e6 ? (v/1e6).toFixed(1)+'M' : v >= 1e3 ? (v/1e3).toFixed(0)+'K' : v;
+  const TT = { backgroundColor: 'rgba(6,14,26,0.95)', titleColor: '#00f5ff', bodyColor: '#e0f4ff', borderColor: '#0084ff', borderWidth: 1 };
+
+  // Tinggi kontena ikut bilangan bar (mod ranking)
+  const wrap = canvas.parentElement;
+  wrap.style.height = (type === 'rank') ? Math.max(380, ranked.length * 28 + 70) + 'px' : '380px';
+
+  if (charts.katkhasTrend) { charts.katkhasTrend.destroy(); charts.katkhasTrend = null; }
+
+  if (type === 'rank') {
+    // Ranking mendatar: tertinggi di atas. Bar dipecah ikut tahun (satu tahun = satu warna).
+    const totals = ranked.map(x => x.total);
+    const grand = totals.reduce((s, v) => s + v, 0);
+    const yearColors = ['#00f5ff','#0084ff','#b000ff','#00ff88','#ff6b00','#ffe600'];
+    // Satu tahun: setiap kategori warna sendiri (berwarna-warni). Berbilang tahun: warna ikut tahun.
+    const catColor = i => i < PALETTE.length ? PALETTE[i] : `hsl(${(i * 47) % 360},85%,60%)`;
+    const datasets = (years.length === 1)
+      ? [{ label: years[0], data: ranked.map(x => val(x.kh, years[0])),
+           backgroundColor: ranked.map((_, i) => catColor(i) + 'cc'),
+           borderColor: ranked.map((_, i) => catColor(i)), borderWidth: 1, borderRadius: 4 }]
+      : years.map((y, yi) => {
+          const c = yearColors[yi % yearColors.length];
+          return { label: y, data: ranked.map(x => val(x.kh, y)),
+            backgroundColor: c + 'cc', borderColor: c, borderWidth: 1, borderRadius: 3 };
+        });
+    const valueLabels = {
+      id: 'kkValueLabels',
+      afterDatasetsDraw(chart) {
+        const { ctx } = chart; const metaLast = chart.getDatasetMeta(chart.data.datasets.length - 1);
+        ctx.save(); ctx.fillStyle = '#e0f4ff'; ctx.font = "10px 'Share Tech Mono'"; ctx.textBaseline = 'middle';
+        // hujung sebenar bar bertindan = nilai maksimum paksi x bagi baris itu
+        const xs = chart.scales.x;
+        totals.forEach((t, i) => {
+          const el = metaLast.data[i]; if (!el) return;
+          const x = xs.getPixelForValue(t);
+          ctx.fillText(cfg.fmt(t), x + 6, el.y);
+        });
+        ctx.restore();
+      }
+    };
+    charts.katkhasTrend = new Chart(canvas.getContext('2d'), {
+      type: 'bar',
+      data: { labels: ranked.map(x => short(x.kh)), datasets },
+      plugins: [valueLabels],
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        layout: { padding: { right: 90 } },
+        interaction: { mode: 'nearest', intersect: true },
+        plugins: {
+          legend: { display: years.length > 1, position: 'top', labels: { color: '#8fb3d1', boxWidth: 10, font: { family: "'Share Tech Mono'", size: 10 } } },
+          tooltip: Object.assign({}, TT, { callbacks: {
+            title: items => items.length ? ranked[items[0].dataIndex].kh : '',
+            label: c => ` ${c.dataset.label}: ${cfg.fmt(c.parsed.x)}`,
+            afterBody: items => {
+              const t = totals[items[0].dataIndex];
+              return [`Jumlah: ${cfg.fmt(t)}`, `Kongsi (antara kategori dipaparkan): ${grand ? (t / grand * 100).toFixed(1) : 0}%`];
+            }
+          }})
+        },
+        scales: {
+          x: { stacked: true, beginAtZero: true, ticks: Object.assign({ callback: tickFmt }, AXIS), grid: GRID },
+          y: { stacked: true, ticks: { color: '#e0f4ff', font: { size: 10, family: "'Share Tech Mono'" } }, grid: { display: false } }
+        }
+      }
+    });
+    return;
+  }
+
+  const datasets = ranked.map((x, i) => {
+    const c = PALETTE[i % PALETTE.length];
+    return {
+      label: short(x.kh), fullLabel: x.kh, data: years.map(y => val(x.kh, y)),
+      borderColor: c, backgroundColor: type === 'bar' ? c + '66' : c + '22',
+      borderWidth: type === 'bar' ? 1 : 2, pointBackgroundColor: c,
+      pointRadius: 5, pointHoverRadius: 7, tension: 0.3, fill: false, borderRadius: 3
+    };
+  });
+  charts.katkhasTrend = new Chart(canvas.getContext('2d'), {
+    type: type,
+    data: { labels: years, datasets },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      interaction: { mode: 'nearest', intersect: false },
+      plugins: {
+        legend: { position: 'bottom', labels: { color: '#8fb3d1', boxWidth: 10, font: { family: "'Share Tech Mono'", size: 9 } } },
+        tooltip: Object.assign({}, TT, { callbacks: {
+          title: items => items.length ? (items[0].dataset.fullLabel + ' — ' + items[0].label) : '',
+          label: c => ' ' + cfg.fmt(c.parsed.y)
+        }})
+      },
+      scales: {
+        x: { ticks: AXIS, grid: GRID },
+        y: { beginAtZero: true, ticks: Object.assign({ callback: tickFmt }, AXIS), grid: GRID }
+      }
+    }
+  });
 }
 
 // Label negeri: buang awalan 'NEGERI ' kecuali Negeri Sembilan (NEGERI ialah sebahagian nama)
