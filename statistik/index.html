@@ -2645,6 +2645,16 @@
             </div>
           </div>
 
+          <!-- ROW 3: Ranking negeri — serbuan bersama agensi luar -->
+          <div class="charts-row" style="margin-top:12px;margin-bottom:0">
+            <div class="chart-panel" style="flex:1">
+              <div class="panel-title">RANKING NEGERI: SERBUAN BERSAMA AGENSI LUAR <span>bilangan serbuan unik (1 No Rujukan = 1, tak kira berapa agensi)</span></div>
+              <div class="chart-container" style="height:420px">
+                <canvas id="chart-agensi-negeri"></canvas>
+              </div>
+            </div>
+          </div>
+
         </div>
       </div>
     </div>
@@ -3723,11 +3733,13 @@ function updateAgensiCharts() {
   const serbuanAgensiMap = {};
   const agensiCount = {};
   const agensiSeen  = new Set();
+  const rujNegeri   = {};   // rujukan → negeri (untuk ranking negeri)
 
   fd.forEach(r => {
     const ruj = String(r[COL['No Rujukan Serbuan']]||'').trim();
     if (!ruj) return;
     if (!serbuanAgensiMap[ruj]) serbuanAgensiMap[ruj] = new Set();
+    if (!rujNegeri[ruj]) rujNegeri[ruj] = r.__negeri || '(Tiada Negeri)';
 
     (r.__agensi_f || [AGENSI_NONE]).forEach(ag => {
       if (ag === AGENSI_NONE) return;
@@ -3880,6 +3892,66 @@ function updateAgensiCharts() {
       charts.agensiTaburan.update('none');
     }
   }
+
+  // ── Ranking negeri: bilangan serbuan unik yang libat agensi luar
+  // 1 No Rujukan = 1 serbuan, walaupun libat ramai agensi (PDRM + Kastam + ... = tetap 1)
+  const negeriCount = {};   // negeri → bilangan serbuan bersama agensi
+  const negeriAg    = {};   // negeri → { agensi: bilangan serbuan }
+  semuaRuj.forEach(ruj => {
+    const ags = serbuanAgensiMap[ruj];
+    if (!ags.size) return;
+    const ng = rujNegeri[ruj];
+    negeriCount[ng] = (negeriCount[ng] || 0) + 1;
+    if (!negeriAg[ng]) negeriAg[ng] = {};
+    ags.forEach(a => { negeriAg[ng][a] = (negeriAg[ng][a] || 0) + 1; });
+  });
+  const ngSorted = Object.entries(negeriCount).sort((a,b) => b[1]-a[1] || a[0].localeCompare(b[0]));
+  const ngLabels = ngSorted.map(e => e[0]);
+  const ngVals   = ngSorted.map(e => e[1]);
+  const ngBg  = ngVals.map((_,i) => i === 0 ? 'rgba(0,255,136,0.45)' : 'rgba(0,255,136,0.22)');
+  const ngBdr = ngVals.map((_,i) => i === 0 ? '#00ff88' : '#00c978');
+
+  const ctx4 = document.getElementById('chart-agensi-negeri');
+  if (ctx4) {
+    if (!charts.agensiNegeri) {
+      charts.agensiNegeri = new Chart(ctx4.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: ngLabels,
+          datasets: [{ label: 'Serbuan bersama agensi luar', data: ngVals,
+            backgroundColor: ngBg, borderColor: ngBdr, borderWidth: 1, borderRadius: 4 }]
+        },
+        options: {
+          indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor:'rgba(6,14,26,0.95)', titleColor:'#00f5ff', bodyColor:'#e0f4ff', borderColor:'#0084ff', borderWidth:1,
+              callbacks: {
+                label: c => ` ${c.parsed.x.toLocaleString('ms-MY')} serbuan bersama agensi luar`,
+                afterBody: items => {
+                  const ng = items[0].label;
+                  const top = Object.entries((window.__negeriAg || {})[ng] || {}).sort((a,b) => b[1]-a[1]).slice(0,5);
+                  return top.length ? ['', 'Agensi terlibat:'].concat(top.map(([a,n]) => `  ${a}: ${n}`)) : [];
+                }
+              }
+            }
+          },
+          scales: {
+            x: { beginAtZero: true, ticks:{ color:'#5580a0', precision:0, font:{size:10,family:"'Share Tech Mono'"} }, grid:{color:'rgba(0,132,255,0.06)'} },
+            y: { ticks:{ color:'#e0f4ff', font:{size:10,family:"'Share Tech Mono'"} }, grid:{color:'rgba(0,132,255,0.06)'} }
+          }
+        }
+      });
+    } else {
+      charts.agensiNegeri.data.labels = ngLabels;
+      charts.agensiNegeri.data.datasets[0].data = ngVals;
+      charts.agensiNegeri.data.datasets[0].backgroundColor = ngBg;
+      charts.agensiNegeri.data.datasets[0].borderColor = ngBdr;
+      charts.agensiNegeri.update('none');
+    }
+  }
+  window.__negeriAg = negeriAg;   // untuk tooltip
 }
 
 // ─────────────────────────────────────────────
