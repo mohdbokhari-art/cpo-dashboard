@@ -3722,6 +3722,12 @@ function updateCharts() {
   }
 }
 
+// Label negeri: buang awalan 'NEGERI ' kecuali Negeri Sembilan (NEGERI ialah sebahagian nama)
+function negeriLabel(n) {
+  const s = String(n || '');
+  return s === 'NEGERI SEMBILAN' ? s : s.replace(/^NEGERI /, '');
+}
+
 // ─────────────────────────────────────────────
 // AGENSI CHARTS
 // ─────────────────────────────────────────────
@@ -3997,7 +4003,7 @@ function updateNegeriTable() {
   tbody.innerHTML = sorted.map(([n, val], i) => `
     <tr>
       <td style="color:var(--text-muted);font-family:'Share Tech Mono',monospace;font-size:11px">${i+1}</td>
-      <td style="font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${n}">${n.replace('NEGERI ','').replace('WP ','WP ')}</td>
+      <td style="font-size:12px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${n}">${negeriLabel(n)}</td>
       <td><span class="bar-num" style="background:${barColor};-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-family:'Share Tech Mono',monospace;font-size:11px">${cfg.fmt(val)}</span></td>
       <td><div class="bar-cell"><div class="bar-fill" style="width:${Math.round(val/max*120)}px;background:${barColor};box-shadow:none"></div></div></td>
     </tr>
@@ -4928,7 +4934,7 @@ function buildAnalysisHTML() {
   if (Number(onlinePct) > 20) alerts.push({ cls:'alert-item', icon:'🌐', text:`Kadar serbuan berkaitan jualan <strong>online mencapai ${onlinePct}%</strong> daripada jumlah serbuan. Pemantauan platform e-dagang perlu dipertingkatkan.` });
   if (Number(successRate) < 70) alerts.push({ cls:'warn-item', icon:'⚠️', text:`Kadar kejayaan serbuan adalah <strong>${successRate}%</strong>. Penambahbaikan dalam perisikan dan perancangan operasi disyorkan.` });
   if (topKH.length > 0) alerts.push({ cls:'alert-item', icon:'💊', text:`Kategori khas paling kerap: <strong>${topKH[0][0]}</strong> (${topKH[0][1].toLocaleString('ms-MY')} rekod). Fokus penguatkuasaan pada kategori ini perlu diutamakan.` });
-  if (topNegeri.length > 0) alerts.push({ cls:'warn-item', icon:'📍', text:`Negeri <strong>${topNegeri[0][0].replace('NEGERI ','')}</strong> mencatatkan bilangan serbuan tertinggi (<strong>${topNegeri[0][1].toLocaleString('ms-MY')}</strong> serbuan, RM ${topNegeri[0][2].toLocaleString('ms-MY')} nilai rampasan).` });
+  if (topNegeri.length > 0) alerts.push({ cls:'warn-item', icon:'📍', text:`Negeri <strong>${negeriLabel(topNegeri[0][0])}</strong> mencatatkan bilangan serbuan tertinggi (<strong>${topNegeri[0][1].toLocaleString('ms-MY')}</strong> serbuan, RM ${topNegeri[0][2].toLocaleString('ms-MY')} nilai rampasan).` });
   if (Number(avgNilai) > 50000) alerts.push({ cls:'alert-item', icon:'💰', text:`Nilai purata setiap serbuan adalah <strong>RM ${Number(avgNilai).toLocaleString('ms-MY')}</strong> — menunjukkan kes-kes berprofil tinggi memerlukan tindak lanjut rapi.` });
 
   const goodNews = [];
@@ -4969,8 +4975,8 @@ function buildAnalysisHTML() {
 
   <div class="analysis-section-title">🗺️ ANALISIS GEOGRAFI</div>
   <div class="insight-list">
-    ${topNegeri.map((n,i) => `<div class="insight-item info-item"><div class="insight-icon">${['🥇','🥈','🥉'][i]}</div><div>Top ${i+1}: <strong>${n[0].replace('NEGERI ','')}</strong> — ${n[1].toLocaleString('ms-MY')} serbuan, nilai RM ${n[2].toLocaleString('ms-MY')}</div></div>`).join('')}
-    ${negeriSorted.length > 3 ? `<div class="insight-item warn-item"><div class="insight-icon">📉</div><div>Negeri dengan aktiviti paling rendah: <strong>${bottomNegeri.map(n=>n[0].replace('NEGERI ','')).join(', ')}</strong>. Perlu kajian sama ada kekurangan sumber atau rendahnya kehadiran perniagaan bermasalah.</div></div>` : ''}
+    ${topNegeri.map((n,i) => `<div class="insight-item info-item"><div class="insight-icon">${['🥇','🥈','🥉'][i]}</div><div>Top ${i+1}: <strong>${negeriLabel(n[0])}</strong> — ${n[1].toLocaleString('ms-MY')} serbuan, nilai RM ${n[2].toLocaleString('ms-MY')}</div></div>`).join('')}
+    ${negeriSorted.length > 3 ? `<div class="insight-item warn-item"><div class="insight-icon">📉</div><div>Negeri dengan aktiviti paling rendah: <strong>${bottomNegeri.map(n=>negeriLabel(n[0])).join(', ')}</strong>. Perlu kajian sama ada kekurangan sumber atau rendahnya kehadiran perniagaan bermasalah.</div></div>` : ''}
   </div>
 
   <div class="analysis-section-title">💊 ANALISIS PRODUK & KATEGORI</div>
@@ -5999,7 +6005,7 @@ function autoGenerateLaporanTajuk() {
 
   if (subjekArr.length) tajuk += ' Berkaitan ' + subjekArr.slice(0, 3).join(', ');
   if (fKatPremis.length) tajuk += ' di ' + fKatPremis.slice(0, 2).map(s => _titleCase(s)).join('/');
-  if (fNegeri.length === 1) tajuk += ', ' + _titleCase(fNegeri[0].replace('NEGERI ','').replace('WP ','WP '));
+  if (fNegeri.length === 1) tajuk += ', ' + _titleCase(negeriLabel(fNegeri[0]));
 
   if (fTahun.length) {
     const sorted = fTahun.slice().sort();
