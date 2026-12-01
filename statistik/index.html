@@ -233,7 +233,9 @@
     margin-top: 2px;
   }
 
-  .header-right { display: flex; align-items: center; gap: 20px; }
+  .header-right { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 4px; }
+  .source-label { display: none; font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--text-muted); text-align: right; max-width: 420px; overflow-wrap: anywhere; line-height: 1.4; }
+  .source-label b { color: var(--neon-cyan); font-weight: 400; }
 
   .live-indicator {
     display: flex; align-items: center; gap: 8px;
@@ -486,6 +488,12 @@
     text-transform: uppercase;
   }
 
+  .filter-label.has-mode { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: nowrap; white-space: nowrap; }
+  .mode-toggle { display: inline-flex; margin-left: auto; flex-shrink: 0; vertical-align: middle; border: 1px solid rgba(0,245,255,0.3); border-radius: 10px; overflow: hidden; }
+  .mode-toggle button { background: transparent; border: 0; border-right: 1px solid rgba(0,245,255,0.2); color: var(--text-muted); font-family: 'Share Tech Mono', monospace; font-size: 9px; letter-spacing: 0; padding: 2px 6px; cursor: pointer; }
+  .mode-toggle button:last-child { border-right: 0; }
+  .mode-toggle button:hover { color: var(--neon-cyan); }
+  .mode-toggle button.on { background: rgba(0,245,255,0.18); color: var(--neon-cyan); font-weight: 700; }
   .filter-select, .filter-input {
     background: rgba(0,0,0,0.4);
     border: 1px solid rgba(0,132,255,0.25);
@@ -904,7 +912,7 @@
   .filter-sub-panel {
     margin-bottom: 8px;
     overflow: hidden;
-    transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.3s ease;
+    transition: max-height 0.4s ease, opacity 0.3s ease, margin 0.3s ease, padding 0.3s ease, border-width 0.3s ease;
     max-height: 800px;
     opacity: 1;
   }
@@ -912,6 +920,9 @@
     max-height: 0 !important;
     opacity: 0;
     margin-bottom: 0;
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    border-width: 0 !important;
     pointer-events: none;
   }
   .filter-sub-label {
@@ -2114,16 +2125,17 @@
         <div class="live-dot"></div>
         <span id="row-count">—</span> REKOD
       </div>
+      <div class="source-label" id="source-label"></div>
     </div>
   </header>
 
   <!-- JSON CONVERTER & LOADER -->
   <div class="data-tab-row">
-    <button class="filter-tab-btn active" id="ftab-urusdata" onclick="toggleUrusData()" aria-expanded="true" title="Tunjuk / sembunyi alat muat naik &amp; tukar data">
+    <button class="filter-tab-btn inactive" id="ftab-urusdata" onclick="toggleUrusData()" aria-expanded="false" title="Tunjuk / sembunyi alat muat naik &amp; tukar data">
       <span class="ftab-dot"></span> 📁 URUS DATA
     </button>
   </div>
-  <div id="urusdata-panel">
+  <div id="urusdata-panel" style="display:none">
   <div class="tools-bar" id="tools-bar">
     <div class="tool-card" id="tool-parquet">
       <div class="tool-icon">🚀</div>
@@ -2296,7 +2308,7 @@
           <select class="filter-select" id="f-negeri" multiple onchange="applyFilters()"></select>
         </div>
         <div class="filter-group">
-          <label class="filter-label">Nature of Business <small style="opacity:.6;font-weight:normal">(padan mana-mana yang dipilih)</small></label>
+          <label class="filter-label has-mode">Nature of Business <span class="mode-toggle" id="mode-nob" title="ATAU = mana-mana satu · DAN = mesti ada semua · TEPAT = hanya yang dipilih, tiada yang lain"><button type="button" data-mode="atau" onclick="setFilterMode('nob','atau')">ATAU</button><button type="button" data-mode="dan" onclick="setFilterMode('nob','dan')">DAN</button><button type="button" data-mode="tepat" onclick="setFilterMode('nob','tepat')">TEPAT</button></span></label>
           <select class="filter-select" id="f-nob" multiple onchange="applyFilters()"></select>
         </div>
         <div class="filter-group">
@@ -2312,7 +2324,7 @@
           </select>
         </div>
         <div class="filter-group">
-          <label class="filter-label">🔍 Agensi Terlibat (gabungan 2 lajur)</label>
+          <label class="filter-label has-mode" title="Gabungan lajur Agensi Lain Yang Terlibat + Nyatakan Agensi">🔍 Agensi Terlibat <span class="mode-toggle" id="mode-agensi" title="ATAU = mana-mana satu · DAN = mesti ada semua · TEPAT = hanya yang dipilih, tiada yang lain"><button type="button" data-mode="atau" onclick="setFilterMode('agensi','atau')">ATAU</button><button type="button" data-mode="dan" onclick="setFilterMode('agensi','dan')">DAN</button><button type="button" data-mode="tepat" onclick="setFilterMode('agensi','tepat')">TEPAT</button></span></label>
           <div class="tag-input-wrap" id="wrap-agensi" onclick="focusTagInput('agensi')">
             <div class="tag-list" id="tags-agensi"></div>
             <input class="tag-input-field" id="f-agensi" type="text" placeholder="Taip & tekan Enter..." autocomplete="off"
@@ -2433,7 +2445,7 @@
       </div>
       <div class="filter-text-row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
         <div class="filter-group">
-          <label class="filter-label">🔍 Cari Kategori Khas</label>
+          <label class="filter-label has-mode">🔍 Cari Kategori Khas <span class="mode-toggle" id="mode-katkhas" title="ATAU = mana-mana satu · DAN = mesti ada semua · TEPAT = hanya yang dipilih, tiada yang lain"><button type="button" data-mode="atau" onclick="setFilterMode('katkhas','atau')">ATAU</button><button type="button" data-mode="dan" onclick="setFilterMode('katkhas','dan')">DAN</button><button type="button" data-mode="tepat" onclick="setFilterMode('katkhas','tepat')">TEPAT</button></span></label>
           <div class="tag-input-wrap" id="wrap-katkhas" onclick="focusTagInput('katkhas')">
             <div class="tag-list" id="tags-katkhas"></div>
             <input class="tag-input-field" id="f-katkhas" type="text" placeholder="Taip & tekan Enter..." autocomplete="off"
@@ -2583,7 +2595,7 @@
               <div class="chart-container" style="height:380px">
                 <canvas id="chart-katkhas-trend"></canvas>
               </div>
-              <div style="margin-top:6px;font-size:10px;color:var(--text-muted);font-family:'Share Tech Mono',monospace">
+              <div id="kk-note" style="margin-top:6px;font-size:10px;color:var(--text-muted);font-family:'Share Tech Mono',monospace">
                 Satu produk boleh ada lebih daripada satu kategori khas, jadi ia dikira dalam setiap kategori (jumlah antara kategori bertindih). Kosong, "-" dan "Tidak Berkaitan" dikecualikan.
               </div>
             </div>
@@ -3466,6 +3478,7 @@ function resetFilters() {
     document.getElementById(id).value = '';
   });
   ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','katpremis','jenispremis','agensi'].forEach(id => clearAllTags(id));
+  resetFilterModes();
   applyFilters();
 }
 
@@ -3554,7 +3567,7 @@ function applyFilters() {
     if (fNegeri.length && !fNegeri.includes(r.__negeri)) return false;
     if (fKatPremis.length && !fKatPremis.includes(r.__katpremis)) return false;
     if (fJenisPremis.length && !fJenisPremis.includes(r.__jenispremis)) return false;
-    if (fNob.length && !fNob.some(v => r.__nob.includes(v))) return false;
+    if (fNob.length && !matchByMode(filterMode.nob, fNob, r.__nob, (t, i) => t === i)) return false;
     if (fKatItem.length && !fKatItem.includes(r.__katitem)) return false;
     if (fPengkelasan && r.__pengkelasan !== fPengkelasan) return false;
     if (fPendaftaran && r.__statuspendaftaran !== fPendaftaran) return false;
@@ -3562,12 +3575,18 @@ function applyFilters() {
     if (fSerbuan && r.__statusserbuan !== fSerbuan) return false;
     if (fTindakan && r.__tindakan !== fTindakan) return false;
     if (fOnline && r.__online !== fOnline) return false;
-    if (fAgensi.length && !fAgensi.some(t => r.__agensi_f.some(a => a.toLowerCase().includes(t)))) return false;
+    if (fAgensi.length && !matchByMode(filterMode.agensi, fAgensi, r.__agensi_f, (t, a) => a.toLowerCase().includes(t))) return false;
     if (fNamaPremis.length && !fNamaPremis.some(t => r.__namapremis_lc.includes(t))) return false;
     if (fAlamat.length && !fAlamat.some(t => r.__alamat_lc.includes(t))) return false;
     if (fPoskod.length && !fPoskod.some(t => r.__poskod.startsWith(t))) return false;
     if (fRujukan.length && !fRujukan.some(t => r.__rujukan_lc.includes(t))) return false;
-    if (fKatKhas.length && !fKatKhas.some(t => r.__katkhas_lc.includes(t))) return false;
+    if (fKatKhas.length) {
+      if (filterMode.katkhas === 'tepat') {
+        if (!matchByMode('tepat', fKatKhas, r.__katkhas_list.map(x => x.toLowerCase()), (t, k) => k.includes(t))) return false;
+      } else if (filterMode.katkhas === 'dan') {
+        if (!fKatKhas.every(t => r.__katkhas_lc.includes(t))) return false;
+      } else if (!fKatKhas.some(t => r.__katkhas_lc.includes(t))) return false;
+    }
     if (fRacun.length   && !fRacun.some(t   => r.__namaracun_lc.includes(t))) return false;
     if (fProduk.length  && !fProduk.some(t  => r.__namaproduk_lc.includes(t))) return false;
     return true;
@@ -3842,9 +3861,11 @@ function updateCharts() {
 // ─────────────────────────────────────────────
 // TREND KATEGORI KHAS (mengikut tahun)
 // ─────────────────────────────────────────────
+const KK_NOTE_DEFAULT = 'Satu produk boleh ada lebih daripada satu kategori khas, jadi ia dikira dalam setiap kategori (jumlah antara kategori bertindih). Kosong, "-" dan "Tidak Berkaitan" dikecualikan.';
 function updateKatKhasTrend() {
   const canvas = document.getElementById('chart-katkhas-trend');
   if (!canvas) return;
+  const _n = document.getElementById('kk-note'); if (_n) _n.textContent = KK_NOTE_DEFAULT;
   const metric = document.getElementById('kk-metric').value;
   const topN   = parseInt(document.getElementById('kk-topn').value, 10) || 8;
   const type   = document.getElementById('kk-type').value;
@@ -3897,6 +3918,19 @@ function updateKatKhasTrend() {
     // Ranking mendatar: tertinggi di atas. Bar dipecah ikut tahun (satu tahun = satu warna).
     const totals = ranked.map(x => x.total);
     const grand = totals.reduce((s, v) => s + v, 0);
+    // Jika tepat satu kata kunci Kategori Khas ditapis, jadikan kategori itu asas (100%)
+    let baseKh = null, baseTotal = 0;
+    const kkTerms = getTagTerms('katkhas');
+    if (kkTerms.length === 1) {
+      Object.keys(agg).filter(k => k.toLowerCase().includes(kkTerms[0])).forEach(k => {
+        const t = years.reduce((s, y) => s + val(k, y), 0);
+        if (t > baseTotal) { baseTotal = t; baseKh = k; }
+      });
+    }
+    const noteEl = document.getElementById('kk-note');
+    if (noteEl) noteEl.textContent = baseKh
+      ? `Tapisan aktif: ${short(baseKh)}. Bar teratas ialah keseluruhan kategori ini; bar lain ialah subset (produk yang turut ditag kategori tersebut) dan boleh bertindih sesama sendiri, jadi jangan dijumlahkan. Kosong, "-" dan "Tidak Berkaitan" dikecualikan.`
+      : KK_NOTE_DEFAULT;
     const yearColors = ['#00f5ff','#0084ff','#b000ff','#00ff88','#ff6b00','#ffe600'];
     // Satu tahun: setiap kategori warna sendiri (berwarna-warni). Berbilang tahun: warna ikut tahun.
     const catColor = i => i < PALETTE.length ? PALETTE[i] : `hsl(${(i * 47) % 360},85%,60%)`;
@@ -3939,6 +3973,10 @@ function updateKatKhasTrend() {
             label: c => ` ${c.dataset.label}: ${cfg.fmt(c.parsed.x)}`,
             afterBody: items => {
               const t = totals[items[0].dataIndex];
+              if (baseKh && baseTotal) {
+                const isBase = ranked[items[0].dataIndex].kh === baseKh;
+                return [`Jumlah: ${cfg.fmt(t)}`, isBase ? 'Kategori ditapis (100%)' : `${(t / baseTotal * 100).toFixed(1)}% daripada ${short(baseKh)} (${cfg.fmt(baseTotal)})`];
+              }
               return [`Jumlah: ${cfg.fmt(t)}`, `Kongsi (antara kategori dipaparkan): ${grand ? (t / grand * 100).toFixed(1) : 0}%`];
             }
           }})
@@ -5747,6 +5785,7 @@ function loadFromJson(evt) {
         document.getElementById('row-count').textContent = rawData.length.toLocaleString('ms-MY');
         showProgress(100);
         const src = parsed._meta ? parsed._meta.source : file.name;
+        setSourceLabel(file.name, 'JSON: ' + file.name + (parsed._meta && parsed._meta.source ? ' · asal: ' + parsed._meta.source : ''));
         setTimeout(() => {
           hideLoading();
           setStatus(`⚡ ${src} — ${rawData.length.toLocaleString('ms-MY')} rekod dimuatkan dari JSON · ⏱ ${perf.summary()}`, '#00ff88');
@@ -5764,6 +5803,16 @@ function loadFromJson(evt) {
   };
   reader.readAsText(file, 'utf-8');
 }
+// Papar nama fail sumber di bawah kiraan rekod (pengepala)
+function setSourceLabel(name, tip) {
+  const el = document.getElementById('source-label');
+  if (!el) return;
+  if (!name) { el.style.display = 'none'; el.textContent = ''; return; }
+  el.innerHTML = 'Sumber: <b>' + cpoEsc(name) + '</b>';
+  el.title = tip || name;
+  el.style.display = 'block';
+}
+
 // ══════════════════════════════════════════════
 // FILTER PANEL TOGGLE
 // ══════════════════════════════════════════════
@@ -5796,7 +5845,7 @@ function scCaptureState() {
   const multi = ['f-tahun','f-bulan','f-negeri','f-katitem','f-nob'];
   const single = ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan'];
   const tags = ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','katpremis','jenispremis','agensi'];
-  const state = { multi:{}, single:{}, tags:{} };
+  const state = { multi:{}, single:{}, tags:{}, modes:{} };
   multi.forEach(id => {
     const vals = [...document.getElementById(id).selectedOptions].map(o=>o.value).filter(Boolean);
     if (vals.length) state.multi[id] = vals;
@@ -5809,6 +5858,9 @@ function scCaptureState() {
     const t = tagState[f] ? [...tagState[f]] : [];
     if (t.length) state.tags[f] = t;
   });
+  // mod DAN/TEPAT disimpan hanya jika penapis berkenaan aktif
+  const modeActive = { nob: !!state.multi['f-nob'], agensi: !!state.tags.agensi, katkhas: !!state.tags.katkhas };
+  Object.keys(filterMode).forEach(f => { if (modeActive[f] && filterMode[f] !== 'atau') state.modes[f] = filterMode[f]; });
   return state;
 }
 
@@ -5826,6 +5878,7 @@ function scApplyState(state) {
   });
   ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','katpremis','jenispremis','agensi'].forEach(f => clearAllTags(f));
 
+  resetFilterModes();
   // Apply saved state
   Object.entries(state.multi || {}).forEach(([id, vals]) => {
     const sel = document.getElementById(id);
@@ -5842,6 +5895,8 @@ function scApplyState(state) {
       renderTags(f);
     }
   });
+  Object.entries(state.modes || {}).forEach(([f, m]) => { if (f in filterMode) filterMode[f] = m; });
+  updateModeButtons();
   applyFilters();
 }
 
@@ -5858,13 +5913,15 @@ function scSummaryHTML(state) {
     'katpremis':'Kat. Premis','jenispremis':'Jenis Premis'
   };
   Object.entries(state.multi || {}).forEach(([id,vals]) => {
-    lines.push(`<span>${LABELS[id]||id}:</span> ${vals.join(', ')}`);
+    const mk = (state.modes && state.modes[id.replace('f-','')]) ? ' (' + ({atau:'ATAU',dan:'DAN',tepat:'TEPAT'})[state.modes[id.replace('f-','')]] + ')' : '';
+    lines.push(`<span>${LABELS[id]||id}${mk}:</span> ${vals.join(', ')}`);
   });
   Object.entries(state.single || {}).forEach(([id,val]) => {
     lines.push(`<span>${LABELS[id]||id}:</span> ${val}`);
   });
   Object.entries(state.tags || {}).forEach(([f,terms]) => {
-    lines.push(`<span>${LABELS[f]||f}:</span> ${terms.join(', ')}`);
+    const mk = (state.modes && state.modes[f]) ? ' (' + ({atau:'ATAU',dan:'DAN',tepat:'TEPAT'})[state.modes[f]] + ')' : '';
+    lines.push(`<span>${LABELS[f]||f}${mk}:</span> ${terms.join(', ')}`);
   });
   return lines.length ? lines.join('<br>') : '<span style="color:var(--neon-orange)">Tiada tapisan aktif!</span>';
 }
@@ -6077,11 +6134,36 @@ function renderShortcuts() {
 // Init shortcuts on page load
 document.addEventListener('DOMContentLoaded', renderShortcuts);
 
+// Mod padanan penapis berbilang-nilai: 'atau' (mana-mana), 'dan' (mesti ada semua), 'tepat' (hanya yang dipilih)
+const filterMode = { katkhas: 'atau', agensi: 'atau', nob: 'atau' };
+function updateModeButtons() {
+  Object.keys(filterMode).forEach(f => {
+    const box = document.getElementById('mode-' + f);
+    if (!box) return;
+    box.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.mode === filterMode[f]));
+  });
+}
+function setFilterMode(f, mode) {
+  if (!(f in filterMode)) return;
+  filterMode[f] = mode;
+  updateModeButtons();
+  applyFilters();
+}
+function resetFilterModes() { Object.keys(filterMode).forEach(f => filterMode[f] = 'atau'); updateModeButtons(); }
+// terms: kata kunci dipilih; items: nilai pada baris; test(term,item): padanan satu kata kunci dengan satu nilai
+function matchByMode(mode, terms, items, test) {
+  const hit = t => items.some(i => test(t, i));
+  if (mode === 'dan')   return terms.every(hit);
+  if (mode === 'tepat') return terms.every(hit) && items.every(i => terms.some(t => test(t, i)));
+  return terms.some(hit);   // atau
+}
+document.addEventListener('DOMContentLoaded', updateModeButtons);
+
 const tagState = { katkhas: [], namaracun: [], namaproduk: [], namapremis: [], alamat: [], poskod: [], rujukan: [], katpremis: [], jenispremis: [], agensi: [] };
 let suggestTimeout = null;
 
 const tagColMap = {
-  katkhas:      '__katkhas_lc',
+  katkhas:      '__katkhas_list',
   namaracun:    '__namaracun_lc',
   namaproduk:   '__namaproduk_lc',
   namapremis:   '__namapremis_lc',
@@ -6678,6 +6760,7 @@ async function ingestParquet(buf, info) {
   document.getElementById('main-content').style.display = 'block';
   document.getElementById('analysis-section').style.display = 'block';
   document.getElementById('row-count').textContent = rawData.length.toLocaleString('ms-MY');
+  setSourceLabel(info.name, 'Parquet: ' + info.name + (kv.cpo_source ? ' · asal: ' + kv.cpo_source : '') + (info.fromStore ? ' · dimuat dari simpanan browser' + (info.savedAt ? ' (disimpan ' + new Date(info.savedAt).toLocaleString('ms-MY') + ')' : '') : ''));
   showProgress(100);
   await cpoTick(200);
   hideLoading();
@@ -6913,9 +6996,7 @@ function toggleUrusData(force) {
   try { localStorage.setItem(URUS_KEY, hide ? '1' : '0'); } catch (e) {}
 }
 document.addEventListener('DOMContentLoaded', () => {
-  let hidden = false;
-  try { hidden = localStorage.getItem(URUS_KEY) === '1'; } catch (e) {}
-  if (hidden) toggleUrusData(true);
+  toggleUrusData(true);   // default: URUS DATA disembunyikan setiap kali dashboard dibuka
 });
 
 document.addEventListener('DOMContentLoaded', autoLoadStored);
