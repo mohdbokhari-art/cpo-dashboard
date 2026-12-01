@@ -540,8 +540,8 @@
     background: rgba(0,245,255,0.1); border: 1px solid rgba(0,245,255,0.3);
     border-radius: 12px;
     font-family: 'Share Tech Mono', monospace; font-size: 10px; color: var(--neon-cyan);
-    letter-spacing: 0.3px; max-width: 160px; white-space: nowrap;
-    overflow: hidden; text-overflow: ellipsis;
+    letter-spacing: 0.3px; max-width: 100%; white-space: normal; overflow-wrap: anywhere;
+    line-height: 1.35;
     animation: chipIn 0.15s ease;
   }
   @keyframes chipIn { from { opacity:0; transform:scale(0.85); } to { opacity:1; transform:scale(1); } }
@@ -556,14 +556,14 @@
   .tag-suggestions {
     position: fixed; left: 0; right: 0;
     background: #080f1e; border: 1px solid rgba(0,245,255,0.25);
-    border-radius: 6px; max-height: 220px; overflow-y: auto;
+    border-radius: 6px; max-height: 320px; overflow-y: auto; max-width: calc(100vw - 16px);
     z-index: 99999; display: none; box-shadow: 0 8px 32px rgba(0,0,0,0.7);
   }
   .tag-suggestions.open { display: block; }
   .sug-item {
     padding: 7px 12px; font-family: 'Share Tech Mono', monospace; font-size: 11px;
     color: var(--text-primary); cursor: pointer; transition: background 0.1s;
-    border-bottom: 1px solid rgba(0,132,255,0.05); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    border-bottom: 1px solid rgba(0,132,255,0.05); white-space: normal; overflow-wrap: anywhere; line-height: 1.4;
   }
   .sug-item:hover, .sug-item.active { background: rgba(0,245,255,0.08); color: var(--neon-cyan); }
   .sug-item mark { background: transparent; color: var(--neon-cyan); font-weight: 700; }
@@ -2191,15 +2191,19 @@
           PANEL PENAPIS
           <span class="filter-badge" id="filter-badge">0</span>
         </div>
-        <button class="filter-tab-btn active" id="ftab-serbuan" onclick="toggleFilterPanel('serbuan')">
+        <button class="filter-tab-btn inactive" id="ftab-serbuan" onclick="toggleFilterPanel('serbuan')">
           <span class="ftab-dot" id="fdot-serbuan"></span> 🔍 SERBUAN
           <span class="ftab-badge" id="fbadge-serbuan"></span>
         </button>
-        <button class="filter-tab-btn active" id="ftab-produk" onclick="toggleFilterPanel('produk')">
+        <button class="filter-tab-btn inactive" id="ftab-premis" onclick="toggleFilterPanel('premis')">
+          <span class="ftab-dot" id="fdot-premis"></span> 🏢 PREMIS
+          <span class="ftab-badge" id="fbadge-premis"></span>
+        </button>
+        <button class="filter-tab-btn inactive" id="ftab-produk" onclick="toggleFilterPanel('produk')">
           <span class="ftab-dot" id="fdot-produk"></span> 💊 PRODUK
           <span class="ftab-badge" id="fbadge-produk"></span>
         </button>
-        <button class="filter-tab-btn active" id="ftab-tindakan" onclick="toggleFilterPanel('tindakan')">
+        <button class="filter-tab-btn inactive" id="ftab-tindakan" onclick="toggleFilterPanel('tindakan')">
           <span class="ftab-dot" id="fdot-tindakan"></span> ⚖️ TINDAKAN
           <span class="ftab-badge" id="fbadge-tindakan"></span>
         </button>
@@ -2274,7 +2278,7 @@
     </div>
 
     <!-- PANEL PENAPIS SERBUAN -->
-    <div class="filter-panel filter-sub-panel" id="fp-serbuan">
+    <div class="filter-panel filter-sub-panel collapsed" id="fp-serbuan">
       <div class="filter-sub-label">
         <span class="sub-label-icon">🔍</span> PENAPIS SERBUAN
       </div>
@@ -2290,28 +2294,6 @@
         <div class="filter-group">
           <label class="filter-label">Negeri</label>
           <select class="filter-select" id="f-negeri" multiple onchange="applyFilters()"></select>
-        </div>
-        <div class="filter-group">
-          <label class="filter-label">🔍 Kategori Premis</label>
-          <div class="tag-input-wrap" id="wrap-katpremis" onclick="focusTagInput('katpremis')">
-            <div class="tag-list" id="tags-katpremis"></div>
-            <input class="tag-input-field" id="f-katpremis" type="text" placeholder="Taip & tekan Enter..." autocomplete="off"
-              oninput="showTagSuggestions('katpremis', this.value)"
-              onkeydown="tagKeydown(event, 'katpremis')"
-              onblur="hideTagSuggestions('katpremis', 200)">
-          </div>
-          <div class="tag-suggestions" id="sug-katpremis"></div>
-        </div>
-        <div class="filter-group">
-          <label class="filter-label">🔍 Jenis Premis</label>
-          <div class="tag-input-wrap" id="wrap-jenispremis" onclick="focusTagInput('jenispremis')">
-            <div class="tag-list" id="tags-jenispremis"></div>
-            <input class="tag-input-field" id="f-jenispremis" type="text" placeholder="Taip & tekan Enter..." autocomplete="off"
-              oninput="showTagSuggestions('jenispremis', this.value)"
-              onkeydown="tagKeydown(event, 'jenispremis')"
-              onblur="hideTagSuggestions('jenispremis', 200)">
-          </div>
-          <div class="tag-suggestions" id="sug-jenispremis"></div>
         </div>
         <div class="filter-group">
           <label class="filter-label">Nature of Business <small style="opacity:.6;font-weight:normal">(padan mana-mana yang dipilih)</small></label>
@@ -2343,7 +2325,49 @@
       </div>
       <div class="filter-text-row" style="margin-top:12px;padding-top:12px;border-top:1px solid var(--border)">
         <div class="filter-group">
-          <label class="filter-label">🔍 Nama Premis / Syarikat</label>
+          <label class="filter-label">🔍 Cari No. Rujukan Serbuan</label>
+          <div class="tag-input-wrap" id="wrap-rujukan" onclick="focusTagInput('rujukan')">
+            <div class="tag-list" id="tags-rujukan"></div>
+            <input class="tag-input-field" id="f-rujukan" type="text" placeholder="Taip & tekan Enter..." autocomplete="off"
+              oninput="showTagSuggestions('rujukan', this.value)"
+              onkeydown="tagKeydown(event, 'rujukan')"
+              onblur="hideTagSuggestions('rujukan', 200)">
+          </div>
+          <div class="tag-suggestions" id="sug-rujukan"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL PENAPIS PREMIS -->
+    <div class="filter-panel filter-sub-panel collapsed" id="fp-premis">
+      <div class="filter-sub-label">
+        <span class="sub-label-icon">🏢</span> PENAPIS PREMIS
+      </div>
+      <div class="filter-text-row">
+        <div class="filter-group">
+          <label class="filter-label">🔍 Kategori Premis</label>
+          <div class="tag-input-wrap" id="wrap-katpremis" onclick="focusTagInput('katpremis')">
+            <div class="tag-list" id="tags-katpremis"></div>
+            <input class="tag-input-field" id="f-katpremis" type="text" placeholder="Taip & tekan Enter..." autocomplete="off"
+              oninput="showTagSuggestions('katpremis', this.value)"
+              onkeydown="tagKeydown(event, 'katpremis')"
+              onblur="hideTagSuggestions('katpremis', 200)">
+          </div>
+          <div class="tag-suggestions" id="sug-katpremis"></div>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">🔍 Jenis Premis</label>
+          <div class="tag-input-wrap" id="wrap-jenispremis" onclick="focusTagInput('jenispremis')">
+            <div class="tag-list" id="tags-jenispremis"></div>
+            <input class="tag-input-field" id="f-jenispremis" type="text" placeholder="Taip & tekan Enter..." autocomplete="off"
+              oninput="showTagSuggestions('jenispremis', this.value)"
+              onkeydown="tagKeydown(event, 'jenispremis')"
+              onblur="hideTagSuggestions('jenispremis', 200)">
+          </div>
+          <div class="tag-suggestions" id="sug-jenispremis"></div>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">🔍 Cari Nama Premis / Syarikat</label>
           <div class="tag-input-wrap" id="wrap-namapremis" onclick="focusTagInput('namapremis')">
             <div class="tag-list" id="tags-namapremis"></div>
             <input class="tag-input-field" id="f-namapremis" type="text" placeholder="Taip & tekan Enter..." autocomplete="off"
@@ -2354,7 +2378,7 @@
           <div class="tag-suggestions" id="sug-namapremis"></div>
         </div>
         <div class="filter-group">
-          <label class="filter-label">🔍 Alamat Premis</label>
+          <label class="filter-label">🔍 Cari Alamat Premis</label>
           <div class="tag-input-wrap" id="wrap-alamat" onclick="focusTagInput('alamat')">
             <div class="tag-list" id="tags-alamat"></div>
             <input class="tag-input-field" id="f-alamat" type="text" placeholder="Taip & tekan Enter..." autocomplete="off"
@@ -2364,11 +2388,22 @@
           </div>
           <div class="tag-suggestions" id="sug-alamat"></div>
         </div>
+        <div class="filter-group">
+          <label class="filter-label">🔍 Cari Poskod</label>
+          <div class="tag-input-wrap" id="wrap-poskod" onclick="focusTagInput('poskod')">
+            <div class="tag-list" id="tags-poskod"></div>
+            <input class="tag-input-field" id="f-poskod" type="text" placeholder="Taip & tekan Enter..." autocomplete="off"
+              oninput="showTagSuggestions('poskod', this.value)"
+              onkeydown="tagKeydown(event, 'poskod')"
+              onblur="hideTagSuggestions('poskod', 200)">
+          </div>
+          <div class="tag-suggestions" id="sug-poskod"></div>
+        </div>
       </div>
     </div>
 
     <!-- PANEL PENAPIS PRODUK -->
-    <div class="filter-panel filter-sub-panel" id="fp-produk">
+    <div class="filter-panel filter-sub-panel collapsed" id="fp-produk">
       <div class="filter-sub-label">
         <span class="sub-label-icon">💊</span> PENAPIS PRODUK
       </div>
@@ -2434,7 +2469,7 @@
     </div>
 
     <!-- PANEL PENAPIS TINDAKAN -->
-    <div class="filter-panel filter-sub-panel" id="fp-tindakan">
+    <div class="filter-panel filter-sub-panel collapsed" id="fp-tindakan">
       <div class="filter-sub-label">
         <span class="sub-label-icon">⚖️</span> PENAPIS TINDAKAN SELEPAS SERBUAN
       </div>
@@ -2919,7 +2954,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 8.4&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 8.5&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -3163,6 +3198,11 @@ function preprocessRow(row) {
   row.__agensi = parseAgensi(safeStr(row, 'Agensi Lain Yang Terlibat'), safeStr(row, 'Nyatakan Agensi'));
   row.__agensi_f = row.__agensi.length ? row.__agensi : [AGENSI_NONE];
   row.__katkhas_lc = safeStr(row, 'Kategori Khas').toLowerCase();
+  row.__poskod = (function() {
+    let v = safeStr(row, 'Poskod').replace(/\.0$/, '').replace(/\s+/g, '');
+    if (/^\d+$/.test(v) && v.length < 5) v = v.padStart(5, '0');
+    return v;
+  })();
   // Senarai Kategori Khas (huruf asal) untuk graf trend — satu produk boleh ada banyak.
   // Pisah ikut | ; koma atau baris baru (koma dalam kurungan tidak dipecahkan).
   // Kosong, '-', '0' dan 'Tidak Berkaitan (Not Applicable)' dikecualikan.
@@ -3192,6 +3232,7 @@ function preprocessRow(row) {
   row.__alamat_lc = safeStr(row, 'Nama & Alamat Premis').toLowerCase();
   row.__nama_produk = safeStr(row, 'Nama Produk');
   row.__rujukan = safeStr(row, 'No Rujukan Serbuan');
+  row.__rujukan_lc = row.__rujukan.toLowerCase();
   row.__harga_num = safeNum(row, 'Harga');
   row.__kuantiti_num = safeNum(row, 'Kuantiti');
   return row;
@@ -3402,6 +3443,8 @@ function buildFilters() {
   // Invalidate tag token caches for new fields
   delete tagTokenCache['namapremis'];
   delete tagTokenCache['alamat'];
+  delete tagTokenCache['poskod'];
+  delete tagTokenCache['rujukan'];
   delete tagTokenCache['katpremis'];
   delete tagTokenCache['jenispremis'];
 }
@@ -3422,7 +3465,7 @@ function resetFilters() {
   ['f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-statusserbuan','f-online','f-tindakan'].forEach(id => {
     document.getElementById(id).value = '';
   });
-  ['katkhas','namaracun','namaproduk','namapremis','alamat','katpremis','jenispremis','agensi'].forEach(id => clearAllTags(id));
+  ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','katpremis','jenispremis','agensi'].forEach(id => clearAllTags(id));
   applyFilters();
 }
 
@@ -3442,6 +3485,8 @@ function applyFilters() {
   const fAgensi = getTagTerms('agensi');
   const fNamaPremis = getTagTerms('namapremis');
   const fAlamat = getTagTerms('alamat');
+  const fPoskod = getTagTerms('poskod');
+  const fRujukan = getTagTerms('rujukan');
 
   const fKatItem = getSelected('f-katitem');
   const fPengkelasan = getSingle('f-pengkelasan');
@@ -3459,14 +3504,18 @@ function applyFilters() {
   if (fTahun.length) countSerbuan++;
   if (fBulan.length) countSerbuan++;
   if (fNegeri.length) countSerbuan++;
-  if (fKatPremis.length) countSerbuan++;
-  if (fJenisPremis.length) countSerbuan++;
   if (fNob.length) countSerbuan++;
   if (fSerbuan) countSerbuan++;
   if (fOnline) countSerbuan++;
   if (fAgensi.length) countSerbuan++;
-  if (fNamaPremis.length) countSerbuan++;
-  if (fAlamat.length) countSerbuan++;
+  if (fRujukan.length) countSerbuan++;
+
+  let countPremis = 0;
+  if (fNamaPremis.length) countPremis++;
+  if (fAlamat.length) countPremis++;
+  if (fPoskod.length) countPremis++;
+  if (fKatPremis.length) countPremis++;
+  if (fJenisPremis.length) countPremis++;
 
   let countProduk = 0;
   if (fKatItem.length) countProduk++;
@@ -3477,7 +3526,7 @@ function applyFilters() {
   if (fRacun.length) countProduk++;
   if (fProduk.length) countProduk++;
 
-  const activeCount = countSerbuan + countProduk + countTindakan;
+  const activeCount = countSerbuan + countPremis + countProduk + countTindakan;
 
   const badge = document.getElementById('filter-badge');
   badge.style.display = activeCount > 0 ? 'inline-flex' : 'none';
@@ -3490,6 +3539,11 @@ function applyFilters() {
   else { bs.textContent = ''; bs.classList.remove('visible'); }
   if (countProduk > 0) { bp.textContent = countProduk; bp.classList.add('visible'); }
   else { bp.textContent = ''; bp.classList.remove('visible'); }
+  const bpr = document.getElementById('fbadge-premis');
+  if (bpr) {
+    if (countPremis > 0) { bpr.textContent = countPremis; bpr.classList.add('visible'); }
+    else { bpr.textContent = ''; bpr.classList.remove('visible'); }
+  }
   const bt = document.getElementById('fbadge-tindakan');
   if (countTindakan > 0) { bt.textContent = countTindakan; bt.classList.add('visible'); }
   else { bt.textContent = ''; bt.classList.remove('visible'); }
@@ -3511,6 +3565,8 @@ function applyFilters() {
     if (fAgensi.length && !fAgensi.some(t => r.__agensi_f.some(a => a.toLowerCase().includes(t)))) return false;
     if (fNamaPremis.length && !fNamaPremis.some(t => r.__namapremis_lc.includes(t))) return false;
     if (fAlamat.length && !fAlamat.some(t => r.__alamat_lc.includes(t))) return false;
+    if (fPoskod.length && !fPoskod.some(t => r.__poskod.startsWith(t))) return false;
+    if (fRujukan.length && !fRujukan.some(t => r.__rujukan_lc.includes(t))) return false;
     if (fKatKhas.length && !fKatKhas.some(t => r.__katkhas_lc.includes(t))) return false;
     if (fRacun.length   && !fRacun.some(t   => r.__namaracun_lc.includes(t))) return false;
     if (fProduk.length  && !fProduk.some(t  => r.__namaproduk_lc.includes(t))) return false;
@@ -5711,7 +5767,7 @@ function loadFromJson(evt) {
 // ══════════════════════════════════════════════
 // FILTER PANEL TOGGLE
 // ══════════════════════════════════════════════
-const filterPanelState = { serbuan: true, produk: true, tindakan: true };
+const filterPanelState = { serbuan: false, premis: false, produk: false, tindakan: false };  // default: semua disembunyikan
 
 function toggleFilterPanel(id) {
   filterPanelState[id] = !filterPanelState[id];
@@ -5739,7 +5795,7 @@ function scSave(list) {
 function scCaptureState() {
   const multi = ['f-tahun','f-bulan','f-negeri','f-katitem','f-nob'];
   const single = ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan'];
-  const tags = ['katkhas','namaracun','namaproduk','namapremis','alamat','katpremis','jenispremis','agensi'];
+  const tags = ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','katpremis','jenispremis','agensi'];
   const state = { multi:{}, single:{}, tags:{} };
   multi.forEach(id => {
     const vals = [...document.getElementById(id).selectedOptions].map(o=>o.value).filter(Boolean);
@@ -5768,7 +5824,7 @@ function scApplyState(state) {
   ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan'].forEach(id => {
     document.getElementById(id).value = '';
   });
-  ['katkhas','namaracun','namaproduk','namapremis','alamat','katpremis','jenispremis','agensi'].forEach(f => clearAllTags(f));
+  ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','katpremis','jenispremis','agensi'].forEach(f => clearAllTags(f));
 
   // Apply saved state
   Object.entries(state.multi || {}).forEach(([id, vals]) => {
@@ -5798,7 +5854,7 @@ function scSummaryHTML(state) {
     'f-pengkelasan':'Pengkelasan','f-statuspendaftaran':'Status Pendaftaran',
     'f-statusnotifikasi':'Status Notifikasi','f-tindakan':'Tindakan',
     'katkhas':'Kat. Khas','namaracun':'Nama Racun','namaproduk':'Nama Produk',
-    'namapremis':'Nama Premis','alamat':'Alamat',
+    'namapremis':'Nama Premis','alamat':'Alamat','poskod':'Poskod','rujukan':'No. Rujukan',
     'katpremis':'Kat. Premis','jenispremis':'Jenis Premis'
   };
   Object.entries(state.multi || {}).forEach(([id,vals]) => {
@@ -6021,7 +6077,7 @@ function renderShortcuts() {
 // Init shortcuts on page load
 document.addEventListener('DOMContentLoaded', renderShortcuts);
 
-const tagState = { katkhas: [], namaracun: [], namaproduk: [], namapremis: [], alamat: [], katpremis: [], jenispremis: [], agensi: [] };
+const tagState = { katkhas: [], namaracun: [], namaproduk: [], namapremis: [], alamat: [], poskod: [], rujukan: [], katpremis: [], jenispremis: [], agensi: [] };
 let suggestTimeout = null;
 
 const tagColMap = {
@@ -6030,6 +6086,8 @@ const tagColMap = {
   namaproduk:   '__namaproduk_lc',
   namapremis:   '__namapremis_lc',
   alamat:       '__alamat_lc',
+  poskod:       '__poskod',
+  rujukan:      '__rujukan',
   katpremis:    '__katpremis',
   jenispremis:  '__jenispremis',
   agensi:       '__agensi_f',
@@ -6070,7 +6128,7 @@ function renderTags(field) {
   if (!list) return;
   list.innerHTML = tagState[field].map((tag, i) => `
     <span class="tag-chip" title="${tag}">
-      ${tag.length > 22 ? tag.substring(0,22)+'…' : tag}
+      ${tag}
       <span class="tag-remove" onclick="removeTag('${field}',${i});event.stopPropagation()">✕</span>
     </span>
   `).join('');
@@ -6158,8 +6216,10 @@ function showTagSuggestions(field, query) {
       const rect = inp.getBoundingClientRect();
       const tagContainer = inp.closest('.tag-input-wrap') || inp.parentElement;
       const contRect = tagContainer ? tagContainer.getBoundingClientRect() : rect;
-      box.style.left   = contRect.left + 'px';
-      box.style.width  = contRect.width + 'px';
+      const w = Math.min(Math.max(contRect.width, 460), window.innerWidth - 16);
+      const left = Math.max(8, Math.min(contRect.left, window.innerWidth - w - 8));
+      box.style.left   = left + 'px';
+      box.style.width  = w + 'px';
       box.style.top    = (contRect.bottom + 2) + 'px';
       box.style.right  = 'auto';
     }
