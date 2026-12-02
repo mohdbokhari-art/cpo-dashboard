@@ -2347,6 +2347,17 @@
           </div>
           <div class="tag-suggestions" id="sug-rujukan"></div>
         </div>
+        <div class="filter-group">
+          <label class="filter-label">🔍 Cari Nama Ops</label>
+          <div class="tag-input-wrap" id="wrap-namaops" onclick="focusTagInput('namaops')">
+            <div class="tag-list" id="tags-namaops"></div>
+            <input class="tag-input-field" id="f-namaops" type="text" placeholder="Taip & tekan Enter..." autocomplete="off"
+              oninput="showTagSuggestions('namaops', this.value)"
+              onkeydown="tagKeydown(event, 'namaops')"
+              onblur="hideTagSuggestions('namaops', 200)">
+          </div>
+          <div class="tag-suggestions" id="sug-namaops"></div>
+        </div>
       </div>
     </div>
 
@@ -3037,6 +3048,10 @@ function detectColumns(headers) {
     });
   });
   // Fallback: nama lajur Nature of Business mungkin sedikit berbeza (cth. "Nature Of Business (NOB)")
+  if (!COL['Nama Ops']) {
+    const ops = headers.find(h => /^\s*nama\s*(ops|operasi)\b/i.test(String(h)));
+    if (ops) COL['Nama Ops'] = ops;
+  }
   if (!COL['Nature of Business']) {
     const nob = headers.find(h => /nature\s*of\s*business/i.test(String(h)));
     if (nob) COL['Nature of Business'] = nob;
@@ -3245,6 +3260,8 @@ function preprocessRow(row) {
   row.__nama_produk = safeStr(row, 'Nama Produk');
   row.__rujukan = safeStr(row, 'No Rujukan Serbuan');
   row.__rujukan_lc = row.__rujukan.toLowerCase();
+  row.__namaops = safeStr(row, 'Nama Ops');
+  row.__namaops_lc = row.__namaops.toLowerCase();
   row.__harga_num = safeNum(row, 'Harga');
   row.__kuantiti_num = safeNum(row, 'Kuantiti');
   return row;
@@ -3457,6 +3474,7 @@ function buildFilters() {
   delete tagTokenCache['alamat'];
   delete tagTokenCache['poskod'];
   delete tagTokenCache['rujukan'];
+  delete tagTokenCache['namaops'];
   delete tagTokenCache['katpremis'];
   delete tagTokenCache['jenispremis'];
 }
@@ -3477,7 +3495,7 @@ function resetFilters() {
   ['f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-statusserbuan','f-online','f-tindakan'].forEach(id => {
     document.getElementById(id).value = '';
   });
-  ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','katpremis','jenispremis','agensi'].forEach(id => clearAllTags(id));
+  ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi'].forEach(id => clearAllTags(id));
   resetFilterModes();
   applyFilters();
 }
@@ -3500,6 +3518,7 @@ function applyFilters() {
   const fAlamat = getTagTerms('alamat');
   const fPoskod = getTagTerms('poskod');
   const fRujukan = getTagTerms('rujukan');
+  const fNamaOps = getTagTerms('namaops');
 
   const fKatItem = getSelected('f-katitem');
   const fPengkelasan = getSingle('f-pengkelasan');
@@ -3522,6 +3541,7 @@ function applyFilters() {
   if (fOnline) countSerbuan++;
   if (fAgensi.length) countSerbuan++;
   if (fRujukan.length) countSerbuan++;
+  if (fNamaOps.length) countSerbuan++;
 
   let countPremis = 0;
   if (fNamaPremis.length) countPremis++;
@@ -3580,6 +3600,7 @@ function applyFilters() {
     if (fAlamat.length && !fAlamat.some(t => r.__alamat_lc.includes(t))) return false;
     if (fPoskod.length && !fPoskod.some(t => r.__poskod.startsWith(t))) return false;
     if (fRujukan.length && !fRujukan.some(t => r.__rujukan_lc.includes(t))) return false;
+    if (fNamaOps.length && !fNamaOps.some(t => r.__namaops_lc.includes(t))) return false;
     if (fKatKhas.length) {
       if (filterMode.katkhas === 'tepat') {
         if (!matchByMode('tepat', fKatKhas, r.__katkhas_list.map(x => x.toLowerCase()), (t, k) => k.includes(t))) return false;
@@ -5844,7 +5865,7 @@ function scSave(list) {
 function scCaptureState() {
   const multi = ['f-tahun','f-bulan','f-negeri','f-katitem','f-nob'];
   const single = ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan'];
-  const tags = ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','katpremis','jenispremis','agensi'];
+  const tags = ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi'];
   const state = { multi:{}, single:{}, tags:{}, modes:{} };
   multi.forEach(id => {
     const vals = [...document.getElementById(id).selectedOptions].map(o=>o.value).filter(Boolean);
@@ -5876,7 +5897,7 @@ function scApplyState(state) {
   ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan'].forEach(id => {
     document.getElementById(id).value = '';
   });
-  ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','katpremis','jenispremis','agensi'].forEach(f => clearAllTags(f));
+  ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi'].forEach(f => clearAllTags(f));
 
   resetFilterModes();
   // Apply saved state
@@ -5909,7 +5930,7 @@ function scSummaryHTML(state) {
     'f-pengkelasan':'Pengkelasan','f-statuspendaftaran':'Status Pendaftaran',
     'f-statusnotifikasi':'Status Notifikasi','f-tindakan':'Tindakan',
     'katkhas':'Kat. Khas','namaracun':'Nama Racun','namaproduk':'Nama Produk',
-    'namapremis':'Nama Premis','alamat':'Alamat','poskod':'Poskod','rujukan':'No. Rujukan',
+    'namapremis':'Nama Premis','alamat':'Alamat','poskod':'Poskod','rujukan':'No. Rujukan','namaops':'Nama Ops',
     'katpremis':'Kat. Premis','jenispremis':'Jenis Premis'
   };
   Object.entries(state.multi || {}).forEach(([id,vals]) => {
@@ -6159,7 +6180,7 @@ function matchByMode(mode, terms, items, test) {
 }
 document.addEventListener('DOMContentLoaded', updateModeButtons);
 
-const tagState = { katkhas: [], namaracun: [], namaproduk: [], namapremis: [], alamat: [], poskod: [], rujukan: [], katpremis: [], jenispremis: [], agensi: [] };
+const tagState = { katkhas: [], namaracun: [], namaproduk: [], namapremis: [], alamat: [], poskod: [], rujukan: [], namaops: [], katpremis: [], jenispremis: [], agensi: [] };
 let suggestTimeout = null;
 
 const tagColMap = {
@@ -6170,6 +6191,7 @@ const tagColMap = {
   alamat:       '__alamat_lc',
   poskod:       '__poskod',
   rujukan:      '__rujukan',
+  namaops:      '__namaops',
   katpremis:    '__katpremis',
   jenispremis:  '__jenispremis',
   agensi:       '__agensi_f',
