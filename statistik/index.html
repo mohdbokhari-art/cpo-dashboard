@@ -1294,6 +1294,30 @@
   }
   .vsec-inner { padding: 16px; }
 
+  /* Buku Statistik */
+  .buku-toolbar { display: flex; gap: 8px; justify-content: flex-end; margin-bottom: 12px; flex-wrap: wrap; }
+  .buku-btn { background: rgba(0,245,255,0.08); border: 1px solid rgba(0,245,255,0.35); color: var(--neon-cyan); font-family: 'Share Tech Mono', monospace; font-size: 11px; letter-spacing: 1px; padding: 6px 14px; border-radius: 6px; cursor: pointer; }
+  .buku-btn:hover { background: rgba(0,245,255,0.18); }
+  .buku-card { background: #fff; color: #111; border-radius: 8px; padding: 22px 22px 14px; overflow-x: auto; }
+  .buku-title { text-align: center; font-weight: 700; font-size: 15px; letter-spacing: .3px; margin-bottom: 16px; font-family: 'Rajdhani', 'Segoe UI', Arial, sans-serif; }
+  .buku-table { width: 100%; border-collapse: collapse; font-family: 'Segoe UI', Arial, sans-serif; min-width: 560px; }
+  .buku-table th { background: #5b7fb5; color: #fff; font-size: 12px; font-weight: 700; padding: 18px 10px; text-align: center; text-transform: uppercase; }
+  .buku-table td { border: 1px solid #9db3d6; text-align: center; padding: 20px 10px; font-size: 14px; color: #111; background: #fff; }
+  .buku-table td.yr { background: #5b7fb5; color: #fff; font-weight: 700; border-color: #5b7fb5; }
+  .buku-table tr.latest td { background: #dce4f2; font-weight: 700; }
+  .buku-table tr.latest td.yr { background: #5b7fb5; }
+  .buku-year-row { display: flex; align-items: center; gap: 10px; margin: 18px 0 10px; font-family: 'Share Tech Mono', monospace; font-size: 11px; color: var(--text-muted); letter-spacing: 1px; }
+  .buku-year-row select { background: rgba(0,0,0,0.4); color: #fff; border: 1px solid rgba(0,245,255,0.35); border-radius: 6px; padding: 5px 10px; font-family: inherit; font-size: 12px; }
+  .buku-table.negeri { min-width: 980px; }
+  .buku-table.negeri th { padding: 8px 6px; font-size: 11px; border: 1px solid #fff; }
+  .buku-table.negeri td { padding: 9px 6px; font-size: 12.5px; }
+  .buku-table.negeri td.nm { text-align: left; font-weight: 700; padding-left: 10px; white-space: nowrap; }
+  .buku-table.negeri td.gb { font-weight: 700; }
+  .buku-table.negeri tr.latest td.nm { background: #dce4f2; }
+  .buku-legend { text-align: right; font-weight: 700; font-size: 12px; margin-top: 8px; font-family: 'Segoe UI', Arial, sans-serif; }
+  .buku-note { margin-top: 10px; font-size: 11px; color: #555; font-family: 'Segoe UI', Arial, sans-serif; }
+
+
 
   /* ── SENARAI TAB ── */
   .senarai-tabs {
@@ -2829,6 +2853,69 @@
       </div>
     </div>
 
+    <!-- VSEC 5: BUKU STATISTIK -->
+    <div class="vsec-wrap">
+      <div class="vsec-header" onclick="toggleVsec('buku')">
+        <div class="vsec-title">📖 BUKU STATISTIK <small>serbuan berjaya · perkara dirampas · nilai rampasan mengikut tahun &amp; negeri</small></div>
+        <button class="vsec-toggle" id="vsec-btn-buku" onclick="event.stopPropagation();toggleVsec('buku')">
+          <span class="vsec-arrow" id="vsec-arrow-buku">▼</span> PAPARKAN
+        </button>
+      </div>
+      <div class="vsec-body" id="vsec-body-buku">
+        <div class="vsec-inner">
+          <div class="buku-toolbar">
+            <button class="buku-btn" onclick="bukuDownloadExcel()">⬇ MUAT TURUN EXCEL</button>
+            <button class="buku-btn" onclick="bukuDownloadPDF()">⬇ MUAT TURUN PDF</button>
+          </div>
+          <div class="buku-card">
+            <div class="buku-title" id="buku-title"></div>
+            <table class="buku-table">
+              <thead><tr>
+                <th style="width:14%">Tahun</th>
+                <th>Jumlah Serbuan</th>
+                <th>Jumlah Bil. Perkara Dirampas</th>
+                <th>Jumlah Nilai Rampasan (RM)</th>
+              </tr></thead>
+              <tbody id="buku-body"></tbody>
+            </table>
+            <div class="buku-note" id="buku-note"></div>
+          </div>
+
+          <div class="buku-year-row">
+            <label for="buku-tahun2">PILIH TAHUN (JADUAL NEGERI):</label>
+            <select id="buku-tahun2" onchange="bukuRenderNegeri()"></select>
+          </div>
+          <div class="buku-card">
+            <div class="buku-title" id="buku-title2"></div>
+            <table class="buku-table negeri">
+              <thead>
+                <tr><th rowspan="3" style="width:150px">NEGERI</th><th colspan="14">RAMPASAN KELUARAN BERDAFTAR / KOSMETIK BERNOTIFIKASI</th></tr>
+                <tr><th colspan="2">A</th><th colspan="2">X</th><th colspan="2">T</th><th colspan="2">N</th><th colspan="2">H</th><th colspan="2">K</th><th colspan="2">JUMLAH BESAR</th></tr>
+                <tr id="buku-sub2"></tr>
+              </thead>
+              <tbody id="buku-body2"></tbody>
+            </table>
+            <div class="buku-legend">A = Racun, X = OTC, T = Tradisional, N = Supplement, H = Haiwan, K = Kosmetik</div>
+            <div class="buku-note" id="buku-note2"></div>
+          </div>
+
+          <div class="buku-card">
+            <div class="buku-title" id="buku-title3"></div>
+            <table class="buku-table negeri">
+              <thead>
+                <tr><th rowspan="3" style="width:150px">NEGERI</th><th colspan="14">RAMPASAN KELUARAN TIDAK BERDAFTAR / KOSMETIK TIDAK BERNOTIFIKASI</th></tr>
+                <tr><th colspan="2">A</th><th colspan="2">X</th><th colspan="2">T</th><th colspan="2">N</th><th colspan="2">H</th><th colspan="2">K</th><th colspan="2">JUMLAH BESAR</th></tr>
+                <tr id="buku-sub3"></tr>
+              </thead>
+              <tbody id="buku-body3"></tbody>
+            </table>
+            <div class="buku-legend">A = Racun, X = OTC, T = Tradisional, N = Supplement, H = Haiwan, K = Kosmetik</div>
+            <div class="buku-note" id="buku-note3"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
   </div><!-- /main-content -->
 
     <!-- ══════════════════════════════════════════ -->
@@ -3629,6 +3716,7 @@ function applyFilters() {
   requestAnimationFrame(updateCharts);
   requestAnimationFrame(updateAgensiCharts);
   requestAnimationFrame(updateKatKhasTrend);
+  requestAnimationFrame(updateBukuStatistik);
   requestAnimationFrame(updateKpiObb);
   scheduleHeatmapUpdate();
   if (currentMapView === 'poskod') updatePoskodMap();
@@ -3710,7 +3798,7 @@ const chartDefaults = {
 // ─────────────────────────────────────────────
 // VISUAL SECTION TOGGLE — default: hidden
 // ─────────────────────────────────────────────
-const vsecState = { trend: false, peta: false, agensi: false, kpiobb: false };
+const vsecState = { trend: false, peta: false, agensi: false, kpiobb: false, buku: false };
 
 // ── OBB OUTPUT 7 SASARAN (hardcode)
 // Kunci ikut nama negeri dalam data Excel
@@ -4039,6 +4127,292 @@ function updateKatKhasTrend() {
       }
     }
   });
+}
+
+
+// ══════════════════════════════════════════════
+// BUKU STATISTIK — jumlah serbuan & rampasan mengikut tahun
+// Kiraan dari KESELURUHAN fail sumber (rawData); tidak dipengaruhi penapis.
+// Hanya serbuan dengan Status Serbuan = Berjaya.
+// Definisi sama seperti KPI dashboard: serbuan = No. Rujukan unik; perkara = rekod Nama Produk;
+// nilai = jumlah Harga (RM), dipaparkan tanpa sen dan TIDAK dibundarkan (sen dibuang).
+// ══════════════════════════════════════════════
+let _bukuRows = [], _bukuRawRef = null, _bukuRawLen = -1;
+const _bukuFmt = n => Number(n).toLocaleString('en-US');
+
+function computeBukuStatistik() {
+  const m = {};
+  rawData.forEach(r => {
+    const y = r.__tahun;
+    if (!y) return;                       // baris tanpa tahun tidak dipaparkan
+    if (r.__statusserbuan !== 'Berjaya') return;   // Buku Statistik: Status Serbuan Berjaya sahaja
+    const o = m[y] || (m[y] = { s: new Set(), p: 0, harga: 0 });
+    if (r.__rujukan) o.s.add(r.__rujukan);
+    if (r.__nama_produk) o.p += 1;
+    o.harga += (r.__harga_num || 0);
+  });
+  return Object.keys(m)
+    .sort((a, b) => String(a).localeCompare(String(b), undefined, { numeric: true }))
+    .map(y => ({ tahun: y, serbuan: m[y].s.size, perkara: m[y].p, nilai: Math.floor(m[y].harga + 0.001) }));
+}
+function bukuTitle() {
+  if (!_bukuRows.length) return 'JUMLAH SERBUAN & RAMPASAN';
+  const a = _bukuRows[0].tahun, b = _bukuRows[_bukuRows.length - 1].tahun;
+  return 'JUMLAH SERBUAN & RAMPASAN TAHUN ' + (a === b ? a : a + ' HINGGA ' + b);
+}
+function updateBukuStatistik(force) {
+  const body = document.getElementById('buku-body');
+  if (!body || typeof rawData === 'undefined' || !rawData || !rawData.length) return;
+  if (force !== true && _bukuRawRef === rawData && _bukuRawLen === rawData.length) return;
+  _bukuRawRef = rawData; _bukuRawLen = rawData.length;
+  _bukuRows = computeBukuStatistik();
+  document.getElementById('buku-title').textContent = bukuTitle();
+  bukuInitTahun();
+  body.innerHTML = _bukuRows.map((r, i) =>
+    `<tr${i === _bukuRows.length - 1 ? ' class="latest"' : ''}><td class="yr">${r.tahun}</td><td>${_bukuFmt(r.serbuan)}</td><td>${_bukuFmt(r.perkara)}</td><td>${_bukuFmt(r.nilai)}</td></tr>`
+  ).join('');
+  document.getElementById('buku-note').textContent =
+    (window.__sourceName ? 'Sumber: ' + window.__sourceName + ' · ' : '') + 'Status Serbuan Berjaya sahaja. Kiraan daripada keseluruhan fail sumber (tidak terjejas oleh penapis). Nilai dipaparkan tanpa sen.';
+  bukuRenderNegeri();
+}
+
+
+// ── Jadual 2: Rampasan Keluaran Berdaftar / Kosmetik Bernotifikasi mengikut negeri (pilih tahun)
+const BUKU_NEGERI = ['Johor','Kedah','Kelantan','Melaka','Negeri Sembilan','Pahang','Perak','Perlis','Pulau Pinang','Sabah','Sarawak','Selangor','Terengganu','WP Kuala Lumpur & Putrajaya','WP Labuan'];
+const BUKU_GRP = ['A','X','T','N','H','K'];
+let _bukuNegeri = { tahun: '', rows: [], total: null, unknown: {} };
+
+function bukuNegeriKey(s) {
+  const u = String(s || '').toUpperCase().replace(/\s+/g, ' ').trim();
+  if (!u) return null;
+  if (u.includes('SEMBILAN')) return 'Negeri Sembilan';
+  if (u.includes('KUALA LUMPUR') || u.includes('PUTRAJAYA')) return 'WP Kuala Lumpur & Putrajaya';
+  if (u.includes('LABUAN')) return 'WP Labuan';
+  if (u.includes('PINANG')) return 'Pulau Pinang';
+  if (u.includes('MELAKA') || u.includes('MALACCA')) return 'Melaka';
+  const m = { JOHOR:'Johor', KEDAH:'Kedah', KELANTAN:'Kelantan', PAHANG:'Pahang', PERAK:'Perak', PERLIS:'Perlis', SABAH:'Sabah', SARAWAK:'Sarawak', SELANGOR:'Selangor', TERENGGANU:'Terengganu' };
+  for (const k in m) if (u.includes(k)) return m[k];
+  return null;
+}
+function bukuInitTahun() {
+  const sel = document.getElementById('buku-tahun2');
+  if (!sel) return;
+  const years = _bukuRows.map(r => r.tahun);
+  const prev = sel.value;
+  sel.innerHTML = years.map(y => `<option value="${y}">${y}</option>`).join('');
+  sel.value = years.includes(prev) ? prev : (years[years.length - 1] || '');
+}
+// mode: 'daftar' = Produk Berdaftar / Kosmetik Bernotifikasi; 'tidak' = Bukan Keluaran Berdaftar / Kosmetik Tidak Bernotifikasi
+function computeBukuNegeri(year, mode) {
+  const stDaftar = mode === 'tidak' ? 'Bukan Keluaran Berdaftar' : 'Produk Berdaftar';
+  const stNotif = mode === 'tidak' ? 'Kosmetik Tidak Bernotifikasi' : 'Kosmetik Bernotifikasi';
+  const cells = {}; BUKU_NEGERI.forEach(n => { cells[n] = {}; BUKU_GRP.forEach(g => cells[n][g] = { bil: 0, harga: 0 }); });
+  const unknown = {}; let nocls = 0;
+  rawData.forEach(r => {
+    if (r.__tahun !== year || r.__statusserbuan !== 'Berjaya') return;
+    const groups = [];
+    if (r.__statuspendaftaran === stDaftar) {
+      const code = String(r.__pengkelasan || '').split('(')[0].trim().toUpperCase();
+      if (code === 'HA' || code === 'HX') groups.push('H');
+      else if (['A','X','T','N'].includes(code)) groups.push(code);
+      else if (mode === 'tidak') nocls += 1;   // tiada pengkelasan sah: tidak boleh diletakkan dalam lajur A/X/T/N/H
+    }
+    if (r.__statusnotifikasi === stNotif) groups.push('K');
+    if (!groups.length) return;
+    const n = bukuNegeriKey(r.__negeri);
+    if (!n) { const k = r.__negeri || '(kosong)'; unknown[k] = (unknown[k] || 0) + 1; return; }
+    groups.forEach(g => { const c = cells[n][g]; if (r.__nama_produk) c.bil += 1; c.harga += (r.__harga_num || 0); });
+  });
+  // Nilai: tanpa sen, tidak dibundar. Jumlah dikira daripada nilai yang dipaparkan supaya jadual tally.
+  const rows = BUKU_NEGERI.map(n => {
+    const vals = BUKU_GRP.map(g => ({ bil: cells[n][g].bil, nilai: Math.floor(cells[n][g].harga + 0.001) }));
+    return { negeri: n, vals, gb: { bil: vals.reduce((s, v) => s + v.bil, 0), nilai: vals.reduce((s, v) => s + v.nilai, 0) } };
+  });
+  const total = {
+    vals: BUKU_GRP.map((g, i) => ({ bil: rows.reduce((s, r) => s + r.vals[i].bil, 0), nilai: rows.reduce((s, r) => s + r.vals[i].nilai, 0) })),
+    gb: { bil: rows.reduce((s, r) => s + r.gb.bil, 0), nilai: rows.reduce((s, r) => s + r.gb.nilai, 0) }
+  };
+  return { tahun: year, rows, total, unknown, nocls };
+}
+let _bukuNegeri2 = { tahun: '', rows: [], total: null, unknown: {}, nocls: 0 };
+const BUKU_HEAD1 = 'RAMPASAN KELUARAN BERDAFTAR / KOSMETIK BERNOTIFIKASI';
+const BUKU_HEAD2 = 'RAMPASAN KELUARAN TIDAK BERDAFTAR / KOSMETIK TIDAK BERNOTIFIKASI';
+function bukuTitle2() {
+  return 'RAMPASAN KELUARAN BERDAFTAR / KOSMETIK BERNOTIFIKASI MELALUI SERBUAN ' + (_bukuNegeri.tahun || '');
+}
+function bukuTitle3() {
+  return 'RAMPASAN KELUARAN TIDAK BERDAFTAR / KOSMETIK TIDAK BERNOTIFIKASI MELALUI SERBUAN ' + (_bukuNegeri2.tahun || '');
+}
+function bukuNoteNegeri(N) {
+  const unk = Object.entries(N.unknown);
+  return (window.__sourceName ? 'Sumber: ' + window.__sourceName + ' · ' : '') + 'Status Serbuan Berjaya sahaja. Nilai dipaparkan tanpa sen.' +
+    (N.nocls ? ' Rekod tanpa pengkelasan sah tidak termasuk dalam lajur A–H: ' + N.nocls + '.' : '') +
+    (unk.length ? ' AMARAN: rekod dengan nama negeri tidak dikenali tidak dimasukkan — ' + unk.map(([k, n]) => `${k} (${n})`).join(', ') + '.' : '');
+}
+function bukuFillNegeri(N, ids, title) {
+  document.getElementById(ids[0]).textContent = title;
+  document.getElementById(ids[1]).innerHTML = '<th>BIL</th><th>NILAI (RM)</th>'.repeat(7);
+  const body = document.getElementById(ids[2]);
+  if (!N.total) { body.innerHTML = ''; return; }
+  const cellsHTML = (vals, gb) => vals.map(v => `<td>${_bukuFmt(v.bil)}</td><td>${_bukuFmt(v.nilai)}</td>`).join('') + `<td class="gb">${_bukuFmt(gb.bil)}</td><td class="gb">${_bukuFmt(gb.nilai)}</td>`;
+  body.innerHTML = N.rows.map(r => `<tr><td class="nm">${r.negeri}</td>${cellsHTML(r.vals, r.gb)}</tr>`).join('')
+    + `<tr class="latest"><td class="nm">Jumlah</td>${cellsHTML(N.total.vals, N.total.gb)}</tr>`;
+  document.getElementById(ids[3]).textContent = bukuNoteNegeri(N);
+}
+function bukuRenderNegeri() {
+  const sel = document.getElementById('buku-tahun2');
+  const body = document.getElementById('buku-body2');
+  if (!sel || !body || typeof rawData === 'undefined' || !rawData || !rawData.length) return;
+  const empty = { tahun: '', rows: [], total: null, unknown: {}, nocls: 0 };
+  _bukuNegeri = sel.value ? computeBukuNegeri(sel.value, 'daftar') : empty;
+  _bukuNegeri2 = sel.value ? computeBukuNegeri(sel.value, 'tidak') : empty;
+  bukuFillNegeri(_bukuNegeri, ['buku-title2', 'buku-sub2', 'buku-body2', 'buku-note2'], bukuTitle2());
+  bukuFillNegeri(_bukuNegeri2, ['buku-title3', 'buku-sub3', 'buku-body3', 'buku-note3'], bukuTitle3());
+}
+
+function bukuDownloadExcel() {
+  if (!_bukuRows.length) { alert('Tiada data untuk dimuat turun.'); return; }
+  const aoa = [[bukuTitle()], [],
+    ['TAHUN', 'JUMLAH SERBUAN', 'JUMLAH BIL. PERKARA DIRAMPAS', 'JUMLAH NILAI RAMPASAN (RM)']]
+    .concat(_bukuRows.map(r => [Number(r.tahun) || r.tahun, r.serbuan, r.perkara, r.nilai]));
+  if (!window.__sourceName) aoa.push([], ['Status Serbuan Berjaya sahaja']);
+  if (window.__sourceName) aoa.push([], ['Sumber: ' + window.__sourceName + ' · Status Serbuan Berjaya sahaja']);
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!merges'] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 3 } }];
+  ws['!cols'] = [{ wch: 10 }, { wch: 20 }, { wch: 32 }, { wch: 32 }];
+  for (let r = 3; r < 3 + _bukuRows.length; r++)
+    for (let c = 1; c <= 3; c++) { const cell = ws[XLSX.utils.encode_cell({ r, c })]; if (cell) cell.z = '#,##0'; }
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Buku Statistik');
+  [[_bukuNegeri, bukuTitle2(), BUKU_HEAD1, 'Negeri '], [_bukuNegeri2, bukuTitle3(), BUKU_HEAD2, 'Tidak Berdaftar ']].forEach(([N, ttl, head, shn]) => {
+    if (!N.total) return;
+    const a2 = [[ttl], [],
+      ['NEGERI', head].concat(Array(13).fill(null)),
+      [null].concat(['A','X','T','N','H','K','JUMLAH BESAR'].flatMap(g => [g, null])),
+      [null].concat(Array(7).fill(['BIL', 'NILAI (RM)']).flat())];
+    N.rows.forEach(r => a2.push([r.negeri].concat(r.vals.flatMap(v => [v.bil, v.nilai]), [r.gb.bil, r.gb.nilai])));
+    a2.push(['Jumlah'].concat(N.total.vals.flatMap(v => [v.bil, v.nilai]), [N.total.gb.bil, N.total.gb.nilai]));
+    a2.push([], ['A = Racun, X = OTC, T = Tradisional, N = Supplement, H = Haiwan, K = Kosmetik']);
+    const w2 = XLSX.utils.aoa_to_sheet(a2);
+    const mg = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 14 } }, { s: { r: 2, c: 0 }, e: { r: 4, c: 0 } }, { s: { r: 2, c: 1 }, e: { r: 2, c: 14 } }];
+    for (let g = 0; g < 7; g++) mg.push({ s: { r: 3, c: 1 + g * 2 }, e: { r: 3, c: 2 + g * 2 } });
+    w2['!merges'] = mg;
+    w2['!cols'] = [{ wch: 30 }].concat(Array(14).fill({ wch: 12 }));
+    for (let r = 5; r < 5 + 16; r++) for (let c = 1; c <= 14; c++) { const cell = w2[XLSX.utils.encode_cell({ r, c })]; if (cell) cell.z = '#,##0'; }
+    XLSX.utils.book_append_sheet(wb, w2, (shn + N.tahun).slice(0, 31));
+  });
+  XLSX.writeFile(wb, 'Buku_Statistik_' + _bukuRows[0].tahun + (_bukuRows.length > 1 ? '-' + _bukuRows[_bukuRows.length - 1].tahun : '') + '.xlsx');
+}
+
+// PDF dijana terus (tanpa pustaka luar) — A4 melintang. Halaman 1: jadual tahun; halaman 2: jadual negeri.
+function bukuDownloadPDF() {
+  if (!_bukuRows.length) { alert('Tiada data untuk dimuat turun.'); return; }
+  const W = 842, H = 595, M = 50;
+  const BW = { A:722,B:722,C:722,D:722,E:667,F:611,G:778,H:722,I:278,J:556,K:722,L:611,M:833,N:722,O:778,P:667,Q:778,R:722,S:667,T:611,U:722,V:667,W:944,X:667,Y:667,Z:611,
+    a:556,b:611,c:556,d:611,e:556,f:333,g:611,h:611,i:278,j:278,k:556,l:278,m:889,n:611,o:611,p:611,q:611,r:389,s:556,t:333,u:611,v:556,w:778,x:556,y:556,z:500 };
+  const tw = (s, size) => { let w = 0; for (const ch of s) w += (BW[ch] || (ch === '&' ? 722 : (ch === '(' || ch === ')' || ch === '-') ? 333 : (/\d/.test(ch) ? 556 : (ch === ',' || ch === '.' || ch === ' ' || ch === '/') ? 278 : ch === '=' ? 584 : 600))); return w * size / 1000; };
+  const esc = s => String(s).replace(/[^\x20-\x7E]/g, '?').replace(/([\\()])/g, '\\$1');
+  const rgb = hex => [1,3,5].map(i => (parseInt(hex.substr(i, 2), 16) / 255).toFixed(3)).join(' ');
+  const mkPage = () => {
+    let c = '';
+    const api = {
+      rect(x, y, w, h, fill, stroke) { c += (fill ? rgb(fill) + ' rg ' : '') + (stroke ? rgb(stroke) + ' RG 0.6 w ' : '') + `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ` + (fill && stroke ? 'B' : fill ? 'f' : 'S') + '\n'; },
+      text(s, x, y, size, bold, color) { c += `BT /${bold ? 'F2' : 'F1'} ${size} Tf ${rgb(color || '#000000')} rg ${x.toFixed(2)} ${y.toFixed(2)} Td (${esc(s)}) Tj ET\n`; },
+      ctext(s, cx, y, size, bold, color) { api.text(s, cx - tw(s, size) / 2, y, size, bold, color); },
+      rtext(s, rx, y, size, bold, color) { api.text(s, rx - tw(s, size), y, size, bold, color); },
+      get c() { return c; }
+    };
+    return api;
+  };
+  const BLUE = '#5b7fb5', LINE = '#9db3d6', LIGHT = '#dce4f2';
+
+  // ── Halaman 1: jadual tahun
+  const p1 = mkPage();
+  p1.ctext(bukuTitle(), W / 2, H - M - 14, 15, true, '#000000');
+  const cols = [130, 190, 210, 212];
+  const heads = ['TAHUN', 'JUMLAH SERBUAN', 'JUMLAH BIL. PERKARA DIRAMPAS', 'JUMLAH NILAI RAMPASAN (RM)'];
+  const n = _bukuRows.length;
+  const top = H - M - 50, headH = 44;
+  const rowH = Math.max(16, Math.min(34, (top - headH - M - 24) / n));
+  let x = M;
+  p1.rect(M, top - headH, cols.reduce((a, b) => a + b, 0), headH, BLUE, BLUE);
+  heads.forEach((t, i) => { p1.ctext(t, x + cols[i] / 2, top - headH / 2 - 3.5, 10, true, '#ffffff'); x += cols[i]; });
+  _bukuRows.forEach((r, ri) => {
+    const y = top - headH - (ri + 1) * rowH, last = ri === n - 1;
+    const vals = [r.tahun, _bukuFmt(r.serbuan), _bukuFmt(r.perkara), _bukuFmt(r.nilai)];
+    let xx = M;
+    vals.forEach((v, i) => {
+      if (i === 0) p1.rect(xx, y, cols[i], rowH, BLUE, BLUE);
+      else p1.rect(xx, y, cols[i], rowH, last ? LIGHT : '#ffffff', LINE);
+      p1.ctext(v, xx + cols[i] / 2, y + rowH / 2 - 4, 11, i === 0 || last, i === 0 ? '#ffffff' : '#111111');
+      xx += cols[i];
+    });
+  });
+  p1.text((window.__sourceName ? 'Sumber: ' + window.__sourceName + '. ' : '') + 'Status Serbuan Berjaya sahaja. Nilai dipaparkan tanpa sen.', M, top - headH - n * rowH - 18, 8, false, '#555555');
+
+  // ── Halaman 2 & 3: jadual negeri
+  const drawNegeri = (N, title, head) => {
+    const pg = mkPage();
+    pg.ctext(title, W / 2, H - M - 8, 12, true, '#000000');
+    const nameW = 140, bilW = 34, nilW = 52, grpW = bilW + nilW, tblW = nameW + 7 * grpW;
+    const t2 = H - M - 26, hh = 16, rh = 22;
+    pg.rect(M, t2 - 3 * hh, nameW, 3 * hh, BLUE, '#ffffff');
+    pg.ctext('NEGERI', M + nameW / 2, t2 - 1.5 * hh - 3, 8, true, '#ffffff');
+    pg.rect(M + nameW, t2 - hh, 7 * grpW, hh, BLUE, '#ffffff');
+    pg.ctext(head, M + nameW + 3.5 * grpW, t2 - hh + 5, 8, true, '#ffffff');
+    ['A','X','T','N','H','K','JUMLAH BESAR'].forEach((g, i) => {
+      const gx = M + nameW + i * grpW;
+      pg.rect(gx, t2 - 2 * hh, grpW, hh, BLUE, '#ffffff'); pg.ctext(g, gx + grpW / 2, t2 - 2 * hh + 5, 8, true, '#ffffff');
+      pg.rect(gx, t2 - 3 * hh, bilW, hh, BLUE, '#ffffff'); pg.ctext('BIL', gx + bilW / 2, t2 - 3 * hh + 5, 7, true, '#ffffff');
+      pg.rect(gx + bilW, t2 - 3 * hh, nilW, hh, BLUE, '#ffffff'); pg.ctext('NILAI (RM)', gx + bilW + nilW / 2, t2 - 3 * hh + 5, 7, true, '#ffffff');
+    });
+    const all = N.rows.map(r => ({ nm: r.negeri, vals: r.vals, gb: r.gb, last: false })).concat([{ nm: 'Jumlah', vals: N.total.vals, gb: N.total.gb, last: true }]);
+    all.forEach((r, ri) => {
+      const y = t2 - 3 * hh - (ri + 1) * rh, fill = r.last ? LIGHT : '#ffffff';
+      pg.rect(M, y, nameW, rh, fill, LINE); pg.text(r.nm, M + 5, y + rh / 2 - 3, 7.5, true, '#111111');
+      r.vals.map(v => [v.bil, v.nilai]).concat([[r.gb.bil, r.gb.nilai]]).forEach((cv, gi) => {
+        const gx = M + nameW + gi * grpW, bold = r.last || gi === 6;
+        pg.rect(gx, y, bilW, rh, fill, LINE); pg.ctext(_bukuFmt(cv[0]), gx + bilW / 2, y + rh / 2 - 3, 7.5, bold, '#111111');
+        pg.rect(gx + bilW, y, nilW, rh, fill, LINE); pg.ctext(_bukuFmt(cv[1]), gx + bilW + nilW / 2, y + rh / 2 - 3, 7.5, bold, '#111111');
+      });
+    });
+    const endY = t2 - 3 * hh - all.length * rh;
+    pg.rtext('A = Racun, X = OTC, T = Tradisional, N = Supplement, H = Haiwan, K = Kosmetik', M + tblW, endY - 14, 8, true, '#111111');
+    pg.text(bukuNoteNegeri(N), M, endY - 30, 7, false, '#555555');
+    return pg;
+  };
+  const hasP2 = !!_bukuNegeri.total, hasP3 = hasP2 && !!_bukuNegeri2.total;
+  const p2 = hasP2 ? drawNegeri(_bukuNegeri, bukuTitle2(), BUKU_HEAD1) : null;
+  const p3 = hasP3 ? drawNegeri(_bukuNegeri2, bukuTitle3(), BUKU_HEAD2) : null;
+
+  const objs = [];
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2] = `<< /Type /Pages /Kids [3 0 R${hasP2 ? ' 7 0 R' : ''}${hasP3 ? ' 9 0 R' : ''}] /Count ${1 + (hasP2 ? 1 : 0) + (hasP3 ? 1 : 0)} >>`;
+  const res = '/Resources << /Font << /F1 4 0 R /F2 5 0 R >> >>';
+  objs[3] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] ${res} /Contents 6 0 R >>`;
+  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[5] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  objs[6] = `<< /Length ${p1.c.length} >>\nstream\n${p1.c}endstream`;
+  if (hasP2) {
+    objs[7] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] ${res} /Contents 8 0 R >>`;
+    objs[8] = `<< /Length ${p2.c.length} >>\nstream\n${p2.c}endstream`;
+  }
+  if (hasP3) {
+    objs[9] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] ${res} /Contents 10 0 R >>`;
+    objs[10] = `<< /Length ${p3.c.length} >>\nstream\n${p3.c}endstream`;
+  }
+  const cnt = hasP3 ? 10 : hasP2 ? 8 : 6;
+  let pdf = '%PDF-1.4\n'; const offs = [];
+  for (let i = 1; i <= cnt; i++) { offs[i] = pdf.length; pdf += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
+  const xref = pdf.length;
+  pdf += `xref\n0 ${cnt + 1}\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+  pdf += `trailer\n<< /Size ${cnt + 1} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  const bytes = new Uint8Array(pdf.length); for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 255;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  a.download = 'Buku_Statistik_' + _bukuRows[0].tahun + (n > 1 ? '-' + _bukuRows[n - 1].tahun : '') + '.pdf';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 // Label negeri: buang awalan 'NEGERI ' kecuali Negeri Sembilan (NEGERI ialah sebahagian nama)
@@ -5826,6 +6200,8 @@ function loadFromJson(evt) {
 }
 // Papar nama fail sumber di bawah kiraan rekod (pengepala)
 function setSourceLabel(name, tip) {
+  window.__sourceName = name || '';
+  if (typeof updateBukuStatistik === 'function') updateBukuStatistik(true);
   const el = document.getElementById('source-label');
   if (!el) return;
   if (!name) { el.style.display = 'none'; el.textContent = ''; return; }
