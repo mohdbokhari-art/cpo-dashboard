@@ -2142,6 +2142,38 @@
     display: none;
   }
 
+
+  /* ── v10.0 Daftar Siasatan & Mahkamah ── */
+  #urusdata-panel .tools-bar { flex-wrap: wrap; }
+  #urusdata-panel .tool-card { flex: 1 1 45%; min-width: 320px; box-sizing: border-box; border-bottom: 1px solid rgba(0,245,255,0.08); }
+  #urusdata-panel .tool-btn { flex-shrink: 0; white-space: nowrap; }
+  #urusdata-panel .tool-divider { display: none; }
+  #urusdata-panel .tool-body { min-width: 160px; flex: 1; }
+  .sq-btn { margin-left: 6px; }
+  .sq-warn { color: var(--neon-orange); font-size: 11px; margin-left: 10px; }
+  .sq-modal { position: fixed; inset: 0; background: rgba(2,8,18,0.82); z-index: 9000; display: none; align-items: center; justify-content: center; padding: 14px; }
+  .sq-box { background: var(--bg-card); border: 1px solid var(--neon-cyan); border-radius: 10px; max-width: 920px; width: 100%; max-height: 90vh; overflow: auto; padding: 16px 18px; color: var(--text-primary); }
+  .sq-box h3 { margin: 0 0 10px; font-size: 14px; color: var(--neon-cyan); letter-spacing: 1px; }
+  .sq-grid { display: grid; grid-template-columns: minmax(180px,1fr) 2fr; gap: 8px 12px; align-items: center; font-size: 12px; }
+  .sq-grid select, .sq-grid input { background: var(--bg-deep); color: var(--text-primary); border: 1px solid rgba(0,245,255,0.3); border-radius: 5px; padding: 6px 8px; font-size: 12px; width: 100%; }
+  .sq-hint { font-size: 11px; color: var(--text-muted); margin: 10px 0; line-height: 1.5; }
+  .sq-prev { font-size: 11px; color: var(--text-muted); border-top: 1px dashed rgba(0,245,255,0.2); padding-top: 8px; }
+  .sq-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+  .sq-actions button, .sq-dl, .sq-tab { background: transparent; color: var(--neon-cyan); border: 1px solid var(--neon-cyan); border-radius: 5px; padding: 6px 14px; font-size: 11px; cursor: pointer; letter-spacing: 1px; }
+  .sq-actions button.pri { background: rgba(0,245,255,0.15); }
+  .sq-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .sq-tab.on { background: rgba(0,245,255,0.2); }
+  .sq-tab span { color: var(--neon-orange); }
+  .sq-scroll { max-height: 48vh; overflow: auto; }
+  .sq-tbl { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .sq-tbl th, .sq-tbl td { padding: 5px 8px; border-bottom: 1px solid rgba(0,245,255,0.1); text-align: left; white-space: nowrap; }
+  .sq-tbl th { position: sticky; top: 0; background: var(--bg-card2); color: var(--neon-cyan); }
+  .sq-grp td { background: rgba(0,245,255,0.08); color: var(--neon-cyan); font-weight: bold; }
+  .sq-ok { color: var(--neon-green); padding: 10px 0; }
+  .sq-dl { margin-top: 10px; }
+  .sq-note-line { font-size: 10.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.5; }
+  .sq-filter-note { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
+  .pq-jenis-sel { margin-top: 5px; background: var(--bg-deep); color: var(--text-primary); border: 1px solid rgba(0,245,255,0.3); border-radius: 5px; padding: 3px 6px; font-size: 11px; }
 </style>
 <link
   rel="stylesheet"
@@ -2162,7 +2194,8 @@
       <div class="header-title">
         <h1>Statistik Rampasan dan Serbuan
 		</h1>
-        <p>BAHAGIAN PENGUATKUASAAN FARMASI — KEMENTERIAN KESIHATAN MALAYSIA</p>
+        <p>BAHAGIAN PENGUATKUASAAN FARMASI</p>
+        <p>KEMENTERIAN KESIHATAN MALAYSIA</p>
       </div>
     </div>
     <div class="header-right">
@@ -2176,8 +2209,8 @@
 
   <!-- JSON CONVERTER & LOADER -->
   <div class="data-tab-row">
-    <button class="filter-tab-btn inactive" id="ftab-urusdata" onclick="toggleUrusData()" aria-expanded="false" title="Tunjuk / sembunyi alat muat naik &amp; tukar data">
-      <span class="ftab-dot"></span> 📁 URUS DATA
+    <button class="filter-tab-btn inactive" id="ftab-urusdata" onclick="toggleUrusData()" aria-expanded="false" title="Tunjuk / sembunyi pengurusan data (muat naik, tukar, alias agensi)">
+      <span class="ftab-dot"></span> 📁 PENGURUSAN DATA
     </button>
   </div>
   <div id="urusdata-panel" style="display:none">
@@ -2185,7 +2218,7 @@
     <div class="tool-card" id="tool-parquet">
       <div class="tool-icon">🚀</div>
       <div class="tool-body">
-        <div class="tool-title">1. MUAT NAIK PARQUET <span class="tool-badge">DISYORKAN</span></div>
+        <div class="tool-title">1. MUAT NAIK DAFTAR RAMPASAN <span class="tool-badge">DISYORKAN</span></div>
         <div class="tool-desc">Paling pantas. Disimpan dalam browser &amp; dimuat automatik</div>
         <div class="tool-note" id="parquet-note"></div>
       </div>
@@ -2199,8 +2232,9 @@
       <div class="tool-icon">⚙</div>
       <div class="tool-body">
         <div class="tool-title">2. TUKAR EXCEL → PARQUET</div>
-        <div class="tool-desc">Tukar .xlsx/.xls kepada .parquet (guna di PC)</div>
+        <div class="tool-desc">Tukar .xlsx/.xls penuh kepada .parquet — lajur tak berkaitan dibuang automatik (guna di PC)</div>
         <div class="tool-note" id="convertpq-note"></div>
+        <select id="pq-jenis" class="pq-jenis-sel" title="Jenis daftar"><option value="rampasan">Daftar Rampasan</option><option value="siasatan">Daftar Siasatan</option><option value="mahkamah">Daftar Keputusan Mahkamah</option></select>
       </div>
       <button class="tool-btn btn-parquet" onclick="document.getElementById('excel-to-parquet-input').click()">PILIH EXCEL</button>
       <input type="file" id="excel-to-parquet-input" accept=".xlsx,.xls" style="display:none" onchange="convertToParquet(event)">
@@ -2208,33 +2242,89 @@
 
     <div class="tool-divider"></div>
 
-    <div class="tool-card" id="tool-json">
-      <div class="tool-icon">⚡</div>
+    <div class="tool-card" id="tool-siasatan">
+      <div class="tool-icon">📑</div>
       <div class="tool-body">
-        <div class="tool-title">3. MUAT NAIK JSON</div>
-        <div class="tool-desc">Muat naik fail .json yang telah ditukar</div>
-        <div class="tool-note" id="json-note"></div>
+        <div class="tool-title">3. MUAT NAIK DAFTAR SIASATAN</div>
+        <div class="tool-desc">Parquet daftar siasatan &amp; pendakwaan — dipautkan ikut No. Siasatan, dimuat automatik</div>
+        <div class="tool-note" id="sq-note"></div>
       </div>
-      <button class="tool-btn btn-json" onclick="document.getElementById('json-upload-input').click()">PILIH JSON</button>
-      <input type="file" id="json-upload-input" accept=".json" style="display:none" onchange="loadFromJson(event)">
+      <button class="tool-btn btn-parquet" onclick="document.getElementById('sq-upload-input').click()">PILIH PARQUET</button>
+      <input type="file" id="sq-upload-input" style="display:none" onchange="sqHandleFile('sq',event)">
     </div>
 
     <div class="tool-divider"></div>
 
-    <div class="tool-card" id="tool-convert">
+    <div class="tool-card" id="tool-mahkamah">
+      <div class="tool-icon">⚖️</div>
+      <div class="tool-body">
+        <div class="tool-title">4. MUAT NAIK DAFTAR KEPUTUSAN MAHKAMAH</div>
+        <div class="tool-desc">Parquet daftar keputusan mahkamah — dipautkan ikut No. Siasatan, dimuat automatik</div>
+        <div class="tool-note" id="mk-note"></div>
+      </div>
+      <button class="tool-btn btn-parquet" onclick="document.getElementById('mk-upload-input').click()">PILIH PARQUET</button>
+      <input type="file" id="mk-upload-input" style="display:none" onchange="sqHandleFile('mk',event)">
+    </div>
+
+    <div class="tool-divider"></div>
+
+    <div class="tool-card" id="tool-alias">
       <div class="tool-icon">⚙</div>
       <div class="tool-body">
-        <div class="tool-title">4. TUKAR EXCEL → JSON</div>
-        <div class="tool-desc">Tukar .xlsx/.xls kepada fail .json</div>
-        <div class="tool-note" id="convert-note"></div>
+        <div class="tool-title">5. ALIAS AGENSI</div>
+        <div class="tool-desc">Urus alias nama agensi — samakan ejaan nama agensi berbeza kepada satu nama standard</div>
       </div>
-      <button class="tool-btn btn-convert" onclick="document.getElementById('excel-convert-input').click()">PILIH EXCEL</button>
-      <input type="file" id="excel-convert-input" accept=".xlsx,.xls" style="display:none" onchange="convertToJson(event)">
+      <button class="tool-btn btn-parquet" onclick="openAliasModal()">URUS ALIAS</button>
     </div>
   </div>
   <div class="upload-status" id="upload-status"></div>
   <div class="stored-bar" id="stored-bar" style="display:none"></div>
+  <div class="stored-bar" id="sq-bar" style="display:none;flex-wrap:wrap;gap:6px"></div>
+  <div class="stored-bar" id="mk-bar" style="display:none;flex-wrap:wrap;gap:6px"></div>
+  <div class="stored-bar" id="sq-warnbar" style="display:none;flex-wrap:wrap;gap:6px"></div>
   </div>
+  <!-- ALIAS AGENSI MODAL -->
+  <div class="alias-modal-overlay" id="alias-modal-overlay" onclick="closeAliasModal(event)">
+    <div class="alias-modal" onclick="event.stopPropagation()">
+      <div class="alias-modal-header">
+        <h3>⚙ Pengurusan Alias Agensi</h3>
+        <button class="alias-modal-close" onclick="closeAliasModal()">✕</button>
+      </div>
+      <!-- Tambah alias baru -->
+      <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:1px;margin-bottom:8px">TAMBAH ALIAS BARU</div>
+      <div class="alias-add-row">
+        <input type="text" id="alias-input-orig" placeholder="Nama asal dalam Excel (cth: Caw. Pergigian KL)" maxlength="120"
+          onkeydown="if(event.key==='Enter')document.getElementById('alias-input-std').focus()">
+        <span style="color:var(--text-muted);font-size:16px;align-self:center">→</span>
+        <input type="text" id="alias-input-std" placeholder="Nama standard (cth: PERGIGIAN)" maxlength="60"
+          onkeydown="if(event.key==='Enter')addAliasEntry()">
+        <button class="alias-add-btn" onclick="addAliasEntry()">＋ Tambah</button>
+      </div>
+      <!-- Carian -->
+      <div class="alias-search-row">
+        <input type="text" id="alias-search-input" placeholder="🔍  Cari alias..." oninput="renderAliasList()">
+      </div>
+      <!-- Senarai -->
+      <div class="alias-list-wrap">
+        <div class="alias-list-header">
+          <div>Nama Asal (Excel)</div><div></div><div>Nama Standard</div><div></div>
+        </div>
+        <div id="alias-list-body"></div>
+      </div>
+      <div class="alias-modal-footer">
+        <div>
+          <span class="alias-count" id="alias-count"></span>
+          <span class="alias-notice" id="alias-notice">⚠ Ada perubahan — muat semula data untuk pakai alias baru</span>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="sc-btn-cancel" onclick="closeAliasModal()">Tutup</button>
+          <button class="sc-btn-save" onclick="applyAndCloseAlias()">✔ Guna &amp; Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
   <div class="progress-wrap" id="progress-wrap"><div class="progress-bar" id="progress-bar"></div></div>
 
   <!-- MAIN -->
@@ -2264,74 +2354,12 @@
           <span class="ftab-dot" id="fdot-tindakan"></span> ⚖️ TINDAKAN
           <span class="ftab-badge" id="fbadge-tindakan"></span>
         </button>
+        <button class="filter-tab-btn inactive" id="ftab-siasatan" onclick="toggleFilterPanel('siasatan')">
+          <span class="ftab-dot" id="fdot-siasatan"></span> 📑 SIASATAN
+          <span class="ftab-badge" id="fbadge-siasatan"></span>
+        </button>
       </div>
       <button class="filter-reset" onclick="resetFilters()">⟳ RESET SEMUA</button>
-    </div>
-
-    <!-- SHORTCUT BAR -->
-    <div class="shortcut-bar" id="shortcut-bar">
-      <span class="shortcut-label">⚡ SHORTCUT</span>
-      <div class="shortcut-list" id="shortcut-list">
-        <span class="sc-empty" id="sc-empty">Tiada shortcut — simpan tapisan aktif sebagai shortcut</span>
-      </div>
-      <button class="shortcut-add-btn" onclick="openShortcutModal()" id="sc-add-btn" title="Simpan tapisan semasa sebagai shortcut">＋ Simpan Tapisan</button>
-      <button class="shortcut-add-btn" onclick="openAliasModal()" title="Urus alias nama agensi" style="margin-left:4px;border-color:rgba(0,255,136,0.4);color:#00ff88">⚙ Alias Agensi</button>
-    </div>
-
-    <!-- ALIAS AGENSI MODAL -->
-    <div class="alias-modal-overlay" id="alias-modal-overlay" onclick="closeAliasModal(event)">
-      <div class="alias-modal" onclick="event.stopPropagation()">
-        <div class="alias-modal-header">
-          <h3>⚙ Pengurusan Alias Agensi</h3>
-          <button class="alias-modal-close" onclick="closeAliasModal()">✕</button>
-        </div>
-        <!-- Tambah alias baru -->
-        <div style="font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--text-muted);letter-spacing:1px;margin-bottom:8px">TAMBAH ALIAS BARU</div>
-        <div class="alias-add-row">
-          <input type="text" id="alias-input-orig" placeholder="Nama asal dalam Excel (cth: Caw. Pergigian KL)" maxlength="120"
-            onkeydown="if(event.key==='Enter')document.getElementById('alias-input-std').focus()">
-          <span style="color:var(--text-muted);font-size:16px;align-self:center">→</span>
-          <input type="text" id="alias-input-std" placeholder="Nama standard (cth: PERGIGIAN)" maxlength="60"
-            onkeydown="if(event.key==='Enter')addAliasEntry()">
-          <button class="alias-add-btn" onclick="addAliasEntry()">＋ Tambah</button>
-        </div>
-        <!-- Carian -->
-        <div class="alias-search-row">
-          <input type="text" id="alias-search-input" placeholder="🔍  Cari alias..." oninput="renderAliasList()">
-        </div>
-        <!-- Senarai -->
-        <div class="alias-list-wrap">
-          <div class="alias-list-header">
-            <div>Nama Asal (Excel)</div><div></div><div>Nama Standard</div><div></div>
-          </div>
-          <div id="alias-list-body"></div>
-        </div>
-        <div class="alias-modal-footer">
-          <div>
-            <span class="alias-count" id="alias-count"></span>
-            <span class="alias-notice" id="alias-notice">⚠ Ada perubahan — muat semula data untuk pakai alias baru</span>
-          </div>
-          <div style="display:flex;gap:8px">
-            <button class="sc-btn-cancel" onclick="closeAliasModal()">Tutup</button>
-            <button class="sc-btn-save" onclick="applyAndCloseAlias()">✔ Guna &amp; Tutup</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- SHORTCUT MODAL -->
-    <div class="sc-modal-overlay" id="sc-modal-overlay" onclick="closeShortcutModal(event)">
-      <div class="sc-modal" onclick="event.stopPropagation()">
-        <h3>💾 Simpan Shortcut</h3>
-        <div class="sc-modal-summary" id="sc-modal-summary"></div>
-        <label>NAMA SHORTCUT</label>
-        <input type="text" id="sc-name-input" placeholder="cth: Serbuan 2024 Johor..." maxlength="40"
-          onkeydown="if(event.key==='Enter')saveShortcut()">
-        <div class="sc-modal-btns">
-          <button class="sc-btn-cancel" onclick="closeShortcutModal()">Batal</button>
-          <button class="sc-btn-save" onclick="saveShortcut()">💾 SIMPAN</button>
-        </div>
-      </div>
     </div>
 
     <!-- PANEL PENAPIS SERBUAN -->
@@ -2551,6 +2579,69 @@
       </div>
     </div>
 
+
+    <!-- PANEL PENAPIS SIASATAN (v10.0) -->
+    <div class="filter-panel filter-sub-panel collapsed" id="fp-siasatan">
+      <div class="filter-sub-label">
+        <span class="sub-label-icon">📑</span> PENAPIS SIASATAN &amp; PENDAKWAAN (dipautkan dari daftar siasatan &amp; keputusan mahkamah)
+      </div>
+      <div class="filter-grid">
+        <div class="filter-group">
+          <label class="filter-label">Status IP</label>
+          <select class="filter-select" id="f-sq-ip" onchange="applyFilters()">
+            <option value="">— Semua —</option>
+            <option value="ada">Ada No. Siasatan</option>
+            <option value="tiada">Tiada No. Siasatan dalam daftar</option>
+            <option value="hilang">No. Siasatan tidak dijumpai dalam daftar siasatan</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Status Terkini</label>
+          <select class="filter-select" id="f-sq-terkini" onchange="applyFilters()">
+            <option value="">— Semua —</option>
+            <option>Dalam siasatan</option><option>TPR</option><option>Didakwa</option><option>Separa selesai</option><option>Selesai</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Keputusan Mahkamah</label>
+          <select class="filter-select" id="f-sq-keputusan" onchange="applyFilters()"><option value="">— Semua —</option></select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Tahun Selesai</label>
+          <select class="filter-select" id="f-sq-tahunselesai" onchange="applyFilters()"><option value="">— Semua —</option></select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">No. IP mengandungi</label>
+          <input class="filter-input" id="f-sq-noip" type="text" placeholder="cth. 123/2024" oninput="debounceApplyFilters()">
+        </div>
+      </div>
+      <div class="filter-grid" style="margin-top:8px">
+        <div class="filter-group" style="grid-column:1/-1">
+          <label class="filter-label has-mode">🔎 Cari OKS / Syarikat / No. KP / SSM / Premis (daftar siasatan) <span class="mode-toggle" id="mode-sqcari" title="ATAU = mana-mana kata kunci · DAN = semua kata kunci mesti ada pada siasatan yang sama (cth. nama + No. KP)"><button type="button" data-mode="atau" onclick="setFilterMode('sqcari','atau')">ATAU</button><button type="button" data-mode="dan" onclick="setFilterMode('sqcari','dan')">DAN</button></span></label>
+          <div class="tag-input-wrap" id="wrap-sqcari" onclick="focusTagInput('sqcari')">
+            <div class="tag-list" id="tags-sqcari"></div>
+            <input class="tag-input-field" id="f-sqcari" type="text" placeholder="Taip nama / No. KP / SSM / premis & tekan Enter..." autocomplete="off"
+              onkeydown="tagKeydown(event, 'sqcari')">
+          </div>
+          <div class="tag-suggestions" id="sug-sqcari"></div>
+        </div>
+      </div>
+      <div class="filter-grid" style="margin-top:8px">
+        <div class="filter-group" style="grid-column:1/-1">
+          <label class="filter-label has-mode">⚖️ Pertuduhan (daftar mahkamah) <span class="mode-toggle" id="mode-sqpert" title="ATAU = mana-mana satu · DAN = mesti ada semua · TEPAT = hanya yang dipilih, tiada pertuduhan lain"><button type="button" data-mode="atau" onclick="setFilterMode('sqpert','atau')">ATAU</button><button type="button" data-mode="dan" onclick="setFilterMode('sqpert','dan')">DAN</button><button type="button" data-mode="tepat" onclick="setFilterMode('sqpert','tepat')">TEPAT</button></span></label>
+          <div class="tag-input-wrap" id="wrap-sqpert" onclick="focusTagInput('sqpert')">
+            <div class="tag-list" id="tags-sqpert"></div>
+            <input class="tag-input-field" id="f-sqpert" type="text" placeholder="Taip & tekan Enter..." autocomplete="off"
+              oninput="showTagSuggestions('sqpert', this.value)"
+              onkeydown="tagKeydown(event, 'sqpert')"
+              onblur="hideTagSuggestions('sqpert', 200)">
+          </div>
+          <div class="tag-suggestions" id="sug-sqpert"></div>
+        </div>
+      </div>
+      <div class="sq-filter-note" id="sq-filter-note"></div>
+    </div>
+
     <!-- KPI CARDS -->
     <div class="cards-row">
       <div class="kpi-card card-1">
@@ -2656,6 +2747,44 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VSEC: SIASATAN & PENDAKWAAN -->
+    <div class="vsec-wrap">
+      <div class="vsec-header" onclick="toggleVsec('siasatan')">
+        <div class="vsec-title">📑 SIASATAN &amp; PENDAKWAAN <small>IP · keputusan mahkamah · denda</small></div>
+        <button class="vsec-toggle" id="vsec-btn-siasatan" onclick="event.stopPropagation();toggleVsec('siasatan')">
+          <span class="vsec-arrow" id="vsec-arrow-siasatan">▼</span> PAPARKAN
+        </button>
+      </div>
+      <div class="vsec-body" id="vsec-body-siasatan">
+        <div class="vsec-inner">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:12px">
+            <div style="background:rgba(255,107,0,0.06);border:1px solid rgba(255,107,0,0.2);border-radius:8px;padding:14px 16px;text-align:center">
+              <div id="sq-kpi-denda" style="font-family:'Share Tech Mono',monospace;font-size:26px;font-weight:700;color:#ff6b00;line-height:1">—</div>
+              <div style="font-size:10px;color:#5580a0;margin-top:4px;letter-spacing:1px;text-transform:uppercase">Jumlah Denda</div>
+              <div id="sq-kpi-denda-s" style="font-size:10px;color:#7fa3c0;margin-top:6px;line-height:1.4"></div>
+            </div>
+            <div style="background:rgba(0,245,255,0.06);border:1px solid rgba(0,245,255,0.2);border-radius:8px;padding:14px 16px;text-align:center">
+              <div id="sq-kpi-pert" style="font-family:'Share Tech Mono',monospace;font-size:26px;font-weight:700;color:#00f5ff;line-height:1">—</div>
+              <div style="font-size:10px;color:#5580a0;margin-top:4px;letter-spacing:1px;text-transform:uppercase">Pertuduhan</div>
+              <div id="sq-kpi-pert-s" style="font-size:10px;color:#7fa3c0;margin-top:6px;line-height:1.4"></div>
+            </div>
+            <div style="background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.2);border-radius:8px;padding:14px 16px;text-align:center">
+              <div id="sq-kpi-ip" style="font-family:'Share Tech Mono',monospace;font-size:26px;font-weight:700;color:#00ff88;line-height:1">—</div>
+              <div style="font-size:10px;color:#5580a0;margin-top:4px;letter-spacing:1px;text-transform:uppercase">Serbuan Berpaut IP</div>
+              <div id="sq-kpi-ip-s" style="font-size:10px;color:#7fa3c0;margin-top:6px;line-height:1.4"></div>
+            </div>
+            <div style="background:rgba(0,132,255,0.06);border:1px solid rgba(0,132,255,0.2);border-radius:8px;padding:14px 16px;text-align:center">
+              <div id="sq-kpi-sel" style="font-family:'Share Tech Mono',monospace;font-size:26px;font-weight:700;color:#0084ff;line-height:1">—</div>
+              <div style="font-size:10px;color:#5580a0;margin-top:4px;letter-spacing:1px;text-transform:uppercase">Serbuan Selesai</div>
+              <div id="sq-kpi-sel-s" style="font-size:10px;color:#7fa3c0;margin-top:6px;line-height:1.4"></div>
+            </div>
+          </div>
+          <div class="sq-note-line" id="sq-kpi-note"></div>
+          <div id="sq-hasil" style="display:none;margin-top:14px"></div>
         </div>
       </div>
     </div>
@@ -3119,7 +3248,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 9.6&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.13&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -3619,6 +3748,7 @@ function buildFilters() {
   delete tagTokenCache['namaops'];
   delete tagTokenCache['katpremis'];
   delete tagTokenCache['jenispremis'];
+  if (typeof sqOnRampasan === 'function') sqOnRampasan();
 }
 
 function getSelected(id) {
@@ -3634,10 +3764,10 @@ function resetFilters() {
     const sel = document.getElementById(id);
     [...sel.options].forEach(o => o.selected = false);
   });
-  ['f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-statusserbuan','f-online','f-tindakan'].forEach(id => {
-    document.getElementById(id).value = '';
+  ['f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-statusserbuan','f-online','f-tindakan','f-sq-ip','f-sq-terkini','f-sq-keputusan','f-sq-tahunselesai','f-sq-noip'].forEach(id => {
+    const e = document.getElementById(id); if (e) e.value = '';
   });
-  ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi'].forEach(id => clearAllTags(id));
+  ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi','sqpert','sqcari'].forEach(id => clearAllTags(id));
   resetFilterModes();
   applyFilters();
 }
@@ -3669,6 +3799,7 @@ function applyFilters() {
   const fKatKhas = getTagTerms('katkhas');
   const fRacun   = getTagTerms('namaracun');
   const fProduk  = getTagTerms('namaproduk');
+  const SQF = (typeof sqReadFilters === 'function') ? sqReadFilters() : { active: false, count: 0 };
 
   // Badge counts per sub-panel
   let countTindakan = 0;
@@ -3701,7 +3832,9 @@ function applyFilters() {
   if (fRacun.length) countProduk++;
   if (fProduk.length) countProduk++;
 
-  const activeCount = countSerbuan + countPremis + countProduk + countTindakan;
+  const activeCount = countSerbuan + countPremis + countProduk + countTindakan + SQF.count;
+  const bsq = document.getElementById('fbadge-siasatan');
+  if (bsq) { if (SQF.count > 0) { bsq.textContent = SQF.count; bsq.classList.add('visible'); } else { bsq.textContent = ''; bsq.classList.remove('visible'); } }
 
   const badge = document.getElementById('filter-badge');
   badge.style.display = activeCount > 0 ? 'inline-flex' : 'none';
@@ -3736,6 +3869,7 @@ function applyFilters() {
     if (fNotifikasi && r.__statusnotifikasi !== fNotifikasi) return false;
     if (fSerbuan && r.__statusserbuan !== fSerbuan) return false;
     if (fTindakan && r.__tindakan !== fTindakan) return false;
+    if (SQF.active && !sqRowMatch(r, SQF)) return false;
     if (fOnline && r.__online !== fOnline) return false;
     if (fAgensi.length && !matchByMode(filterMode.agensi, fAgensi, r.__agensi_f, (t, a) => a.toLowerCase().includes(t))) return false;
     if (fNamaPremis.length && !fNamaPremis.some(t => r.__namapremis_lc.includes(t))) return false;
@@ -3767,6 +3901,7 @@ function applyFilters() {
   baselineSummary = summarizeFilteredData(baselineData);
 
   updateKPIs();
+  if (typeof sqUpdateKpi === 'function') sqUpdateKpi();
   updateNegeriTable();
   requestAnimationFrame(updateCharts);
   requestAnimationFrame(updateAgensiCharts);
@@ -3853,7 +3988,7 @@ const chartDefaults = {
 // ─────────────────────────────────────────────
 // VISUAL SECTION TOGGLE — default: hidden
 // ─────────────────────────────────────────────
-const vsecState = { trend: false, peta: false, agensi: false, kpiobb: false, buku: false };
+const vsecState = { trend: false, siasatan: false, peta: false, agensi: false, kpiobb: false, buku: false };
 
 // ── OBB OUTPUT 7 SASARAN (hardcode)
 // Kunci ikut nama negeri dalam data Excel
@@ -3923,6 +4058,7 @@ function toggleVsec(id) {
         if (window.poskodMap) poskodMap.invalidateSize();
       }, 380);
     }
+    if (id === 'siasatan' && typeof sqUpdateKpi === 'function') sqUpdateKpi();
     // Update charts bila trend section dibuka
     if (id === 'trend' && typeof updateCharts === 'function') {
       setTimeout(updateCharts, 50);
@@ -7712,6 +7848,7 @@ function buildSenaraiSerbuan() {
     }
 
     const s = byRuj[ruj];
+    if (typeof sqFields === 'function' && SQ.ready && !s.sqIP) Object.assign(s, sqFields(ruj));
     s.kuantiti += (Number(r[COL['Kuantiti']]) || 0);
     s.nilai    += (Number(r[COL['Harga']]) || 0);
     const prod  = String(r[COL['Nama Produk']] ?? '').trim();
@@ -7753,6 +7890,7 @@ function renderSenaraiSerbuan() {
     'status','tindakan','pelanggaran','agensi','nyataAgensi','jenisAgensi',
     'online','rujSiasatan','kuantiti','perkara','nilai'
   ];
+  sqExtend(headers, keys);
 
   const thHtml = headers.map(h =>
     `<th style="white-space:nowrap;padding:8px 12px;font-size:10px">${h}</th>`
@@ -7772,7 +7910,7 @@ function renderSenaraiSerbuan() {
     <table class="detail-table" style="width:100%;border-collapse:collapse">
       <thead><tr>${thHtml}</tr></thead>
       <tbody>${tbodyHtml}</tbody>
-    </table>`;
+    </table>${typeof sqNoteHTML === 'function' ? sqNoteHTML() : ''}`;
 }
 
 // ─────────────────────────────────────────────
@@ -7798,6 +7936,7 @@ function downloadSenaraiSerbuan() {
     'status','tindakan','pelanggaran','agensi','nyataAgensi','jenisAgensi',
     'online','rujSiasatan','kuantiti','perkara','nilai'
   ];
+  sqExtend(headers, keys);
 
   const wsData = [
     headers,
@@ -7830,6 +7969,7 @@ function downloadSenaraiSerbuan() {
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Senarai Serbuan');
+  if (typeof sqAddNoteSheet === 'function') sqAddNoteSheet(wb);
 
   const now = new Date();
   const ts  = `${now.getFullYear()}${String(now.getMonth()+1).padStart(2,'0')}${String(now.getDate()).padStart(2,'0')}`;
@@ -7922,7 +8062,7 @@ function convertToJson(evt) {
       a.click();
       URL.revokeObjectURL(url);
       note.style.color = 'var(--neon-green)';
-      note.textContent = `✅ ${json.length.toLocaleString('ms-MY')} baris ditukar & dimuat turun`;
+      note.textContent = `✅ ${json.length.toLocaleString('ms-MY')} rekod berjaya ditukar & dimuat turun`;
     } catch(err) {
       note.style.color = 'var(--neon-pink)';
       note.textContent = '❌ Ralat: ' + err.message;
@@ -8005,18 +8145,14 @@ function loadFromJson(evt) {
 function setSourceLabel(name, tip) {
   window.__sourceName = name || '';
   if (typeof updateBukuStatistik === 'function') updateBukuStatistik(true);
-  const el = document.getElementById('source-label');
-  if (!el) return;
-  if (!name) { el.style.display = 'none'; el.textContent = ''; return; }
-  el.innerHTML = 'Sumber: <b>' + cpoEsc(name) + '</b>';
-  el.title = tip || name;
-  el.style.display = 'block';
+  window.__sourceTip = tip || name || '';
+  if (typeof sqSourceLabel === 'function') sqSourceLabel();
 }
 
 // ══════════════════════════════════════════════
 // FILTER PANEL TOGGLE
 // ══════════════════════════════════════════════
-const filterPanelState = { serbuan: false, premis: false, produk: false, tindakan: false };  // default: semua disembunyikan
+const filterPanelState = { serbuan: false, premis: false, produk: false, tindakan: false, siasatan: false };  // default: semua disembunyikan
 
 function toggleFilterPanel(id) {
   filterPanelState[id] = !filterPanelState[id];
@@ -8043,8 +8179,8 @@ function scSave(list) {
 
 function scCaptureState() {
   const multi = ['f-tahun','f-bulan','f-negeri','f-katitem','f-nob'];
-  const single = ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan'];
-  const tags = ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi'];
+  const single = ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan','f-sq-ip','f-sq-terkini','f-sq-keputusan','f-sq-tahunselesai','f-sq-noip'];
+  const tags = ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi','sqpert'];
   const state = { multi:{}, single:{}, tags:{}, modes:{} };
   multi.forEach(id => {
     const vals = [...document.getElementById(id).selectedOptions].map(o=>o.value).filter(Boolean);
@@ -8059,7 +8195,7 @@ function scCaptureState() {
     if (t.length) state.tags[f] = t;
   });
   // mod DAN/TEPAT disimpan hanya jika penapis berkenaan aktif
-  const modeActive = { nob: !!state.multi['f-nob'], agensi: !!state.tags.agensi, katkhas: !!state.tags.katkhas };
+  const modeActive = { nob: !!state.multi['f-nob'], agensi: !!state.tags.agensi, katkhas: !!state.tags.katkhas, sqpert: !!state.tags.sqpert };
   Object.keys(filterMode).forEach(f => { if (modeActive[f] && filterMode[f] !== 'atau') state.modes[f] = filterMode[f]; });
   return state;
 }
@@ -8073,10 +8209,10 @@ function scApplyState(state) {
   ['f-tahun','f-bulan','f-negeri','f-katitem','f-nob'].forEach(id => {
     [...document.getElementById(id).options].forEach(o => o.selected = false);
   });
-  ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan'].forEach(id => {
-    document.getElementById(id).value = '';
+  ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan','f-sq-ip','f-sq-terkini','f-sq-keputusan','f-sq-tahunselesai','f-sq-noip'].forEach(id => {
+    const e = document.getElementById(id); if (e) e.value = '';
   });
-  ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi'].forEach(f => clearAllTags(f));
+  ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi','sqpert','sqcari'].forEach(f => clearAllTags(f));
 
   resetFilterModes();
   // Apply saved state
@@ -8104,10 +8240,11 @@ function scSummaryHTML(state) {
   const lines = [];
   const LABELS = {
     'f-tahun':'Tahun','f-bulan':'Bulan','f-negeri':'Negeri',
-    'f-katitem':'Kat. Item','f-nob':'Nature of Business','agensi':'Agensi',
+    'f-katitem':'Kat. Item','f-nob':'Nature of Business','sqpert':'Pertuduhan','agensi':'Agensi',
     'f-statusserbuan':'Status Serbuan','f-online':'Jualan Online',
     'f-pengkelasan':'Pengkelasan','f-statuspendaftaran':'Status Pendaftaran',
     'f-statusnotifikasi':'Status Notifikasi','f-tindakan':'Tindakan',
+    'f-sq-ip':'Status IP','f-sq-terkini':'Status Terkini Siasatan','f-sq-keputusan':'Keputusan Mahkamah','f-sq-tahunselesai':'Tahun Selesai','f-sq-noip':'No. IP',
     'katkhas':'Kat. Khas','namaracun':'Nama Racun','namaproduk':'Nama Produk',
     'namapremis':'Nama Premis','alamat':'Alamat','poskod':'Poskod','rujukan':'No. Rujukan','namaops':'Nama Ops',
     'katpremis':'Kat. Premis','jenispremis':'Jenis Premis'
@@ -8314,6 +8451,7 @@ function deleteShortcut(id, e) {
 function renderShortcuts() {
   const list = scLoad();
   const container = document.getElementById('shortcut-list');
+  if (!container) return;   // bar shortcut dibuang (v10.7)
   const emptyEl = document.getElementById('sc-empty');
   if (!list.length) {
     container.innerHTML = '';
@@ -8335,7 +8473,7 @@ function renderShortcuts() {
 document.addEventListener('DOMContentLoaded', renderShortcuts);
 
 // Mod padanan penapis berbilang-nilai: 'atau' (mana-mana), 'dan' (mesti ada semua), 'tepat' (hanya yang dipilih)
-const filterMode = { katkhas: 'atau', agensi: 'atau', nob: 'atau' };
+const filterMode = { katkhas: 'atau', agensi: 'atau', nob: 'atau', sqpert: 'atau', sqcari: 'atau' };
 function updateModeButtons() {
   Object.keys(filterMode).forEach(f => {
     const box = document.getElementById('mode-' + f);
@@ -8359,7 +8497,7 @@ function matchByMode(mode, terms, items, test) {
 }
 document.addEventListener('DOMContentLoaded', updateModeButtons);
 
-const tagState = { katkhas: [], namaracun: [], namaproduk: [], namapremis: [], alamat: [], poskod: [], rujukan: [], namaops: [], katpremis: [], jenispremis: [], agensi: [] };
+const tagState = { katkhas: [], namaracun: [], namaproduk: [], namapremis: [], alamat: [], poskod: [], rujukan: [], namaops: [], katpremis: [], jenispremis: [], agensi: [], sqpert: [], sqcari: [] };
 let suggestTimeout = null;
 
 const tagColMap = {
@@ -8380,6 +8518,8 @@ const tagColMap = {
 const tagTokenCache = {};
 
 function buildTokenCache(field) {
+  if (field === 'sqcari') return [];
+  if (field === 'sqpert') return (typeof sqPertTokens === 'function') ? sqPertTokens() : [];
   if (tagTokenCache[field]) return tagTokenCache[field];
   const col = tagColMap[field];
   const set = new Set();
@@ -8480,7 +8620,7 @@ function showTagSuggestions(field, query) {
   clearTimeout(suggestTimeout);
   const q = query.trim().toLowerCase();
   const box = document.getElementById('sug-' + field);
-  if (!q || !rawData.length) { box.classList.remove('open'); return; }
+  if (field === 'sqcari' || !q || !rawData.length) { box.classList.remove('open'); return; }
   suggestTimeout = setTimeout(() => {
     const tokens = buildTokenCache(field);
     const existing = tagState[field].map(t => t.toLowerCase());
@@ -8979,7 +9119,7 @@ function renderStoredBar(rec, warn) {
   if (!rec && !warn) { el.style.display = 'none'; el.innerHTML = ''; return; }
   el.style.display = 'flex';
   if (rec) {
-    el.innerHTML = `<span>💾 Disimpan dalam browser: <b>${cpoEsc(rec.name)}</b> · ${Number(rec.rows).toLocaleString('ms-MY')} baris · ${(rec.size / 1048576).toFixed(1)} MB · ${cpoEsc(new Date(rec.savedAt).toLocaleString('ms-MY'))}</span>`
+    el.innerHTML = `<span>💾 Daftar rampasan: <b>${cpoEsc(rec.name)}</b> · ${Number(rec.rows).toLocaleString('ms-MY')} baris · ${(rec.size / 1048576).toFixed(1)} MB · dimuat naik pada ${cpoEsc(new Date(rec.savedAt).toLocaleString('ms-MY'))}</span>`
       + `<button class="stored-del" onclick="clearStoredData()">PADAM SIMPANAN</button>`;
   } else {
     el.innerHTML = `<span style="color:var(--neon-orange)">${cpoEsc(warn)}</span>`;
@@ -9085,10 +9225,10 @@ function pqText(v) {
   return s === '' ? null : s;
 }
 
-function buildParquetFromRows(rows, sourceName) {
+function buildParquetFromRows(rows, sourceName, opts) {
   const headers = Object.keys(rows[0]);
-  const dateCols = pqMatchCol(headers, PQ_DATE_COLS);
-  const numCols = pqMatchCol(headers, PQ_NUM_COLS);
+  const dateCols = (opts && opts.dateCols) || pqMatchCol(headers, PQ_DATE_COLS);
+  const numCols = (opts && opts.numCols) || pqMatchCol(headers, PQ_NUM_COLS);
   const n = rows.length;
   const warn = { date: 0, num: 0 };
   const columnData = headers.map(h => {
@@ -9122,6 +9262,7 @@ function buildParquetFromRows(rows, sourceName) {
       { key: 'cpo_source', value: sourceName },
       { key: 'cpo_rows', value: String(n) },
       { key: 'cpo_converted_at', value: new Date().toISOString().slice(0, 19) },
+      { key: 'cpo_jenis', value: (opts && opts.jenis) || 'rampasan' },
     ],
   });
   return { buf, warn, cols: headers.length };
@@ -9156,14 +9297,17 @@ async function convertToParquet(evt) {
     setLoadingText('MENULIS PARQUET...');
     await cpoTick(30);
     perf.reset();
-    const { buf, warn, cols } = buildParquetFromRows(json, file.name);
+    const jenis = (document.getElementById('pq-jenis') || {}).value || 'rampasan';
+    let rowsIn = json, pqOpts, dropped = [];
+    if (jenis !== 'rampasan') { const prep = sqPrepExcelRows(json, jenis); rowsIn = prep.rows; pqOpts = prep.opts; dropped = prep.dropped; }
+    const { buf, warn, cols } = buildParquetFromRows(rowsIn, file.name, pqOpts);
     perf.mark('Tulis Parquet');
 
     const blob = new Blob([buf], { type: 'application/octet-stream' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = file.name.replace(/\.(xlsx|xls)$/i, '') + '_data.parquet';
+    { const d = new Date(), z = n => String(n).padStart(2, '0'); a.download = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}_${jenis}.parquet`; }
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -9172,7 +9316,7 @@ async function convertToParquet(evt) {
     showProgress(100);
     hideLoading();
     const mb = (buf.byteLength / 1048576).toFixed(1);
-    let msg = `✅ ${json.length.toLocaleString('ms-MY')} baris × ${cols} lajur ditukar & dimuat turun (${mb} MB)`;
+    let msg = `✅ ${json.length.toLocaleString('ms-MY')} rekod berjaya ditukar & dimuat turun (${mb} MB)`;
     const warns = [];
     if (warn.date) warns.push(`${warn.date.toLocaleString('ms-MY')} tarikh tak dapat dibaca`);
     if (warn.num) warns.push(`${warn.num.toLocaleString('ms-MY')} nilai Kuantiti/Harga bukan nombor`);
@@ -9185,7 +9329,7 @@ async function convertToParquet(evt) {
   evt.target.value = '';
 }
 
-// ── Tab URUS DATA: sembunyi / tunjuk kad muat naik & tukar ──
+// ── Tab PENGURUSAN DATA: sembunyi / tunjuk kad muat naik & tukar ──
 const URUS_KEY = 'cpo_urusdata_hidden';
 function toggleUrusData(force) {
   const bar = document.getElementById('urusdata-panel'), btn = document.getElementById('ftab-urusdata');
@@ -9197,11 +9341,835 @@ function toggleUrusData(force) {
   try { localStorage.setItem(URUS_KEY, hide ? '1' : '0'); } catch (e) {}
 }
 document.addEventListener('DOMContentLoaded', () => {
-  toggleUrusData(true);   // default: URUS DATA disembunyikan setiap kali dashboard dibuka
+  toggleUrusData(true);   // default: PENGURUSAN DATA disembunyikan setiap kali dashboard dibuka
 });
 
 document.addEventListener('DOMContentLoaded', autoLoadStored);
 
+
+</script>
+<div class="sq-modal" id="sq-map-modal">
+  <div class="sq-box">
+    <h3 id="sqm-title">PETAKAN LAJUR</h3>
+    <div id="sqm-body"></div>
+    <div class="sq-actions"><button onclick="sqMapCancel()">BATAL</button><button class="pri" onclick="sqMapSave()">SIMPAN &amp; PAUTKAN</button></div>
+  </div>
+</div>
+<div class="sq-modal" id="sq-check-modal">
+  <div class="sq-box">
+    <h3>🔎 SEMAKAN PADANAN — DAFTAR RAMPASAN ↔ SIASATAN ↔ MAHKAMAH</h3>
+    <div id="sqc-body"></div>
+    <div class="sq-actions"><button onclick="document.getElementById('sq-check-modal').style.display='none'">TUTUP</button></div>
+  </div>
+</div>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   v10.0 — DAFTAR SIASATAN (HQ) + DAFTAR KEPUTUSAN MAHKAMAH
+   Dipautkan masa larian pada daftar rampasan melalui No. Siasatan.
+   Dashboard hanya BACA daftar. Pembetulan dibuat pada daftar sumber
+   kemudian Parquet dimuat naik semula.
+   ══════════════════════════════════════════════════════════════ */
+const SQ_CAT = ['Dalam siasatan', 'TPR', 'Didakwa', 'Selesai'];
+const SQ_RANK = { 'Dalam siasatan': 0, 'TPR': 1, 'Didakwa': 2, 'Selesai': 3 };
+const SQ_ST = { ada: 'Ada No. Siasatan', tiada: 'Tiada No. Siasatan dalam daftar', hilang: 'No. Siasatan tidak dijumpai dalam daftar siasatan' };
+const SQ_NOTA = 'Status setakat tarikh fail daftar siasatan dimuat naik';
+const SQ_TAGKEY = 'cpo_sq_tagcol';
+const REGS = {
+  sq: { label: 'daftar siasatan', idb: 'siasatan', mapKey: 'cpo_sq_map_v2', note: 'sq-note', bar: 'sq-bar',
+        rows: null, headers: [], fname: '', savedAt: 0, converted: '', size: 0, map: null, pending: null,
+        fields: [['sq', 'No. Siasatan (kunci utama) *'], ['serbuan', 'No. Serbuan'], ['status', 'Status'], ['tnfa', 'Tarikh NFA'], ['negeri', 'Negeri'],
+                 ['pel', 'Pelanggaran'], ['kes', 'Kesalahan'], ['jsiasat', 'Jenis Siasatan'], ['joks', 'Jenis OKS'],
+                 ['noks', 'Nama OKS (untuk carian)'], ['ic', 'No. KP / Passport (untuk carian)'], ['syar', 'Nama Perniagaan / Syarikat (untuk carian)'], ['ssm', 'No. Pendaftaran SSM (untuk carian)'], ['prem', 'Nama & Alamat Premis (untuk carian)']] },
+  mk: { label: 'daftar keputusan mahkamah', idb: 'mahkamah', mapKey: 'cpo_mk_map_v1', note: 'mk-note', bar: 'mk-bar',
+        rows: null, headers: [], fname: '', savedAt: 0, converted: '', size: 0, map: null, pending: null,
+        fields: [['sq', 'No. Siasatan (kunci utama) *'], ['noks', 'Nama OKS (untuk carian)'], ['pertuduhan', 'Pertuduhan'], ['keputusan', 'Keputusan pertuduhan'], ['denda', 'Denda'], ['tarikh', 'Tarikh keputusan'], ['negeri', 'Negeri']] }
+};
+const SQ = { ready: false, byRuj: new Map(), roll: new Map(), lists: null, tag: null, sugg: null };
+
+/* ── Pembantu teks ── */
+function sqNorm(s) { return String(s == null ? '' : s).toUpperCase().replace(/\s+/g, ''); }
+function sqSplit(raw) {                       // pecah ikut , | ; dan baris baru (bukan / atau -)
+  if (raw === null || raw === undefined || raw === '') return [];
+  const out = [], seen = new Set();
+  String(raw).split(/[,|;\n\r]+/).forEach(p => {
+    const t = p.replace(/\s+/g, ' ').trim();
+    if (!t) return;
+    const n = sqNorm(t);
+    if (n === '-' || n === '—' || n === 'TIADA' || n === 'TIADA.' || n === 'N/A' || n === '0' || n === 'NIL') return;
+    if (seen.has(n)) return;
+    seen.add(n); out.push({ n, t });
+  });
+  return out;
+}
+function sqNum(v) {
+  if (v === null || v === undefined || v === '') return 0;
+  if (typeof v === 'number') return isFinite(v) ? v : 0;
+  const n = Number(String(v).replace(/rm|,|\s/gi, ''));
+  return isFinite(n) ? n : 0;
+}
+function sqPad(n) { return String(n).padStart(2, '0'); }
+function sqClean(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').replace(/^[\s,;|]+|[\s,;|]+$/g, '').trim(); }
+
+/* ── Tarikh → nombor hari (UTC). Terima tarikh tunggal ATAU senarai (", 16/01/2026", "25/09/2026, 26/10/2026") → ambil yang terkini ── */
+function sqYmd(y, m, d) { const t = Date.UTC(y, m - 1, d); return isNaN(t) ? null : Math.floor(t / 864e5); }
+function sqDay(v) {
+  if (v === null || v === undefined || v === '') return null;
+  if (v instanceof Date) return isNaN(v) ? null : sqYmd(v.getUTCFullYear(), v.getUTCMonth() + 1, v.getUTCDate());
+  if (typeof v === 'bigint') v = Number(v);
+  if (typeof v === 'number') {
+    if (v > 1e11) return Math.floor(v / 864e5);
+    if (v > 20000 && v < 80000) return Math.floor(v) - 25569;
+    return null;
+  }
+  const s = String(v);
+  let best = null;
+  const re = /(\d{1,2})[\/.](\d{1,2})[\/.](\d{4})|(\d{4})-(\d{1,2})-(\d{1,2})/g;
+  let m;
+  while ((m = re.exec(s)) !== null) {
+    const d = m[1] ? sqYmd(+m[3], +m[2], +m[1]) : sqYmd(+m[4], +m[5], +m[6]);
+    if (d !== null && (best === null || d > best)) best = d;
+  }
+  if (best === null && /^\s*\d{5}(\.\d+)?\s*$/.test(s)) best = Math.floor(Number(s)) - 25569;
+  return best;
+}
+function sqDayStr(n) {
+  if (n === null || n === undefined) return '';
+  const d = new Date(n * 864e5);
+  return sqPad(d.getUTCDate()) + '/' + sqPad(d.getUTCMonth() + 1) + '/' + d.getUTCFullYear();
+}
+function sqDayYear(n) { return new Date(n * 864e5).getUTCFullYear(); }
+
+/* ── Status HQ → kumpulan ── */
+function sqStatusKey(v) { return String(v == null ? '' : v).trim().toLowerCase(); }
+function sqStatusGuess(v) {
+  const n = sqStatusKey(v);
+  if (/selesai|tutup|nfa|kompaun|compound/.test(n)) return 'Selesai';
+  if (/sebutan|dakwa|bicara|mahkamah/.test(n)) return 'Didakwa';
+  if (/^tpr\b|rujuk\s*tpr/.test(n)) return 'TPR';
+  return 'Dalam siasatan';
+}
+function sqStatusCat(M, v) {
+  const k = sqStatusKey(v);
+  if (M && M.statusMap && M.statusMap[k]) return M.statusMap[k];
+  return sqStatusGuess(v);
+}
+
+/* ── Peta lajur ── */
+function sqLoadMap(t) { try { return JSON.parse(localStorage.getItem(REGS[t].mapKey) || 'null'); } catch (e) { return null; } }
+function sqSaveMap(t, m) { try { localStorage.setItem(REGS[t].mapKey, JSON.stringify(m)); } catch (e) {} }
+function sqLoadTagCol() { try { return localStorage.getItem(SQ_TAGKEY) || ''; } catch (e) { return ''; } }
+function sqGuess(t, h) {
+  const f = (...rxs) => { for (const rx of rxs) { const x = h.find(c => rx.test(String(c).trim())); if (x) return x; } return ''; };
+  const sq = f(/no\.?\s*(rujukan\s*)?siasatan/i, /siasatan/i);
+  if (t === 'sq') return {
+    sq, serbuan: f(/no\.?\s*(rujukan\s*)?serbuan/i), status: f(/^status$/i, /status/i), tnfa: f(/tarikh\s*nfa/i), negeri: f(/^negeri/i),
+    pel: f(/^pelanggaran/i), kes: f(/^kesalahan/i), jsiasat: f(/^jenis\s*siasatan/i), joks: f(/^jenis\s*oks/i),
+    noks: f(/^nama\s*oks/i), ic: f(/kad\s*pengenalan|no\.?\s*kp|passport/i), syar: f(/^nama\s*perniagaan|^nama\s*syarikat/i), ssm: f(/no\.?\s*pendaftaran/i), prem: f(/alamat\s*premis|^nama\s*premis/i)
+  };
+  return { sq, noks: f(/^nama\s*oks/i), pertuduhan: f(/^pertuduhan$/i, /^pertuduhan/i), keputusan: f(/keputusan\s*pertuduhan/i, /keputusan/i), denda: f(/^denda/i), tarikh: f(/tarikh.*keputusan/i, /^tarikh/i), negeri: f(/^negeri/i) };
+}
+function sqUpgradeMap(t, m) {          // medan baharu yang belum ada dalam peta tersimpan -> petakan sendiri (tekaan)
+  if (!m) return m;
+  const g = sqGuess(t, REGS[t].headers); let ch = false;
+  REGS[t].fields.forEach(([k]) => { if (!(k in m)) { m[k] = g[k] || ''; ch = true; } });
+  if (ch) sqSaveMap(t, m);
+  return m;
+}
+function sqMapValid(t, m) {
+  if (!m || !m.sq) return false;
+  const hs = REGS[t].headers;
+  return REGS[t].fields.every(([k]) => !m[k] || hs.includes(m[k]));
+}
+function sqRampasanCols() {
+  return (typeof rawData !== 'undefined' && rawData && rawData.length) ? Object.keys(rawData[0]).filter(k => !k.startsWith('__')) : [];
+}
+
+/* ── Baca Parquet ── */
+async function sqReadParquet(buf) {
+  if (!window.CPOParquet) throw new Error('Pembaca Parquet tidak dimuatkan');
+  if (!parquetLooksValid(buf)) throw new Error('Ini bukan fail Parquet yang sah');
+  const md = CPOParquet.parquetMetadata(buf);
+  if (!Number(md.num_rows)) throw new Error('Fail Parquet tiada baris');
+  const kv = {}; (md.key_value_metadata || []).forEach(k => { kv[k.key] = k.value; });
+  const rows = []; let pos = 0;
+  for (const g of md.row_groups) {
+    const n = Number(g.num_rows);
+    const part = await CPOParquet.parquetReadObjects({ file: buf, metadata: md, rowStart: pos, rowEnd: pos + n });
+    for (let i = 0; i < part.length; i++) rows.push(part[i]);
+    pos += n;
+    await cpoTick(0);
+  }
+  return { rows, kv };
+}
+const sqRegOK = t => !!(REGS[t].rows && REGS[t].map && sqMapValid(t, REGS[t].map));
+
+/* ── Bina gabungan kedua-dua daftar + pautan ke serbuan ── */
+function sqBuild() {
+  SQ.ready = false; SQ.byRuj = new Map(); SQ.roll = new Map(); SQ.lists = null; SQ.tag = null; SQ.sugg = null;
+  const hOK = sqRegOK('sq'), kOK = sqRegOK('mk');
+  if (!hOK && !kOK) return;
+  const roll = new Map();
+  const getG = (n, raw) => {
+    let g = roll.get(n);
+    if (!g) { g = { n, label: raw, hq: false, mk: false, status: '', rawStatus: '', pdkSelesai: false, tnfa: null, serbuan: new Map(), negeri: '',
+                    pel: new Set(), kes: new Set(), js: new Set(), jo: new Set(), kput: new Set(), denda: 0, tkput: null, mkRows: 0, ref: false, tutup: null, rows: [], s: { noks: new Set(), syar: new Set(), prem: new Set(), ic: new Set(), ssm: new Set() },
+                    d: { noks: new Set(), syar: new Set(), prem: new Set(), ic: new Set(), ssm: new Set() }, dmk: new Set() };
+             roll.set(n, g); }
+    return g;
+  };
+  const cell = (r, c) => (c ? r[c] : undefined);
+  const key = (r, M) => { const raw = String(r[M.sq] == null ? '' : r[M.sq]).trim(); const n = sqNorm(raw); return (!n || n === '-' || n === 'TIADA') ? null : { n, raw }; };
+
+  if (hOK) {
+    const M = REGS.sq.map;
+    REGS.sq.rows.forEach(r => {
+      const k = key(r, M); if (!k) return;
+      const g = getG(k.n, k.raw); g.hq = true;
+      if (M.status) {
+        const rs = String(r[M.status] == null ? '' : r[M.status]).trim();
+        const cat = sqStatusCat(M, rs);
+        if (!g.status || SQ_RANK[cat] > SQ_RANK[g.status]) { g.status = cat; g.rawStatus = rs; }
+        if (/pendakwaan\s*selesai/i.test(rs)) g.pdkSelesai = true;
+      } else if (!g.status) g.status = 'Dalam siasatan';
+      [['noks', 'noks', 0], ['syar', 'syar', 0], ['prem', 'prem', 0], ['ic', 'ic', 1], ['ssm', 'ssm', 1]].forEach(([f, mk, nrm]) => {
+        const v = sqClean(cell(r, M[mk])).toLowerCase(); if (!v) return;
+        g.s[f].add(nrm ? v.replace(/[^a-z0-9]/g, '') : v);
+        g.d[f].add(sqClean(cell(r, M[mk])));
+      });
+      const tn = sqDay(cell(r, M.tnfa)); if (tn !== null && (g.tnfa === null || tn > g.tnfa)) g.tnfa = tn;
+      if (M.negeri && !g.negeri) g.negeri = String(r[M.negeri] == null ? '' : r[M.negeri]).trim();
+      if (M.serbuan) sqSplit(r[M.serbuan]).forEach(t => { if (!g.serbuan.has(t.n)) g.serbuan.set(t.n, t.t); });
+      [['pel', 'pel'], ['kes', 'kes'], ['jsiasat', 'js'], ['joks', 'jo']].forEach(([mk, f]) => { const v = sqClean(cell(r, M[mk])); if (v) g[f].add(v); });
+    });
+  }
+  if (kOK) {
+    const M = REGS.mk.map;
+    REGS.mk.rows.forEach(r => {
+      const k = key(r, M); if (!k) return;
+      const g = getG(k.n, k.raw); g.mk = true; g.mkRows++;
+      const kp = sqClean(cell(r, M.keputusan)); if (kp) g.kput.add(kp);
+      const dn = sqNum(cell(r, M.denda));
+      g.denda += dn;
+      { const on = sqClean(cell(r, M.noks)); if (on) g.dmk.add(on); }
+      g.rows.push({ pert: sqClean(cell(r, M.pertuduhan)), kp, denda: dn, noks: sqClean(cell(r, M.noks)).toLowerCase() });
+      const td = sqDay(cell(r, M.tarikh)); if (td !== null && (g.tkput === null || td > g.tkput)) g.tkput = td;
+      if (M.negeri && !g.negeri) g.negeri = String(r[M.negeri] == null ? '' : r[M.negeri]).trim();
+    });
+  }
+  roll.forEach(g => {
+    if (!g.hq) g.status = 'Selesai';          // hanya ada keputusan mahkamah (mengaku salah/DNAA) = selesai
+    if (g.status === 'Selesai') g.tutup = g.tkput !== null ? g.tkput : g.tnfa;
+  });
+  SQ.roll = roll;
+
+  if (typeof rawData === 'undefined' || !rawData || !rawData.length) return;
+  const tagSaved = sqLoadTagCol();
+  const tagCol = (tagSaved && Object.prototype.hasOwnProperty.call(rawData[0], tagSaved)) ? tagSaved : COL['No Rujukan Siasatan'];
+  const byRuj = new Map();
+  rawData.forEach(r => {
+    const ruj = r.__rujukan; if (!ruj) return;
+    let e = byRuj.get(ruj);
+    if (!e) { e = { ruj, negeri: r.__negeri, tahun: r.__tahun, tok: new Map(), berjaya: false }; byRuj.set(ruj, e); }
+    if (r.__statusserbuan === 'Berjaya') e.berjaya = true;
+    if (tagCol) { const v = r[tagCol]; if (v !== undefined && v !== null && v !== '') sqSplit(v).forEach(t => { if (!e.tok.has(t.n)) e.tok.set(t.n, t.t); }); }
+  });
+  const rujNorm = new Map();
+  byRuj.forEach(e => rujNorm.set(sqNorm(e.ruj), e));
+
+  const join = set => [...set].join(' | ');
+  const info = new Map(), L2 = [];
+  byRuj.forEach((e, ruj) => {
+    const found = [], miss = [];
+    e.tok.forEach((t, n) => { const g = roll.get(n); if (g) { found.push(g); g.ref = true; } else miss.push(t); });
+    const o = { status: e.tok.size === 0 ? 'tiada' : found.length ? 'ada' : 'hilang', noIP: found.map(g => g.label), hilang: miss, terkini: '', kput: null, denda: 0, hasDenda: false, tutup: null, tahunSel: '', pel: '', kes: '', js: '', jo: '', gs: found, pert: new Set(), pertLc: [] };
+    if (found.length) {
+      const st = new Set(found.map(g => g.status));
+      o.terkini = st.size === 1 ? [...st][0] : st.has('Selesai') ? 'Separa selesai' : st.has('Didakwa') ? 'Didakwa' : st.has('TPR') ? 'TPR' : 'Dalam siasatan';
+      o.kput = new Set(); const P = new Set(), K = new Set(), J = new Set(), O = new Set();
+      found.forEach(g => { g.kput.forEach(k => o.kput.add(k)); if (g.mk) { o.denda += g.denda; o.hasDenda = true; } g.rows.forEach(x => { if (x.pert) o.pert.add(x.pert); }); g.pel.forEach(x => P.add(x)); g.kes.forEach(x => K.add(x)); g.js.forEach(x => J.add(x)); g.jo.forEach(x => O.add(x)); });
+      o.pertLc = [...o.pert].map(x => x.toLowerCase());
+      o.pel = join(P); o.kes = join(K); o.js = join(J); o.jo = join(O);
+      if (o.terkini === 'Selesai') {
+        let t = null; found.forEach(g => { if (g.tutup !== null && (t === null || g.tutup > t)) t = g.tutup; });
+        o.tutup = t; if (t !== null) o.tahunSel = String(sqDayYear(t));
+      }
+    }
+    miss.forEach(t => L2.push({ negeri: e.negeri, tahun: e.tahun, ruj, sq: t }));
+    info.set(ruj, o);
+  });
+  SQ.byRuj = info;
+
+  /* Senarai Semakan Padanan */
+  const L1 = [], L3 = [], L4 = [], L5 = [], L6 = [];
+  roll.forEach(g => {
+    g.serbuan.forEach((t, n) => {
+      const e = rujNorm.get(n);
+      if (e) { if (!e.tok.has(g.n)) L1.push({ negeri: e.negeri || g.negeri, tahun: e.tahun, ruj: e.ruj, sq: g.label }); }
+      else L3.push({ negeri: g.negeri, sq: g.label, ruj: t });
+    });
+    if (g.hq && g.serbuan.size === 0 && !g.ref) L4.push({ negeri: g.negeri, sq: g.label, status: g.rawStatus || g.status });
+    if (hOK && kOK) {
+      if (g.hq && g.mk && g.status !== 'Selesai') L5.push({ negeri: g.negeri, sq: g.label, status: g.rawStatus || g.status, kput: join(g.kput), tarikh: sqDayStr(g.tkput) });
+      if (g.hq && g.pdkSelesai && !g.mk) L6.push({ negeri: g.negeri, sq: g.label, status: g.rawStatus });
+    }
+  });
+  SQ.lists = { l1: L1, l2: L2, l3: L3, l4: L4, l5: L5, l6: L6 };
+
+  /* Kadar tag (serbuan Berjaya sahaja; jika tiada yang Berjaya, semua) */
+  let pool = [...byRuj.values()].filter(e => e.berjaya);
+  if (!pool.length) pool = [...byRuj.values()];
+  const tag = new Map(), yrs = new Set();
+  pool.forEach(e => {
+    const ng = e.negeri || '(tiada negeri)', yr = e.tahun || '-';
+    yrs.add(yr);
+    if (!tag.has(ng)) tag.set(ng, new Map());
+    const m = tag.get(ng); if (!m.has(yr)) m.set(yr, { t: 0, a: 0 });
+    const c = m.get(yr); c.t++; if (e.tok.size) c.a++;
+  });
+  SQ.tag = { map: tag, years: [...yrs].sort() };
+  SQ.ready = true;
+}
+
+/* ── Cadangan No. Siasatan serupa (cadangan sahaja — tiada pautan automatik) ── */
+function sqLev1(a, b) {
+  if (a === b) return true;
+  const la = a.length, lb = b.length;
+  if (Math.abs(la - lb) > 1) return false;
+  let i = 0, j = 0, d = 0;
+  while (i < la && j < lb) {
+    if (a[i] === b[j]) { i++; j++; continue; }
+    if (++d > 1) return false;
+    if (la === lb) { i++; j++; } else if (la > lb) i++; else j++;
+  }
+  return d + (la - i) + (lb - j) <= 1;
+}
+function sqSuggest(items) {
+  if (!SQ.sugg) {
+    const byKey = new Map(), byLen = new Map();
+    SQ.roll.forEach(g => {
+      const k = g.label.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (!byKey.has(k)) byKey.set(k, []);
+      byKey.get(k).push(g.label);
+      if (!byLen.has(k.length)) byLen.set(k.length, []);
+      byLen.get(k.length).push([k, g.label]);
+    });
+    SQ.sugg = { byKey, byLen };
+  }
+  const { byKey, byLen } = SQ.sugg;
+  items.forEach(it => {
+    if (it.cadangan !== undefined) return;
+    const k = it.sq.toUpperCase().replace(/[^A-Z0-9]/g, '');
+    const out = new Set(byKey.get(k) || []);
+    if (out.size < 3 && k.length >= 4) {
+      for (const L of [k.length - 1, k.length, k.length + 1]) {
+        for (const [kk, lab] of (byLen.get(L) || [])) { if (sqLev1(k, kk)) { out.add(lab); if (out.size >= 3) break; } }
+        if (out.size >= 3) break;
+      }
+    }
+    it.cadangan = [...out].slice(0, 3).join(' | ');
+  });
+}
+
+/* ── Medan per serbuan untuk jadual & eksport ── */
+function sqFields(ruj) {
+  const o = SQ.byRuj.get(ruj);
+  if (!o) return { sqIP: SQ_ST.tiada, sqNoIP: '', sqTerkini: '', sqKput: '', sqDenda: '', sqTSel: '', sqPel: '', sqKes: '', sqJS: '', sqJO: '', sqPert: '', sqCari: '' };
+  const F = SQ.curF, srch = F && F.cari.length, m = srch ? sqMatchSerbuan(ruj, o, F) : null;
+  let dn = o.denda, hd = o.hasDenda;
+  if (F && (srch || F.pert.length)) { dn = 0; hd = false; (srch ? m.gs : o.gs).forEach(g => { if (g.mk) { hd = true; sqRowsFor(g, F).forEach(x => { dn += x.denda; }); } }); }
+  return {
+    sqCari: srch ? m.lab.join(' | ') : '',
+    sqIP: SQ_ST[o.status],
+    sqNoIP: o.noIP.join(', ') + (o.hilang.length ? (o.noIP.length ? ' | ' : '') + '(tiada dalam daftar: ' + o.hilang.join(', ') + ')' : ''),
+    sqTerkini: o.terkini,
+    sqKput: o.kput ? [...o.kput].join(' | ') : '',
+    sqDenda: hd ? dn : '',
+    sqTSel: o.tutup !== null ? sqDayStr(o.tutup) : '',
+    sqPel: o.pel, sqKes: o.kes, sqJS: o.js, sqJO: o.jo, sqPert: [...o.pert].join(' | ')
+  };
+}
+function sqExtend(headers, keys) {
+  if (!SQ.ready) return;
+  if (SQ.curF && SQ.curF.cari.length) { headers.push('Padanan Carian'); keys.push('sqCari'); }
+  headers.push('Status IP', 'No. IP (Daftar Siasatan)', 'Status Terkini Siasatan', 'Keputusan Mahkamah', 'Jumlah Denda (RM)', 'Tarikh Selesai', 'Pelanggaran (Siasatan)', 'Kesalahan (Siasatan)', 'Jenis Siasatan', 'Jenis OKS', 'Pertuduhan (Mahkamah)');
+  keys.push('sqIP', 'sqNoIP', 'sqTerkini', 'sqKput', 'sqDenda', 'sqTSel', 'sqPel', 'sqKes', 'sqJS', 'sqJO', 'sqPert');
+}
+function sqTarikhFail(t) {
+  const r = REGS[t || 'sq'];
+  return r.savedAt ? sqDayStr(sqDay(new Date(r.savedAt - new Date(r.savedAt).getTimezoneOffset() * 60000))) : '';
+}
+function sqNotaTeks() {
+  if (!SQ.ready) return '';
+  const p = [];
+  if (sqRegOK('sq')) p.push(`daftar siasatan ${sqTarikhFail('sq')} (${REGS.sq.fname})`);
+  if (sqRegOK('mk')) p.push(`daftar keputusan mahkamah ${sqTarikhFail('mk')} (${REGS.mk.fname})`);
+  return `${SQ_NOTA} — ${p.join('; ')}. Bukan data langsung.`;
+}
+function sqNoteHTML() { return SQ.ready ? `<div class="sq-note-line">ℹ️ ${cpoEsc(sqNotaTeks())}</div>` : ''; }
+function sqAddNoteSheet(wb) {
+  if (!SQ.ready) return;
+  const ws = XLSX.utils.aoa_to_sheet([['Nota'], [sqNotaTeks()]]);
+  ws['!cols'] = [{ wch: 140 }];
+  XLSX.utils.book_append_sheet(wb, ws, 'Nota Siasatan');
+}
+
+/* ── Penapis ── */
+function sqReadFilters() {
+  const g = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+  const f = { ip: g('f-sq-ip'), terkini: g('f-sq-terkini'), kput: g('f-sq-keputusan'), tahun: g('f-sq-tahunselesai'), noip: g('f-sq-noip').trim().toLowerCase(),
+              pert: getTagTerms('sqpert'), pertMode: filterMode.sqpert,
+              cari: getTagTerms('sqcari').map(x => x.trim()).filter(Boolean), cariMode: filterMode.sqcari, cache: new Map() };
+  f.count = [f.ip, f.terkini, f.kput, f.tahun, f.noip, f.pert.length ? 1 : '', f.cari.length ? 1 : ''].filter(Boolean).length;
+  f.active = f.count > 0 && SQ.ready;
+  SQ.curF = f;
+  return f;
+}
+const SQ_LBL = { noks: 'Nama OKS', syar: 'Nama Syarikat', prem: 'Premis', ic: 'No. KP', ssm: 'No. SSM' };
+function sqTermLabels(g, t) {                 // medan mana yang sepadan dengan satu kata kunci
+  const labs = [], nt = t.replace(/[^a-z0-9]/g, '');
+  ['noks', 'syar', 'prem'].forEach(f => { for (const v of g.s[f]) { if (v.includes(t)) { labs.push(SQ_LBL[f]); return; } } });
+  if (!labs.includes(SQ_LBL.noks) && g.rows.some(x => x.noks && x.noks.includes(t))) labs.push(SQ_LBL.noks);
+  if (nt.length >= 4) ['ic', 'ssm'].forEach(f => { for (const v of g.s[f]) { if (v.includes(nt)) { labs.push(SQ_LBL[f]); return; } } });
+  return labs;
+}
+function sqMatchG(g, terms, mode) {           // ATAU: mana-mana kata kunci · DAN: semua kata kunci pada siasatan yang SAMA
+  const all = new Set(); let hits = 0;
+  for (const t of terms) { const l = sqTermLabels(g, t); if (l.length) { hits++; l.forEach(x => all.add(x)); } else if (mode === 'dan') return null; }
+  return hits ? all : null;
+}
+function sqMatchSerbuan(ruj, o, F) {
+  let c = F.cache.get(ruj); if (c) return c;
+  c = { ok: false, gs: [], lab: [] };
+  if (o) o.gs.forEach(g => { const r = sqMatchG(g, F.cari, F.cariMode); if (r) { c.gs.push(g); c.lab.push(g.label + ': ' + [...r].join(', ')); } });
+  c.ok = c.gs.length > 0; F.cache.set(ruj, c); return c;
+}
+function sqRowsFor(g, F) {                    // baris mahkamah yang dikira (ikut penapis Pertuduhan & nama OKS yang dicari)
+  let rows = g.rows;
+  if (F.pert.length) rows = rows.filter(x => F.pert.some(t => x.pert.toLowerCase().includes(t)));
+  if (F.cari.length) { const nm = rows.filter(x => x.noks && F.cari.some(t => x.noks.includes(t))); if (nm.length) rows = nm; }
+  return rows;
+}
+function sqRowMatch(r, f) {
+  const o = SQ.byRuj.get(r.__rujukan) || null;
+  if (f.ip && (o ? o.status : 'tiada') !== f.ip) return false;
+  if (f.terkini && (!o || o.terkini !== f.terkini)) return false;
+  if (f.kput && (!o || !o.kput || !o.kput.has(f.kput))) return false;
+  if (f.tahun && (!o || o.tahunSel !== f.tahun)) return false;
+  if (f.cari.length && (!o || !sqMatchSerbuan(r.__rujukan, o, f).ok)) return false;
+  if (f.pert.length && (!o || !matchByMode(f.pertMode, f.pert, o.pertLc, (t, i) => i.includes(t)))) return false;
+  if (f.noip) { if (!o) return false; if (!o.noIP.concat(o.hilang).some(x => x.toLowerCase().includes(f.noip))) return false; }
+  return true;
+}
+function sqFillFilterOptions() {
+  const fill = (id, vals) => {
+    const el = document.getElementById(id); if (!el) return;
+    const cur = el.value;
+    el.innerHTML = '<option value="">— Semua —</option>' + vals.map(v => `<option value="${cpoEsc(v)}">${cpoEsc(v)}</option>`).join('');
+    if (vals.includes(cur)) el.value = cur;
+  };
+  const kp = new Map(), yr = new Set();
+  SQ.byRuj.forEach(o => { if (o.kput) o.kput.forEach(k => kp.set(k, (kp.get(k) || 0) + 1)); if (o.tahunSel) yr.add(o.tahunSel); });
+  fill('f-sq-keputusan', [...kp.entries()].sort((a, b) => b[1] - a[1]).slice(0, 200).map(x => x[0]));
+  fill('f-sq-tahunselesai', [...yr].sort());
+  const note = document.getElementById('sq-filter-note');
+  let pn = '';
+  if (sqRegOK('mk')) { if (!REGS.mk.map.pertuduhan) pn = ' ⚠️ Penapis Pertuduhan: lajur Pertuduhan belum dipetakan (PENGURUSAN DATA → daftar mahkamah → PETAKAN LAJUR).'; else if (!sqPertTokens().length) pn = ' ⚠️ Penapis Pertuduhan: tiada nilai dalam lajur Pertuduhan.'; }
+  if (note) note.innerHTML = SQ.ready ? '✅ ' + cpoEsc(sqNotaTeks()) + cpoEsc(pn) : '⚠️ Muat naik daftar siasatan / keputusan mahkamah (PENGURUSAN DATA) dan daftar rampasan untuk guna penapis ini.';
+}
+function sqPertTokens() {
+  const pc = new Map();
+  SQ.roll.forEach(g => g.rows.forEach(x => { if (x.pert) pc.set(x.pert, (pc.get(x.pert) || 0) + 1); }));
+  return [...pc.entries()].sort((a, b) => b[1] - a[1]).map(x => x[0]);
+}
+function sqOnRampasan() {          // dipanggil dari buildFilters() setiap kali daftar rampasan dimuat
+  if (sqRegOK('sq') || sqRegOK('mk')) sqBuild();
+  sqFillFilterOptions(); sqRenderBars();
+}
+
+/* ── Bar status dalam PENGURUSAN DATA ── */
+function sqSourceLabel() {         // pengepala: SUMBER → Rampasan / Siasatan / Mahkamah (+ bilangan rekod)
+  const el = document.getElementById('source-label'); if (!el) return;
+  const nf = n => Number(n).toLocaleString('ms-MY');
+  const line = (lbl, name, n, tip) => `<div${tip ? ' title="' + cpoEsc(tip) + '"' : ''}>${lbl}: ` + (name
+    ? `<b>${cpoEsc(name)}</b> · ${nf(n)} rekod` : '<span style="opacity:.5">belum dimuat naik</span>') + '</div>';
+  const rn = window.__sourceName || '', hasR = typeof rawData !== 'undefined' && rawData && rawData.length;
+  if (!rn && !hasR && !sqRegOK('sq') && !sqRegOK('mk')) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  el.innerHTML = '<div style="letter-spacing:2px;font-size:9px;opacity:.7">SUMBER</div>'
+    + line('Rampasan', rn || (hasR ? 'data dimuat' : ''), hasR ? rawData.length : 0, window.__sourceTip)
+    + line('Siasatan', sqRegOK('sq') ? REGS.sq.fname : '', sqRegOK('sq') ? REGS.sq.rows.length : 0)
+    + line('Mahkamah', sqRegOK('mk') ? REGS.mk.fname : '', sqRegOK('mk') ? REGS.mk.rows.length : 0);
+  el.style.display = 'block';
+}
+function sqRenderBars(warn) {
+  sqSourceLabel();
+  ['sq', 'mk'].forEach(t => {
+    const R = REGS[t], el = document.getElementById(R.bar); if (!el) return;
+    if (!R.rows) { el.style.display = warn && warn[t] ? 'flex' : 'none'; el.innerHTML = warn && warn[t] ? `<span style="color:var(--neon-orange)">${cpoEsc(warn[t])}</span>` : ''; return; }
+    el.style.display = 'flex';
+    let h = `<span>${t === 'sq' ? '📑' : '⚖️'} ${cpoEsc(R.label.charAt(0).toUpperCase() + R.label.slice(1))}: <b>${cpoEsc(R.fname)}</b> · ${R.rows.length.toLocaleString('ms-MY')} baris`;
+    if (R.size) h += ` · ${(R.size / 1048576).toFixed(1)} MB`;
+    if (R.savedAt) h += ` · dimuat naik pada ${cpoEsc(new Date(R.savedAt).toLocaleString('ms-MY'))}`;
+    if (!sqRegOK(t)) h += ` · <span style="color:var(--neon-orange)">lajur belum dipetakan</span>`;
+    h += '</span>';
+    h += `<button class="stored-del sq-btn" onclick="sqOpenMap('${t}')">PETAKAN LAJUR</button>`;
+    h += `<button class="stored-del" onclick="sqDelete('${t}')">PADAM SIMPANAN</button>`;
+    el.innerHTML = h;
+  });
+  const wb = document.getElementById('sq-warnbar'); if (!wb) return;
+  if (!SQ.ready || !SQ.lists) { wb.style.display = 'none'; wb.innerHTML = ''; return; }
+  let tot = 0, ada = 0; SQ.byRuj.forEach(o => { tot++; if (o.status === 'ada') ada++; });
+  const L = SQ.lists, p = [];
+  if (L.l2.length) p.push(`${new Set(L.l2.map(x => x.ruj)).size.toLocaleString('ms-MY')} serbuan No. Siasatan tak dijumpai`);
+  if (L.l1.length) p.push(`${L.l1.length.toLocaleString('ms-MY')} siasatan rujuk serbuan tanpa tag`);
+  if (L.l3.length) p.push(`${L.l3.length.toLocaleString('ms-MY')} rujukan serbuan tiada dalam rampasan`);
+  if (L.l4.length) p.push(`${L.l4.length.toLocaleString('ms-MY')} siasatan tiada serbuan`);
+  if (L.l5.length) p.push(`${L.l5.length.toLocaleString('ms-MY')} status HQ belum dikemas kini`);
+  if (L.l6.length) p.push(`${L.l6.length.toLocaleString('ms-MY')} pendakwaan selesai tiada rekod mahkamah`);
+  wb.style.display = 'flex';
+  wb.innerHTML = `<span>🔗 <b>${tot ? Math.round(ada * 1000 / tot) / 10 : 0}%</b> serbuan berpaut (${ada.toLocaleString('ms-MY')}/${tot.toLocaleString('ms-MY')})</span>` + (p.length ? `<span class="sq-warn">⚠ ${p.join(' · ')}</span>` : '') + `<button class="stored-del sq-btn" onclick="sqOpenCheck()">SEMAKAN PADANAN</button>`;
+}
+
+/* ── Muat naik / simpan / auto-load ── */
+function sqCountNonBlank(rows, col) {
+  let n = 0;
+  for (let i = 0; i < rows.length; i++) { const v = rows[i][col]; if (v !== null && v !== undefined && String(v).trim() !== '' && String(v).trim() !== '-') n++; }
+  return n;
+}
+async function sqHandleFile(t, evt) {
+  const R = REGS[t], file = evt.target.files[0]; if (!file) return;
+  const note = document.getElementById(R.note);
+  note.style.color = 'var(--neon-cyan)'; note.textContent = '⏳ Membaca ' + R.label + '...';
+  try {
+    const buf = await file.arrayBuffer();
+    const { rows, kv } = await sqReadParquet(buf);
+    const headers = Object.keys(rows[0] || {});
+    if (!headers.length) throw new Error('Fail tiada lajur');
+    R.pending = { buf, name: file.name, rows, headers, kv };
+    const saved = sqLoadMap(t);
+    const oldH = R.headers; R.headers = headers;
+    if (saved) sqUpgradeMap(t, saved);
+    const ok = saved && sqMapValid(t, saved) && sqCountNonBlank(rows, saved.sq) > 0;
+    R.headers = oldH;
+    if (ok) {
+      await sqCommit(t, saved);
+      note.style.color = 'var(--neon-green)'; note.textContent = `✅ ${rows.length.toLocaleString('ms-MY')} baris dimuatkan`;
+    } else {
+      sqOpenMap(t, true);
+      note.style.color = 'var(--neon-orange)'; note.textContent = 'Sila petakan lajur untuk menyiapkan muat naik.';
+    }
+  } catch (err) {
+    R.pending = null;
+    note.style.color = 'var(--neon-pink)'; note.textContent = '❌ ' + err.message;
+  }
+  evt.target.value = '';
+}
+async function sqCommit(t, map) {            // sahkan fail 'pending' + peta lajur → bina, simpan
+  const R = REGS[t], p = R.pending; if (!p) return;
+  R.rows = p.rows; R.headers = p.headers; R.fname = p.name; R.converted = p.kv.cpo_converted_at || ''; R.savedAt = Date.now(); R.size = p.buf.byteLength;
+  R.map = map; sqSaveMap(t, map);
+  R.pending = null;
+  sqBuild(); sqFillFilterOptions(); sqRenderBars();
+  if (typeof rawData !== 'undefined' && rawData && rawData.length) applyFilters();
+  try {
+    await idbPut(R.idb, { buf: p.buf, name: p.name, size: p.buf.byteLength, rows: p.rows.length, converted: R.converted, savedAt: R.savedAt });
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
+  } catch (err) {
+    try { await idbDel(R.idb); } catch (e) {}
+    const note = document.getElementById(R.note);
+    if (note) { note.style.color = 'var(--neon-orange)'; note.textContent = '⚠️ Dimuatkan tetapi tidak dapat disimpan untuk auto-load: ' + ((err && err.message) || err); }
+  }
+}
+async function sqAutoLoad() {
+  for (const t of ['sq', 'mk']) {
+    const R = REGS[t]; let rec;
+    try { rec = await idbGet(R.idb); } catch (e) { continue; }
+    if (!rec || !rec.buf) continue;
+    try {
+      const { rows, kv } = await sqReadParquet(rec.buf);
+      R.rows = rows; R.headers = Object.keys(rows[0] || {}); R.fname = rec.name; R.converted = rec.converted || kv.cpo_converted_at || ''; R.savedAt = rec.savedAt || 0; R.size = rec.size || 0;
+      const m = sqLoadMap(t); if (m) sqUpgradeMap(t, m); R.map = (m && sqMapValid(t, m)) ? m : null;
+    } catch (err) { sqRenderBars({ [t]: '⚠️ Gagal memuat ' + R.label + ' tersimpan: ' + err.message + ' — sila muat naik semula.' }); }
+  }
+  sqBuild(); sqFillFilterOptions(); sqRenderBars();
+  if (SQ.ready && typeof rawData !== 'undefined' && rawData && rawData.length) applyFilters();
+}
+async function sqDelete(t) {
+  const R = REGS[t];
+  if (!confirm('Padam ' + R.label + ' tersimpan dalam browser ini?\n\nDaftar lain tidak terjejas.')) return;
+  try { await idbDel(R.idb); } catch (e) {}
+  R.rows = null; R.map = null; R.pending = null; R.headers = [];
+  sqBuild();
+  if (!SQ.ready) ['f-sq-ip', 'f-sq-terkini', 'f-sq-keputusan', 'f-sq-tahunselesai', 'f-sq-noip'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+  if (typeof clearAllTags === 'function') clearAllTags('sqpert');
+  sqFillFilterOptions(); sqRenderBars();
+  const note = document.getElementById(R.note); if (note) note.textContent = '';
+  if (typeof rawData !== 'undefined' && rawData && rawData.length) applyFilters();
+  setStatus('🗑️ ' + R.label.charAt(0).toUpperCase() + R.label.slice(1) + ' tersimpan telah dipadam.', '#ff6b00');
+}
+
+/* ── Dialog pemetaan lajur ── */
+function sqOpenMap(t, fresh) {
+  const R = REGS[t], src = fresh && R.pending ? R.pending : R;
+  const headers = src.headers; if (!headers || !headers.length) return;
+  const cur = (fresh ? null : R.map) || sqLoadMap(t) || {};
+  const g = sqGuess(t, headers);
+  const val = k => (cur[k] && headers.includes(cur[k])) ? cur[k] : g[k];
+  const opt = (sel, list, blank) => (blank ? '<option value="">— tiada —</option>' : '<option value="">— pilih —</option>') + list.map(h => `<option value="${cpoEsc(h)}"${h === sel ? ' selected' : ''}>${cpoEsc(h)}</option>`).join('');
+  let h = `<div class="sq-grid">`;
+  R.fields.forEach(([k, lab]) => { h += `<label>${cpoEsc(lab)}</label><select id="sqm-${k}" onchange="sqMapPreview()">${opt(val(k), headers, k !== 'sq')}</select>`; });
+  const rc = sqRampasanCols(), def = COL['No Rujukan Siasatan'] || '', sv = sqLoadTagCol();
+  const tagSel = (sv && rc.includes(sv)) ? sv : def;
+  h += `<label>Lajur No. Siasatan dalam DAFTAR RAMPASAN</label>` + (rc.length
+    ? `<select id="sqm-tagCol">${opt(tagSel, rc, false)}</select>`
+    : `<select id="sqm-tagCol"><option value="${cpoEsc(tagSel)}">${cpoEsc(tagSel || '(muat daftar rampasan dahulu)')}</option></select>`);
+  h += `</div>`;
+  if (t === 'sq') h += `<div class="sq-hint">Kumpulan status — pilih kumpulan bagi setiap nilai lajur Status:</div><div id="sqm-stat" class="sq-grid"></div>`;
+  h += `<div id="sqm-prev" class="sq-prev"></div>`;
+  document.getElementById('sqm-body').innerHTML = h;
+  const m = document.getElementById('sq-map-modal');
+  m.dataset.fresh = fresh ? '1' : ''; m.dataset.type = t; m.dataset.statusMap = JSON.stringify(cur.statusMap || {});
+  document.getElementById('sqm-title').textContent = (t === 'sq' ? '📑 PETAKAN LAJUR DAFTAR SIASATAN' : '⚖️ PETAKAN LAJUR DAFTAR KEPUTUSAN MAHKAMAH');
+  m.style.display = 'flex';
+  sqMapPreview();
+}
+function sqMapPreview() {
+  const m = document.getElementById('sq-map-modal'), t = m.dataset.type, R = REGS[t];
+  const rows = (m.dataset.fresh === '1' && R.pending) ? R.pending.rows : R.rows;
+  const el = document.getElementById('sqm-prev'); if (!el || !rows) return;
+  const parts = [];
+  R.fields.forEach(([k, lab]) => {
+    const c = document.getElementById('sqm-' + k).value; if (!c) return;
+    const s = []; for (let i = 0; i < rows.length && s.length < 3; i++) { const v = rows[i][c]; if (v !== null && v !== undefined && String(v) !== '') s.push(String(v).slice(0, 40)); }
+    parts.push(`<div><b>${cpoEsc(lab.replace(' *', ''))}</b>: ${cpoEsc(s.join(' · ') || '(kosong)')}</div>`);
+  });
+  el.innerHTML = parts.join('');
+  if (t === 'sq') {
+    const sc = document.getElementById('sqm-status').value, box = document.getElementById('sqm-stat');
+    if (!sc) { box.innerHTML = '<span style="color:var(--text-muted);font-size:11px">Pilih lajur Status dahulu.</span>'; return; }
+    const saved = JSON.parse(m.dataset.statusMap || '{}'), cnt = new Map();
+    rows.forEach(r => { const v = String(r[sc] == null ? '' : r[sc]).trim(); if (v) cnt.set(v, (cnt.get(v) || 0) + 1); });
+    box.innerHTML = [...cnt.entries()].sort((a, b) => b[1] - a[1]).slice(0, 40).map(([v, n], i) => {
+      const cat = saved[sqStatusKey(v)] || sqStatusGuess(v);
+      return `<label>${cpoEsc(v)} <small>(${n})</small></label><select class="sqm-st" data-val="${cpoEsc(sqStatusKey(v))}">${SQ_CAT.map(c => `<option${c === cat ? ' selected' : ''}>${c}</option>`).join('')}</select>`;
+    }).join('');
+  }
+}
+function sqMapCancel() {
+  const m = document.getElementById('sq-map-modal'), t = m.dataset.type, fresh = m.dataset.fresh === '1';
+  m.style.display = 'none';
+  if (fresh) { REGS[t].pending = null; const n = document.getElementById(REGS[t].note); if (n) { n.style.color = 'var(--neon-orange)'; n.textContent = 'Muat naik dibatalkan.'; } }
+}
+async function sqMapSave() {
+  const m = document.getElementById('sq-map-modal'), t = m.dataset.type, fresh = m.dataset.fresh === '1', R = REGS[t];
+  const map = {};
+  R.fields.forEach(([k]) => { map[k] = document.getElementById('sqm-' + k).value; });
+  if (t === 'sq') { map.statusMap = {}; document.querySelectorAll('.sqm-st').forEach(s => { map.statusMap[s.dataset.val] = s.value; }); }
+  const tc = document.getElementById('sqm-tagCol').value;
+  if (tc) { try { localStorage.setItem(SQ_TAGKEY, tc); } catch (e) {} }
+  const rows = (fresh && R.pending) ? R.pending.rows : R.rows;
+  if (!map.sq) { alert('Sila pilih lajur No. Siasatan (kunci utama).'); return; }
+  if (!sqCountNonBlank(rows, map.sq)) { alert('Lajur No. Siasatan yang dipilih tiada nilai. Sila pilih lajur lain.'); return; }
+  m.style.display = 'none';
+  if (fresh) { await sqCommit(t, map); const n = document.getElementById(R.note); if (n) { n.style.color = 'var(--neon-green)'; n.textContent = `✅ ${R.rows.length.toLocaleString('ms-MY')} baris dimuatkan`; } }
+  else { R.map = map; sqSaveMap(t, map); sqBuild(); sqFillFilterOptions(); sqRenderBars(); if (typeof rawData !== 'undefined' && rawData && rawData.length) applyFilters(); }
+}
+
+/* ── Semakan Padanan ── */
+const SQ_LIST_DEF = {
+  l1: { t: '① Siasatan rujuk serbuan ini, tetapi daftar rampasan tiada tag', tip: 'Betulkan di DAFTAR RAMPASAN: masukkan No. Siasatan pada serbuan berkenaan.', cols: [['negeri', 'Negeri'], ['tahun', 'Tahun'], ['ruj', 'No. Serbuan'], ['sq', 'No. Siasatan (daftar siasatan)']] },
+  l2: { t: '② No. Siasatan dalam rampasan tidak dijumpai dalam daftar siasatan/mahkamah', tip: 'Semak ejaan di daftar rampasan, atau maklumkan cawangan siasatan. Cadangan hanya panduan — tiada pautan automatik.', cols: [['negeri', 'Negeri'], ['tahun', 'Tahun'], ['ruj', 'No. Serbuan'], ['sq', 'No. Siasatan (rampasan)'], ['cadangan', 'Cadangan serupa dalam daftar']] },
+  l3: { t: '③ Daftar siasatan rujuk No. Serbuan yang tiada dalam daftar rampasan', tip: 'Maklumkan cawangan siasatan untuk kemaskini No. Serbuan, atau semak sama ada serbuan belum dimasukkan.', cols: [['negeri', 'Negeri'], ['sq', 'No. Siasatan'], ['ruj', 'No. Serbuan dirujuk']] },
+  l4: { t: '④ Siasatan tanpa No. Serbuan & tiada serbuan merujuknya', tip: 'Tiada pautan dua hala — mungkin siasatan bukan daripada serbuan CPO atau tag belum dimasukkan.', cols: [['negeri', 'Negeri'], ['sq', 'No. Siasatan'], ['status', 'Status HQ']] },
+  l5: { t: '⑤ Status HQ belum selesai, tetapi mahkamah sudah ada keputusan', tip: 'Maklumkan cawangan siasatan untuk kemaskini Status dalam daftar siasatan HQ.', cols: [['negeri', 'Negeri'], ['sq', 'No. Siasatan'], ['status', 'Status HQ'], ['kput', 'Keputusan mahkamah'], ['tarikh', 'Tarikh keputusan']] },
+  l6: { t: '⑥ Status HQ "Pendakwaan Selesai", tetapi tiada rekod dalam daftar mahkamah', tip: 'Daftar keputusan mahkamah mungkin belum lengkap — maklumkan pemegang daftar mahkamah.', cols: [['negeri', 'Negeri'], ['sq', 'No. Siasatan'], ['status', 'Status HQ']] }
+};
+let sqCheckTab = 'l1';
+function sqOpenCheck() { if (!SQ.ready) return; document.getElementById('sq-check-modal').style.display = 'flex'; sqRenderCheck(); }
+function sqSorted(k) {
+  const L = SQ.lists[k].slice();
+  L.sort((a, b) => String(a.negeri || '~').localeCompare(String(b.negeri || '~')) || String(a.tahun || '').localeCompare(String(b.tahun || '')) || String(a.ruj || a.sq).localeCompare(String(b.ruj || b.sq)));
+  return L;
+}
+function sqRenderCheck() {
+  const L = SQ.lists, keys = Object.keys(SQ_LIST_DEF).filter(k => k !== 'l5' && k !== 'l6' || (sqRegOK('sq') && sqRegOK('mk')));
+  if (!keys.includes(sqCheckTab) && sqCheckTab !== 'tag') sqCheckTab = 'l1';
+  let h = `<div class="sq-tabs">` + keys.map(k => `<button class="sq-tab${k === sqCheckTab ? ' on' : ''}" onclick="sqCheckTab='${k}';sqRenderCheck()">${SQ_LIST_DEF[k].t.slice(0, 1)} <span>${L[k].length.toLocaleString('ms-MY')}</span></button>`).join('') + `<button class="sq-tab${sqCheckTab === 'tag' ? ' on' : ''}" onclick="sqCheckTab='tag';sqRenderCheck()">% Kadar tag</button></div>`;
+  if (sqCheckTab === 'tag') {
+    const yrs = SQ.tag.years;
+    h += `<div class="sq-hint">Peratus serbuan (Berjaya) yang ada No. Siasatan dalam daftar rampasan, ikut negeri &amp; tahun serbuan.</div><div class="sq-scroll"><table class="sq-tbl"><thead><tr><th>Negeri</th>${yrs.map(y => `<th>${cpoEsc(y)}</th>`).join('')}<th>Jumlah</th></tr></thead><tbody>`;
+    [...SQ.tag.map.keys()].sort().forEach(ng => {
+      const m = SQ.tag.map.get(ng); let ta = 0, tt = 0;
+      h += `<tr><td>${cpoEsc(ng)}</td>` + yrs.map(y => { const c = m.get(y); if (!c) return '<td>–</td>'; ta += c.a; tt += c.t; return sqPctCell(c.a, c.t); }).join('') + sqPctCell(ta, tt) + '</tr>';
+    });
+    h += '</tbody></table></div>';
+  } else {
+    const def = SQ_LIST_DEF[sqCheckTab], list = sqSorted(sqCheckTab);
+    h += `<div class="sq-hint"><b>${cpoEsc(def.t)}</b><br>${cpoEsc(def.tip)}</div>`;
+    if (!list.length) h += '<div class="sq-ok">✅ Tiada kes.</div>';
+    else {
+      const show = list.slice(0, 500);
+      if (sqCheckTab === 'l2') sqSuggest(show);
+      h += `<div class="sq-scroll"><table class="sq-tbl"><thead><tr>${def.cols.map(c => `<th>${cpoEsc(c[1])}</th>`).join('')}</tr></thead><tbody>`;
+      let last = null;
+      show.forEach(it => {
+        const ng = it.negeri || '(tiada negeri)';
+        if (ng !== last) { h += `<tr class="sq-grp"><td colspan="${def.cols.length}">${cpoEsc(ng)}</td></tr>`; last = ng; }
+        h += '<tr>' + def.cols.map(c => `<td>${cpoEsc(it[c[0]] == null ? '' : it[c[0]])}</td>`).join('') + '</tr>';
+      });
+      h += '</tbody></table></div>';
+      if (list.length > 500) h += `<div class="sq-hint">Dipaparkan 500 pertama daripada ${list.length.toLocaleString('ms-MY')}. Muat turun Excel untuk senarai penuh.</div>`;
+      h += `<button class="sq-dl" onclick="sqDownloadList('${sqCheckTab}')">⬇ MUAT TURUN EXCEL</button>`;
+    }
+  }
+  h += `<div class="sq-note-line">ℹ️ ${cpoEsc(sqNotaTeks())}</div>`;
+  document.getElementById('sqc-body').innerHTML = h;
+}
+function sqPctCell(a, t) {
+  if (!t) return '<td>–</td>';
+  const p = a * 100 / t, c = p >= 80 ? '#00ff88' : p >= 50 ? '#ff6b00' : '#ff0090';
+  return `<td style="color:${c}" title="${a}/${t}">${p.toFixed(0)}% <small>(${a}/${t})</small></td>`;
+}
+function sqDownloadList(k) {
+  const def = SQ_LIST_DEF[k], list = sqSorted(k);
+  if (k === 'l2') sqSuggest(list);
+  const aoa = [def.cols.map(c => c[1]), ...list.map(it => def.cols.map(c => it[c[0]] == null ? '' : it[c[0]]))];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = def.cols.map(c => ({ wch: Math.max(16, c[1].length + 4) }));
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Semakan ' + k.slice(1));
+  const wn = XLSX.utils.aoa_to_sheet([['Nota'], [def.t], [def.tip], [sqNotaTeks()]]);
+  wn['!cols'] = [{ wch: 140 }];
+  XLSX.utils.book_append_sheet(wb, wn, 'Nota');
+  const now = new Date();
+  XLSX.writeFile(wb, `Semakan_Padanan_${k.slice(1)}_${now.getFullYear()}${sqPad(now.getMonth() + 1)}${sqPad(now.getDate())}.xlsx`);
+}
+
+/* ── Excel → Parquet : jenis daftar Siasatan / Keputusan Mahkamah ──
+   Lajur dibuang ikut NAMA. Semua lajur disimpan sebagai teks (tarikh → yyyy-mm-dd) supaya tiada nilai hilang. */
+function sqDropRule(jenis, h) {
+  const n = String(h).trim();
+  if (jenis === 'mahkamah') return /^bil\.?$/i.test(n) || /^kemaskini$/i.test(n)
+    || /^(nombor|no\.?)\s*saman$/i.test(n) || /^catatan\b/i.test(n);   // v10.13 (Hukuman, Penjara & Jenis OKS dikekalkan)
+  return /^tarikh\s+(hantar|terima)\b/i.test(n)                                          // Tarikh Hantar/Terima … (termasuk Tarikh Terima IP)
+    || /^(catatan|ulasan|justifikasi|diari)\b/i.test(n)                                  // ulasan & catatan
+    || /media|iklan|^url$|pengiklan|elemen\s*keterangan|keterangan\s*lanjut|penyakit|produk\s*\/\s*perkhidmatan/i.test(n)   // media & iklan
+    || /^no\.?\s*laporan\s*polis$/i.test(n)
+    || /^bil\.?$/i.test(n) || /^tarikh\s+(kemaskini|lantikan\s*io|sokongan\s*kcpf|izin\s*\/?\s*sanksi|serbuan)\b/i.test(n)   // v10.11
+    || /^nama\s*(pegawai\s*penyiasat|tpr)$/i.test(n) || /^(keputusan|tujuan\s*rujuk)\s*tpr$/i.test(n)
+    || /^kelulusan\s*tpkn/i.test(n) || /^jenis\s*premis$/i.test(n);
+}
+function sqPrepExcelRows(json, jenis) {
+  const headers = Object.keys(json[0]);
+  const dropped = headers.filter(h => sqDropRule(jenis, h));
+  const keep = headers.filter(h => !dropped.includes(h));
+  const rows = json.map(r => { const o = {}; keep.forEach(h => { o[String(h).trim()] = r[h]; }); return o; });
+  return { rows, dropped: dropped.map(h => String(h).trim()), kept: keep.length, opts: { dateCols: new Set(), numCols: new Set(), jenis } };
+}
+
+
+/* ── Tab SIASATAN & PENDAKWAAN : kad KPI (ikut penapis aktif) ── */
+function sqKpiCompute() {
+  const F = SQ.curF || sqReadFilters();
+  const rujSet = new Set(), gset = new Map();
+  filteredData.forEach(r => { if (r.__rujukan) rujSet.add(r.__rujukan); });
+  let ada = 0, tiada = 0, hilang = 0, selesai = 0, terbuka = 0;
+  rujSet.forEach(ruj => {
+    const o = SQ.byRuj.get(ruj);
+    if (!o || o.status === 'tiada') { tiada++; return; }
+    if (o.status === 'hilang') { hilang++; return; }
+    ada++; if (o.terkini === 'Selesai') selesai++; else terbuka++;
+    (F.cari.length ? sqMatchSerbuan(ruj, o, F).gs : o.gs).forEach(g => gset.set(g.n, g));
+  });
+  let denda = 0, pert = 0, ms = 0, dnaa = 0, lain = 0, maks = 0;
+  gset.forEach(g => sqRowsFor(g, F).forEach(x => {
+    denda += x.denda; pert++; if (x.denda > maks) maks = x.denda;
+    if (/dnaa|\bdna\b/i.test(x.kp)) dnaa++; else if (/mengaku/i.test(x.kp)) ms++; else lain++;
+  }));
+  return { tot: rujSet.size, ada, tiada, hilang, selesai, terbuka, denda, pert, ms, dnaa, lain, maks };
+}
+
+/* ── v10.4 : panel Hasil Carian (satu baris bagi setiap siasatan) ── */
+function sqHasilRows() {
+  const F = SQ.curF;
+  if (!SQ.ready || !F || !F.cari.length) return null;
+  const ruj = new Set(); filteredData.forEach(r => { if (r.__rujukan) ruj.add(r.__rujukan); });
+  const m = new Map();
+  ruj.forEach(rj => {
+    const o = SQ.byRuj.get(rj); if (!o || o.status !== 'ada') return;
+    sqMatchSerbuan(rj, o, F).gs.forEach(g => {
+      let x = m.get(g.n);
+      if (!x) { const lab = sqMatchG(g, F.cari, F.cariMode); x = { g, serb: [], lab: lab ? [...lab] : [] }; m.set(g.n, x); }
+      if (!x.serb.includes(rj)) x.serb.push(rj);
+    });
+  });
+  const j = st => [...st].join('; ');
+  const rows = [...m.values()].map(({ g, serb, lab }) => ({
+    sq: g.label, noks: g.d.noks.size ? j(g.d.noks) : j(g.dmk), ic: j(g.d.ic), syar: j(g.d.syar), ssm: j(g.d.ssm), prem: j(g.d.prem),
+    serb, st: g.rawStatus && g.rawStatus !== g.status ? g.status + ' (' + g.rawStatus + ')' : (g.status || ''), pad: lab.join(', '),
+    key: g.s.ic.size ? 'ic:' + [...g.s.ic][0] : g.s.noks.size ? 'n:' + [...g.s.noks][0] : g.dmk.size ? 'n:' + [...g.dmk][0].toLowerCase() : 'g:' + g.n
+  }));
+  rows.sort((a, b) => a.noks.toLowerCase().localeCompare(b.noks.toLowerCase()) || a.sq.localeCompare(b.sq));
+  const allSerb = new Set(); rows.forEach(r => r.serb.forEach(x => allSerb.add(x)));
+  return { rows, orang: new Set(rows.map(r => r.key)).size, serbuan: allSerb.size };
+}
+const SQ_HASIL_MAX = 50;
+function sqRenderHasil() {
+  const box = document.getElementById('sq-hasil'); if (!box) return;
+  const H = sqHasilRows();
+  if (!H) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const E = cpoEsc, shown = H.rows.slice(0, SQ_HASIL_MAX);
+  const th = 'text-align:left;padding:6px 8px;border-bottom:1px solid #1e3a5f;color:#7fa3c0;font-weight:600;white-space:nowrap', td = 'padding:6px 8px;border-bottom:1px solid #12263f;vertical-align:top';
+  let h = `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
+    <div style="font-family:'Share Tech Mono',monospace;font-size:12px;color:#00f5ff;letter-spacing:1px">🔎 HASIL CARIAN <span style="color:#7fa3c0">· ${H.rows.length} siasatan · ${H.orang} orang berbeza · ${H.serbuan} serbuan</span></div>
+    <button type="button" class="tool-btn" onclick="sqDownloadHasil()" ${H.rows.length ? '' : 'disabled'}>⬇ Eksport Hasil Carian (Excel)</button></div>`;
+  if (!H.rows.length) { box.innerHTML = h + '<div class="sq-note-line">Tiada siasatan berpaut yang padan dengan carian ini.</div>'; box.style.display = 'block'; return; }
+  h += `<div style="overflow-x:auto;max-height:420px;overflow-y:auto;border:1px solid #1e3a5f;border-radius:8px"><table style="width:100%;border-collapse:collapse;font-size:11.5px;color:#cfe3f5">
+    <thead style="position:sticky;top:0;background:#0a1628"><tr>${['No. Siasatan', 'Nama OKS', 'No. KP / Passport', 'Syarikat / No. SSM', 'Alamat Premis', 'No. Serbuan', 'Status', 'Padanan'].map(x => `<th style="${th}">${x}</th>`).join('')}</tr></thead><tbody>`;
+  shown.forEach(r => {
+    h += `<tr><td style="${td};white-space:nowrap">${E(r.sq)}</td><td style="${td}">${E(r.noks) || '—'}</td><td style="${td};white-space:nowrap">${E(r.ic) || '—'}</td>
+      <td style="${td}">${E(r.syar) || '—'}${r.ssm ? '<br><span style="color:#7fa3c0">' + E(r.ssm) + '</span>' : ''}</td><td style="${td}">${E(r.prem) || '—'}</td>
+      <td style="${td}">${r.serb.map(E).join(', ')}</td><td style="${td}">${E(r.st) || '—'}</td><td style="${td};color:#7fa3c0">${E(r.pad)}</td></tr>`;
+  });
+  h += '</tbody></table></div>';
+  if (H.rows.length > SQ_HASIL_MAX) h += `<div class="sq-note-line">Dipaparkan ${SQ_HASIL_MAX} daripada ${H.rows.length} siasatan — ada ${H.rows.length - SQ_HASIL_MAX} lagi. Perincikan carian (cth. tambah kata kunci, mod DAN) atau eksport untuk senarai penuh.</div>`;
+  h += '<div class="sq-note-line">⚠️ Mengandungi data peribadi (nama, No. KP). Papar sahaja — tidak disimpan. Hanya serbuan yang lulus penapis semasa (tahun, negeri, dll.) disenaraikan.</div>';
+  box.innerHTML = h; box.style.display = 'block';
+}
+function sqDownloadHasil() {
+  const H = sqHasilRows(); if (!H || !H.rows.length) return;
+  const head = ['Bil', 'No. Siasatan', 'Nama OKS', 'No. KP / Passport', 'Nama Perniagaan / Syarikat', 'No. Pendaftaran SSM', 'Nama & Alamat Premis', 'No. Serbuan', 'Bil. Serbuan', 'Status Terkini Siasatan', 'Padanan Carian'];
+  const aoa = [head].concat(H.rows.map((r, i) => [i + 1, r.sq, r.noks, r.ic, r.syar, r.ssm, r.prem, r.serb.join(', '), r.serb.length, r.st, r.pad]));
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [6, 14, 28, 20, 30, 20, 40, 24, 10, 22, 26].map(w => ({ wch: w }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Hasil Carian');
+  const now = new Date();
+  XLSX.writeFile(wb, `Hasil_Carian_${now.getFullYear()}${sqPad(now.getMonth() + 1)}${sqPad(now.getDate())}_${sqPad(now.getHours())}${sqPad(now.getMinutes())}.xlsx`);
+}
+function sqUpdateKpi() {
+  const body = document.getElementById('vsec-body-siasatan');
+  if (!body || typeof vsecState === 'undefined' || !vsecState.siasatan) return;
+  const set = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
+  sqRenderHasil();
+  const note = document.getElementById('sq-kpi-note');
+  if (!SQ.ready) {
+    ['sq-kpi-denda', 'sq-kpi-pert', 'sq-kpi-ip', 'sq-kpi-sel'].forEach(i => set(i, '—'));
+    ['sq-kpi-denda-s', 'sq-kpi-pert-s', 'sq-kpi-ip-s', 'sq-kpi-sel-s'].forEach(i => set(i, ''));
+    if (note) note.textContent = '⚠️ Muat naik daftar siasatan / keputusan mahkamah (PENGURUSAN DATA) dan daftar rampasan untuk paparan ini.';
+    return;
+  }
+  const k = sqKpiCompute(), fmt = n => Math.round(n).toLocaleString('ms-MY'), rm = n => 'RM ' + n.toLocaleString('ms-MY', { maximumFractionDigits: 2 });
+  const mkOK = sqRegOK('mk');
+  set('sq-kpi-denda', mkOK ? rm(k.denda) : '—');
+  set('sq-kpi-denda-s', mkOK ? (k.pert ? `purata ${rm(k.denda / k.pert)} / pertuduhan · tertinggi ${rm(k.maks)}` : 'tiada pertuduhan') : 'daftar mahkamah belum dimuat naik');
+  set('sq-kpi-pert', mkOK ? fmt(k.pert) : '—');
+  set('sq-kpi-pert-s', mkOK ? `Mengaku Salah ${fmt(k.ms)} · DNAA ${fmt(k.dnaa)}` + (k.lain ? ` · Lain ${fmt(k.lain)}` : '') : 'daftar mahkamah belum dimuat naik');
+  set('sq-kpi-ip', k.tot ? (Math.round(k.ada * 1000 / k.tot) / 10) + '%' : '—');
+  set('sq-kpi-ip-s', `${fmt(k.ada)} daripada ${fmt(k.tot)} serbuan · tiada No. Siasatan ${fmt(k.tiada)} · tak dijumpai ${fmt(k.hilang)}`);
+  set('sq-kpi-sel', fmt(k.selesai));
+  set('sq-kpi-sel-s', `${k.ada ? (Math.round(k.selesai * 1000 / k.ada) / 10) : 0}% daripada serbuan berpaut · masih terbuka ${fmt(k.terbuka)}`);
+  if (note) note.textContent = 'ℹ️ ' + sqNotaTeks() + ' Tahun = tahun serbuan. Denda dikira sekali bagi setiap siasatan (siasatan yang dikongsi beberapa serbuan tidak digandakan), hanya daripada pertuduhan yang sepadan dengan penapis Pertuduhan, dan — bila carian nama OKS padan dalam daftar mahkamah — hanya untuk OKS yang dicari.';
+}
+
+document.addEventListener('DOMContentLoaded', () => { sqAutoLoad(); sqFillFilterOptions(); });
 
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
