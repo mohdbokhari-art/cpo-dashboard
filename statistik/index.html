@@ -561,6 +561,9 @@
     min-width: 80px; flex: 1; padding: 2px 4px;
   }
   .tag-input-field::placeholder { color: var(--text-muted); font-size: 11px; }
+  .tag-add-btn { flex: 0 0 auto; margin-left: auto; min-width: 36px; height: 30px; padding: 0 8px; background: rgba(0,245,255,0.08);
+    border: 1px solid rgba(0,245,255,0.4); border-radius: 6px; color: var(--neon-cyan); font-size: 18px; line-height: 1; cursor: pointer; }
+  .tag-add-btn:active { background: rgba(0,245,255,0.25); }
   .tag-suggestions {
     position: fixed; left: 0; right: 0;
     background: #080f1e; border: 1px solid rgba(0,245,255,0.25);
@@ -3248,7 +3251,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.13&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.14&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -8585,10 +8588,35 @@ function clearAllTags(field) {
   hideTagSuggestions(field, 0);
 }
 
+/* v10.14 : sokongan papan kekunci telefon (Enter tak dihantar sebagai key 'Enter' pada sesetengah papan kekunci Android) */
+function tagCommit(field) {
+  const inp = document.getElementById('f-' + field); if (!inp) return;
+  const active = document.querySelector(`#sug-${field} .sug-item.active`);
+  const val = inp.value.replace(/[\r\n]+/g, ' ').trim();
+  if (active) addTag(field, active.getAttribute('data-val')); else if (val) addTag(field, val);
+  inp.value = '';
+}
+function tagMobileInit() {
+  document.querySelectorAll('.tag-input-field').forEach(inp => {
+    if (inp.dataset.mob) return; inp.dataset.mob = '1';
+    const field = inp.id.replace(/^f-/, '');
+    inp.setAttribute('enterkeyhint', 'enter'); inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('autocorrect', 'off'); inp.spellcheck = false;
+    inp.setAttribute('placeholder', (inp.getAttribute('placeholder') || '').replace('tekan Enter...', 'tekan Enter / ＋'));
+    inp.addEventListener('beforeinput', e => { if (e.inputType === 'insertLineBreak' || e.inputType === 'insertParagraph') { e.preventDefault(); tagCommit(field); } });
+    inp.addEventListener('input', e => { if (/[\r\n]/.test(inp.value)) tagCommit(field); });
+    inp.addEventListener('keyup', e => { if (e.keyCode === 13 && inp.value.trim()) tagCommit(field); });
+    const wrap = inp.closest('.tag-input-wrap'); if (!wrap) return;
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'tag-add-btn'; b.textContent = '＋'; b.title = 'Tambah';
+    b.addEventListener('mousedown', ev => ev.preventDefault());
+    b.addEventListener('click', ev => { ev.stopPropagation(); tagCommit(field); inp.focus(); });
+    wrap.appendChild(b);
+  });
+}
+document.addEventListener('DOMContentLoaded', tagMobileInit);
 function tagKeydown(e, field) {
   const inp = e.target;
   const val = inp.value.trim();
-  if (e.key === 'Enter' || e.key === ',') {
+  if (e.key === 'Enter' || e.key === ',' || e.keyCode === 13) {
     e.preventDefault();
     const active = document.querySelector(`#sug-${field} .sug-item.active`);
     if (active) addTag(field, active.getAttribute('data-val'));
