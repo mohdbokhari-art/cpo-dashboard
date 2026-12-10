@@ -479,6 +479,19 @@
   }
 
   .filter-group { display: flex; flex-direction: column; gap: 5px; }
+  /* v10.15 : Julat Tarikh Serbuan */
+  .julat-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .julat-box { flex: 1 1 280px; display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .julat-box select { flex: 1 1 0; min-width: 0; }
+  .julat-lbl { font-family: 'Share Tech Mono', monospace; font-size: 10px; letter-spacing: 1px; color: var(--text-muted); width: 52px; flex: 0 0 auto; }
+  .julat-note { font-size: 11px; color: var(--text-muted); min-height: 14px; }
+  .julat-note.on { color: var(--neon-cyan); } .julat-note.warn { color: var(--neon-orange); }
+  .julat-clear { cursor: pointer; font-size: 10px; color: var(--neon-cyan); letter-spacing: .5px; text-decoration: underline; margin-left: auto; }
+  @media (max-width: 800px) {
+    .julat-box { flex: 1 1 100%; }
+    .julat-box select { font-size: 16px; min-height: 42px; }
+    .julat-lbl { width: 46px; }
+  }
 
   .filter-label {
     font-size: 10px;
@@ -2379,6 +2392,18 @@
           <label class="filter-label">Bulan</label>
           <select class="filter-select" id="f-bulan" multiple onchange="applyFilters()"></select>
         </div>
+        <div class="filter-group" style="grid-column:1/-1">
+          <label class="filter-label" style="display:flex;align-items:center;gap:8px">📅 Julat Tarikh Serbuan <span class="julat-clear" onclick="clearJulat()">kosongkan</span></label>
+          <div class="julat-row">
+            <div class="julat-box"><span class="julat-lbl">DARI</span>
+              <select class="filter-select" id="f-julat-dm" onchange="applyFilters()"></select>
+              <select class="filter-select" id="f-julat-dy" onchange="applyFilters()"></select></div>
+            <div class="julat-box"><span class="julat-lbl">HINGGA</span>
+              <select class="filter-select" id="f-julat-hm" onchange="applyFilters()"></select>
+              <select class="filter-select" id="f-julat-hy" onchange="applyFilters()"></select></div>
+          </div>
+          <div class="julat-note" id="julat-note"></div>
+        </div>
         <div class="filter-group">
           <label class="filter-label">Negeri</label>
           <select class="filter-select" id="f-negeri" multiple onchange="applyFilters()"></select>
@@ -3251,7 +3276,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.14&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.15&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -3708,8 +3733,46 @@ function fillSingleSelect(id, col) {
   });
 }
 
+/* ── v10.15 : Julat Tarikh Serbuan (Dari bulan/tahun – Hingga bulan/tahun) ── */
+const JULAT_BLN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogos', 'Sep', 'Okt', 'Nov', 'Dis'];
+function julatBuild() {
+  const yrs = [...new Set(rawData.map(r => r.__tahun).filter(y => /^\d{4}$/.test(String(y))))].sort();
+  [['f-julat-dm', 'm'], ['f-julat-hm', 'm'], ['f-julat-dy', 'y'], ['f-julat-hy', 'y']].forEach(([id, t]) => {
+    const sel = document.getElementById(id); if (!sel) return;
+    const keep = sel.value;
+    sel.innerHTML = '<option value="">' + (t === 'm' ? '— Bulan —' : '— Tahun —') + '</option>'
+      + (t === 'm' ? JULAT_BLN.map((n, i) => `<option value="${i + 1}">${n}</option>`) : yrs.map(y => `<option value="${y}">${y}</option>`)).join('');
+    if ([...sel.options].some(o => o.value === keep)) sel.value = keep;
+  });
+}
+function julatRange() {
+  const g = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+  const dy = +g('f-julat-dy'), dm = +g('f-julat-dm'), hy = +g('f-julat-hy'), hm = +g('f-julat-hm');
+  const lo = dy ? dy * 12 + (dm || 1) : null, hi = hy ? hy * 12 + (hm || 12) : null;
+  const lbl = (y, m, def) => (m ? JULAT_BLN[m - 1] : def) + ' ' + y;
+  const hint = ((dm && !dy) || (hm && !hy)) ? 'Pilih tahun juga — bulan sahaja tidak digunakan.' : '';
+  const on = lo !== null || hi !== null, bad = lo !== null && hi !== null && lo > hi;
+  const text = (lo !== null ? lbl(dy, dm, 'Jan') : 'awal data') + ' – ' + (hi !== null ? lbl(hy, hm, 'Dis') : 'data terkini');
+  return { on, lo, hi, bad, text, hint };
+}
+function julatMatch(r, J) {
+  if (!J.on) return true;
+  if (J.bad) return false;
+  const y = parseInt(r.__tahun, 10); if (!y) return false;
+  const m = r.__bulan_num || 0, rl = y * 12 + (m || 1), rh = y * 12 + (m || 12);
+  return (J.lo === null || rh >= J.lo) && (J.hi === null || rl <= J.hi);
+}
+function julatNote(J) {
+  const el = document.getElementById('julat-note'); if (!el) return;
+  if (J.bad) { el.className = 'julat-note warn'; el.textContent = '⚠ "Dari" lebih lewat daripada "Hingga" — tiada rekod dipaparkan.'; }
+  else if (J.on) { el.className = 'julat-note on'; el.textContent = 'Aktif: ' + J.text + ' (digabung dengan penapis Tahun/Bulan jika dipilih)' + (J.hint ? ' · ' + J.hint : ''); }
+  else { el.className = 'julat-note' + (J.hint ? ' warn' : ''); el.textContent = J.hint; }
+}
+function clearJulat() { ['f-julat-dm', 'f-julat-dy', 'f-julat-hm', 'f-julat-hy'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; }); applyFilters(); }
+
 function buildFilters() {
   fillMultiSelect('f-tahun','Tahun');
+  julatBuild();
   // Build bulan filter sorted by month number
   (function() {
     const sel = document.getElementById('f-bulan');
@@ -3772,6 +3835,7 @@ function resetFilters() {
   });
   ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi','sqpert','sqcari'].forEach(id => clearAllTags(id));
   resetFilterModes();
+  ['f-julat-dm', 'f-julat-dy', 'f-julat-hm', 'f-julat-hy'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
   applyFilters();
 }
 
@@ -3803,6 +3867,7 @@ function applyFilters() {
   const fRacun   = getTagTerms('namaracun');
   const fProduk  = getTagTerms('namaproduk');
   const SQF = (typeof sqReadFilters === 'function') ? sqReadFilters() : { active: false, count: 0 };
+  const JR = julatRange(); julatNote(JR);
 
   // Badge counts per sub-panel
   let countTindakan = 0;
@@ -3811,6 +3876,7 @@ function applyFilters() {
   let countSerbuan = 0;
   if (fTahun.length) countSerbuan++;
   if (fBulan.length) countSerbuan++;
+  if (JR.on) countSerbuan++;
   if (fNegeri.length) countSerbuan++;
   if (fNob.length) countSerbuan++;
   if (fSerbuan) countSerbuan++;
@@ -3862,6 +3928,7 @@ function applyFilters() {
   filteredData = rawData.filter(r => {
     if (fTahun.length && !fTahun.includes(r.__tahun)) return false;
     if (fBulan.length && !fBulan.includes(r.__bulan)) return false;
+    if (!julatMatch(r, JR)) return false;
     if (fNegeri.length && !fNegeri.includes(r.__negeri)) return false;
     if (fKatPremis.length && !fKatPremis.includes(r.__katpremis)) return false;
     if (fJenisPremis.length && !fJenisPremis.includes(r.__jenispremis)) return false;
@@ -3898,6 +3965,7 @@ function applyFilters() {
   const baselineData = rawData.filter(r => {
     if (fTahun.length && !fTahun.includes(r.__tahun)) return false;
     if (fBulan.length && !fBulan.includes(r.__bulan)) return false;
+    if (!julatMatch(r, JR)) return false;
     if (fNegeri.length && !fNegeri.includes(r.__negeri)) return false;
     return true;
   });
@@ -8726,6 +8794,8 @@ function autoGenerateLaporanTajuk() {
     const sorted = fTahun.slice().sort();
     if (sorted.length === 1) tajuk += ' Tahun ' + sorted[0];
     else tajuk += ' Tahun ' + sorted[0] + '–' + sorted[sorted.length-1];
+  } else if (julatRange().on && !julatRange().bad) {
+    tajuk += ' ' + julatRange().text.replace('awal data', 'Awal').replace('data terkini', 'Terkini');
   } else {
     // Use range from data
     const s = currentSummary || summarizeFilteredData(filteredData);
