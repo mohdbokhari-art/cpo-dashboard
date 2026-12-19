@@ -3276,7 +3276,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.15&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.16&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -7731,6 +7731,7 @@ function updateDataTable() {
   tableCurrentPage = 1;
   if (tableSortCol) sortTableData();
   if (panel && panel.classList.contains('hidden')) return;
+  if (currentSenaraiTab === 'serbuan') { renderSenaraiSerbuan(); return; }   // kekal pada tab Senarai Serbuan bila penapis berubah
   renderTable();
 }
 
@@ -7811,7 +7812,7 @@ function renderTable() {
 
 function renderPagination(totalPages) {
   const wrap = document.getElementById('pagination-btns');
-  const cur = tableCurrentPage;
+  const cur = (typeof currentSenaraiTab !== 'undefined' && currentSenaraiTab === 'serbuan') ? ssPage : tableCurrentPage;
   let btns = '';
 
   btns += `<button class="page-btn" onclick="gotoPage(${cur-1})" ${cur<=1?'disabled':''}>‹ Prev</button>`;
@@ -7832,6 +7833,7 @@ function renderPagination(totalPages) {
 }
 
 function gotoPage(p) {
+  if (currentSenaraiTab === 'serbuan') return ssGoto(p);
   const total = tableData.length;
   const totalPages = Math.ceil(total / TABLE_PAGE_SIZE);
   if (p < 1 || p > totalPages) return;
@@ -7929,21 +7931,36 @@ function buildSenaraiSerbuan() {
   return Object.values(byRuj);
 }
 
-function renderSenaraiSerbuan() {
-  const rows = buildSenaraiSerbuan();
+let ssPage = 1, ssRows = [];
+function ssGoto(p) {
+  const totalPages = Math.ceil(ssRows.length / TABLE_PAGE_SIZE);
+  if (p < 1 || p > totalPages) return;
+  ssPage = p; renderSenaraiSerbuan(true);
+  document.getElementById('data-table-panel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function renderSenaraiSerbuan(samePage) {
+  if (!samePage) { ssRows = buildSenaraiSerbuan(); ssPage = 1; }     // v10.16: 20 baris setiap halaman (seperti Data Terperinci)
+  const allRows = ssRows;
+  const totalPages = Math.ceil(allRows.length / TABLE_PAGE_SIZE) || 1;
+  const start = (ssPage - 1) * TABLE_PAGE_SIZE, end = Math.min(start + TABLE_PAGE_SIZE, allRows.length);
+  const rows = allRows.slice(start, end);
   const wrap = document.getElementById('data-table-wrap');
   const showEl = document.getElementById('showing-rows');
   const totalEl = document.getElementById('total-rows-count');
-  if (showEl) showEl.textContent = rows.length.toLocaleString('ms-MY');
-  if (totalEl) totalEl.textContent = rows.length.toLocaleString('ms-MY');
+  const dlc = document.getElementById('download-count');
+  if (showEl) showEl.textContent = allRows.length ? `${start + 1}–${end}` : '0';
+  if (totalEl) totalEl.textContent = allRows.length.toLocaleString('ms-MY');
+  if (dlc) dlc.textContent = allRows.length.toLocaleString('ms-MY') + ' baris';
 
-  if (!rows.length) {
+  if (!allRows.length) {
     wrap.innerHTML = '<div class="analysis-empty"><div style="font-size:28px;opacity:0.3">🔍</div><div>Tiada serbuan untuk dipaparkan.</div></div>';
     document.getElementById('pagination-wrap').style.display = 'none';
     return;
   }
 
-  document.getElementById('pagination-wrap').style.display = 'none'; // senarai serbuan: no pagination
+  document.getElementById('pagination-wrap').style.display = 'flex';
+  document.getElementById('page-info').textContent = `Halaman ${ssPage} daripada ${totalPages} (${allRows.length.toLocaleString('ms-MY')} serbuan)`;
+  renderPagination(totalPages);
 
   const headers = [
     'Bil','Tahun','Negeri','No Rujukan Serbuan','Tarikh Serbuan',
