@@ -538,6 +538,16 @@
     border-color: var(--neon-cyan);
     box-shadow: 0 0 12px rgba(0,245,255,0.2);
   }
+  .filter-select[multiple][size] { height: auto; }
+  /* v10.17 : penapis aktif → amber (fokus kekal turquoise) */
+  .filter-group.filter-active > .filter-label, .filter-group.filter-active > .filter-label .sub-label-icon { color: #FFC400; }
+  .filter-group.filter-active .filter-select, .filter-group.filter-active .filter-input, .filter-group.filter-active .tag-input-wrap {
+    border-color: #FFC400; background-color: rgba(255,196,0,0.06); box-shadow: inset 0 0 0 1px rgba(255,196,0,0.35);
+  }
+  .filter-group.filter-active .filter-select[multiple] option:checked { background: rgba(255,196,0,0.2); color: #FFC400; }
+  .filter-group.filter-active .filter-select:focus, .filter-group.filter-active .filter-input:focus, .filter-group.filter-active .tag-input-wrap:focus-within {
+    border-color: var(--neon-cyan); box-shadow: 0 0 0 2px rgba(255,196,0,0.55), 0 0 12px rgba(0,245,255,0.35);
+  }
 
   .filter-input::placeholder { color: var(--text-muted); }
 
@@ -2616,8 +2626,7 @@
       <div class="filter-grid">
         <div class="filter-group">
           <label class="filter-label">Status IP</label>
-          <select class="filter-select" id="f-sq-ip" onchange="applyFilters()">
-            <option value="">— Semua —</option>
+          <select class="filter-select" id="f-sq-ip" multiple size="3" onchange="applyFilters()">
             <option value="ada">Ada No. Siasatan</option>
             <option value="tiada">Tiada No. Siasatan dalam daftar</option>
             <option value="hilang">No. Siasatan tidak dijumpai dalam daftar siasatan</option>
@@ -2625,18 +2634,17 @@
         </div>
         <div class="filter-group">
           <label class="filter-label">Status Terkini</label>
-          <select class="filter-select" id="f-sq-terkini" onchange="applyFilters()">
-            <option value="">— Semua —</option>
+          <select class="filter-select" id="f-sq-terkini" multiple size="5" onchange="applyFilters()">
             <option>Dalam siasatan</option><option>TPR</option><option>Didakwa</option><option>Separa selesai</option><option>Selesai</option>
           </select>
         </div>
         <div class="filter-group">
           <label class="filter-label">Keputusan Mahkamah</label>
-          <select class="filter-select" id="f-sq-keputusan" onchange="applyFilters()"><option value="">— Semua —</option></select>
+          <select class="filter-select" id="f-sq-keputusan" multiple onchange="applyFilters()"></select>
         </div>
         <div class="filter-group">
           <label class="filter-label">Tahun Selesai</label>
-          <select class="filter-select" id="f-sq-tahunselesai" onchange="applyFilters()"><option value="">— Semua —</option></select>
+          <select class="filter-select" id="f-sq-tahunselesai" multiple onchange="applyFilters()"></select>
         </div>
         <div class="filter-group">
           <label class="filter-label">No. IP mengandungi</label>
@@ -3276,7 +3284,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.16&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.17&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -3836,12 +3844,21 @@ function resetFilters() {
   ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi','sqpert','sqcari'].forEach(id => clearAllTags(id));
   resetFilterModes();
   ['f-julat-dm', 'f-julat-dy', 'f-julat-hm', 'f-julat-hy'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+  ['f-sq-ip', 'f-sq-terkini', 'f-sq-keputusan', 'f-sq-tahunselesai'].forEach(id => { const e = document.getElementById(id); if (e) [...e.options].forEach(o => o.selected = false); });
   applyFilters();
 }
 
 // ─────────────────────────────────────────────
 // APPLY FILTERS
 // ─────────────────────────────────────────────
+function markActiveFilters() {
+  document.querySelectorAll('.filter-group').forEach(g => {
+    let on = [...g.querySelectorAll('select')].some(s => [...s.selectedOptions].some(o => o.value));
+    if (!on) on = [...g.querySelectorAll('input.filter-input')].some(i => i.value.trim());
+    if (!on) { const tl = g.querySelector('.tag-list'); on = !!(tl && tl.children.length); }
+    g.classList.toggle('filter-active', on);
+  });
+}
 function applyFilters() {
   const fTahun = getSelected('f-tahun');
   const fBulan = getSelected('f-bulan');
@@ -3972,6 +3989,7 @@ function applyFilters() {
   baselineSummary = summarizeFilteredData(baselineData);
 
   updateKPIs();
+  markActiveFilters();
   if (typeof sqUpdateKpi === 'function') sqUpdateKpi();
   updateNegeriTable();
   requestAnimationFrame(updateCharts);
@@ -9831,10 +9849,11 @@ function sqAddNoteSheet(wb) {
 /* ── Penapis ── */
 function sqReadFilters() {
   const g = id => { const e = document.getElementById(id); return e ? e.value : ''; };
-  const f = { ip: g('f-sq-ip'), terkini: g('f-sq-terkini'), kput: g('f-sq-keputusan'), tahun: g('f-sq-tahunselesai'), noip: g('f-sq-noip').trim().toLowerCase(),
+  const m = id => { const e = document.getElementById(id); return e ? [...e.selectedOptions].map(o => o.value).filter(Boolean) : []; };   // v10.17: pilih berganda (ATAU)
+  const f = { ip: m('f-sq-ip'), terkini: m('f-sq-terkini'), kput: m('f-sq-keputusan'), tahun: m('f-sq-tahunselesai'), noip: g('f-sq-noip').trim().toLowerCase(),
               pert: getTagTerms('sqpert'), pertMode: filterMode.sqpert,
               cari: getTagTerms('sqcari').map(x => x.trim()).filter(Boolean), cariMode: filterMode.sqcari, cache: new Map() };
-  f.count = [f.ip, f.terkini, f.kput, f.tahun, f.noip, f.pert.length ? 1 : '', f.cari.length ? 1 : ''].filter(Boolean).length;
+  f.count = [f.ip.length, f.terkini.length, f.kput.length, f.tahun.length, f.noip, f.pert.length, f.cari.length].filter(Boolean).length;
   f.active = f.count > 0 && SQ.ready;
   SQ.curF = f;
   return f;
@@ -9866,10 +9885,10 @@ function sqRowsFor(g, F) {                    // baris mahkamah yang dikira (iku
 }
 function sqRowMatch(r, f) {
   const o = SQ.byRuj.get(r.__rujukan) || null;
-  if (f.ip && (o ? o.status : 'tiada') !== f.ip) return false;
-  if (f.terkini && (!o || o.terkini !== f.terkini)) return false;
-  if (f.kput && (!o || !o.kput || !o.kput.has(f.kput))) return false;
-  if (f.tahun && (!o || o.tahunSel !== f.tahun)) return false;
+  if (f.ip.length && !f.ip.includes(o ? o.status : 'tiada')) return false;
+  if (f.terkini.length && (!o || !f.terkini.includes(o.terkini))) return false;
+  if (f.kput.length && (!o || !o.kput || !f.kput.some(k => o.kput.has(k)))) return false;
+  if (f.tahun.length && (!o || !f.tahun.includes(o.tahunSel))) return false;
   if (f.cari.length && (!o || !sqMatchSerbuan(r.__rujukan, o, f).ok)) return false;
   if (f.pert.length && (!o || !matchByMode(f.pertMode, f.pert, o.pertLc, (t, i) => i.includes(t)))) return false;
   if (f.noip) { if (!o) return false; if (!o.noIP.concat(o.hilang).some(x => x.toLowerCase().includes(f.noip))) return false; }
@@ -9878,9 +9897,8 @@ function sqRowMatch(r, f) {
 function sqFillFilterOptions() {
   const fill = (id, vals) => {
     const el = document.getElementById(id); if (!el) return;
-    const cur = el.value;
-    el.innerHTML = '<option value="">— Semua —</option>' + vals.map(v => `<option value="${cpoEsc(v)}">${cpoEsc(v)}</option>`).join('');
-    if (vals.includes(cur)) el.value = cur;
+    const keep = new Set([...el.selectedOptions].map(o => o.value));
+    el.innerHTML = vals.map(v => `<option value="${cpoEsc(v)}"${keep.has(v) ? ' selected' : ''}>${cpoEsc(v)}</option>`).join('');
   };
   const kp = new Map(), yr = new Set();
   SQ.byRuj.forEach(o => { if (o.kput) o.kput.forEach(k => kp.set(k, (kp.get(k) || 0) + 1)); if (o.tahunSel) yr.add(o.tahunSel); });
