@@ -2250,6 +2250,24 @@
 .pk-note{font-size:11px;color:#8f7bb5;margin-top:8px;line-height:1.5}
 .pk-tbl td.pk-sticky,.pk-tbl th.pk-sticky{position:sticky;left:0;z-index:1}
 .pk-tbl td.pk-sticky{background:#0a1628}
+/* v10.22 : Rujukan Kamus Petunjuk Prestasi */
+.km-card{margin-top:14px;background:rgba(10,22,40,.6);border:1px solid rgba(180,130,255,.35);border-radius:10px;padding:12px 14px}
+.km-head{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;flex-wrap:wrap}
+.km-title{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:1px;color:#d9c2ff;font-weight:700}
+.km-title small{color:#8f7bb5;font-weight:400;margin-left:6px}
+.km-body{margin-top:12px}
+.km-doc{font-size:11px;color:#8f7bb5;margin-bottom:10px;line-height:1.5}
+.km-tbl{border-collapse:collapse;width:100%;font-size:12px;margin-bottom:12px}
+.km-tbl th,.km-tbl td{border:1px solid rgba(180,130,255,.3);padding:7px 9px;text-align:left;vertical-align:top;line-height:1.5}
+.km-tbl th{background:#5b2d8f;color:#fff;width:170px;font-size:11px}
+.km-tbl td{color:#e6d9ff}
+.km-tbl ol,.km-tbl ul{margin:4px 0 4px 18px;padding:0}
+.km-sas{border-collapse:collapse;font-size:12px;margin-top:6px}
+.km-sas th,.km-sas td{border:1px solid rgba(180,130,255,.3);padding:4px 10px;text-align:left}
+.km-sas th{background:#3d2062;color:#fff}.km-sas td.n{text-align:right;font-family:'Share Tech Mono',monospace}
+.km-sas-wrap{display:flex;gap:16px;flex-wrap:wrap}
+.km-warn{font-size:11px;color:#ffb300;margin-top:4px}
+@media(max-width:700px){.km-tbl th{width:110px}}
 </style>
 <link
   rel="stylesheet"
@@ -3093,11 +3111,12 @@
                   </label>
                   <select id="obb-tahun-select" class="filter-select" style="height:auto;padding:6px 10px;font-size:11px;width:auto;min-width:120px;border-color:rgba(0,245,255,0.25)" onchange="renderOBB()">
                     <option value="2026">Tahun 2026</option>
-                    <option value="2025">Tahun 2025 &amp; Sebelum</option>
+                    <option value="2025">Tahun 2025</option>
                   </select>
                 </div>
               </div>
               <!-- BPF KKM Nasional -->
+              <div style="font-size:10px;color:#5580a0;margin-bottom:6px;line-height:1.4">Serbuan berjaya (No. Rujukan Serbuan berbeza) bagi tahun dipilih. Tidak terikat dengan penapis panel.</div>
               <div id="obb-nasional" style="margin-bottom:8px"></div>
               <!-- senarai negeri -->
               <div id="obb-container" style="display:flex;flex-direction:column;gap:7px;max-height:320px;overflow-y:auto;padding-right:4px"></div>
@@ -3130,6 +3149,21 @@
               <span class="pk-n">NIL = tiada serbuan online</span>
             </div>
             <div class="pk-note" id="pk-note"></div>
+          </div>
+
+          <!-- v10.22 : RUJUKAN KAMUS PETUNJUK PRESTASI -->
+          <div class="km-card">
+            <div class="km-head" onclick="kamusToggle()">
+              <div class="km-title">📘 RUJUKAN: KAMUS PETUNJUK PRESTASI <small>Output 7 · PI1 · definisi &amp; sasaran</small></div>
+              <button class="pk-btn" type="button" id="km-btn" onclick="event.stopPropagation();kamusToggle()">▼ PAPARKAN</button>
+            </div>
+            <div class="km-body" id="km-body" style="display:none">
+              <div class="pk-ctl" style="margin-bottom:10px">
+                <label for="km-tahun">Kamus tahun</label>
+                <select id="km-tahun" onchange="kamusRender()"></select>
+              </div>
+              <div id="km-out"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -3380,7 +3414,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.21&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.22&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -6889,8 +6923,8 @@ function updateKpiObb() {
   renderOBB();
 }
 
+let obbCache = { ref: null, key: '', pen: {}, tot: 0 };
 function renderOBB() {
-  const fd = filteredData;
   const container = document.getElementById('obb-container');
   const nasionalDiv = document.getElementById('obb-nasional');
   if (!container) return;
@@ -6902,33 +6936,23 @@ function renderOBB() {
   // sasaran nasional tetap (BPF KKM)
   const sasaranNasional = tahunSel === '2026' ? 1300 : 1245;
 
-  // kira pencapaian per negeri — semua serbuan (unik rujukan)
-  const pencapaian   = {};
-  const serbuanSeen  = new Set();
-  // kira serbuan BERJAYA sahaja untuk BPF KKM nasional
-  const berjayaSeen  = new Set();
-  let   totalBerjaya = 0;
-
-  (fd||[]).forEach(r => {
-    const ruj    = String(r[COL['No Rujukan Serbuan']]||'').trim();
-    const negeri = (r.__negeri||'').toUpperCase().trim();
-    if (!ruj || !negeri) return;
-
-    // pencapaian negeri — kira unik serbuan tanpa mengira status
-    if (!serbuanSeen.has(ruj)) {
-      serbuanSeen.add(ruj);
-      const kunci = NEGERI_OBB_MAP[negeri] || negeri;
-      pencapaian[kunci] = (pencapaian[kunci]||0) + 1;
-    }
-
-    // BPF KKM nasional — kira BERJAYA sahaja, unik rujukan
-    const status = String(r[COL['Status Serbuan']]||'').trim();
-    const bKey   = ruj + '|BERJAYA';
-    if (status === 'Berjaya' && !berjayaSeen.has(bKey)) {
-      berjayaSeen.add(bKey);
-      totalBerjaya++;
-    }
-  });
+  // v10.22: ikut Kamus Petunjuk Prestasi — serbuan BERJAYA sahaja, tahun OBB dipilih, tidak terikat penapis panel
+  const pencapaian = {};
+  let totalBerjaya = 0;
+  const cKey = (rawData ? rawData.length : 0) + '|' + tahunSel;
+  if (obbCache.ref === rawData && obbCache.key === cKey) {
+    Object.assign(pencapaian, obbCache.pen); totalBerjaya = obbCache.tot;
+  } else {
+    const seen = new Set();
+    (rawData||[]).forEach(r => {
+      if (r.__tahun !== tahunSel || r.__statusserbuan !== 'Berjaya') return;
+      const ruj = r.__rujukan; if (!ruj || seen.has(ruj)) return;
+      seen.add(ruj); totalBerjaya++;
+      const negeri = (r.__negeri||'').toUpperCase().trim();
+      if (negeri) { const kunci = NEGERI_OBB_MAP[negeri] || negeri; pencapaian[kunci] = (pencapaian[kunci]||0) + 1; }
+    });
+    obbCache = { ref: rawData, key: cKey, pen: Object.assign({}, pencapaian), tot: totalBerjaya };
+  }
 
   // ── BPF KKM Nasional (papar di atas senarai negeri) ──
   if (nasionalDiv) {
@@ -10813,6 +10837,67 @@ function pkPDF() {
   a.download = 'KPI_PK1n5_' + L.year + '.pdf';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+</script>
+<script>
+/* ===== v10.22 : RUJUKAN KAMUS PETUNJUK PRESTASI (BBO) ===== */
+const KAMUS_OBB = {
+  '2026': {
+    dokumen: 'Kamus Petunjuk Prestasi, Bajet Berasaskan Outcome Tahun 2026 · Program Perkhidmatan Farmasi, KKM · No. Dokumen: D-GU-94/6',
+    output: 'Output 7: Serbuan yang dijalankan',
+    pi: 'PI 1: Serbuan berjaya diambil tindakan penguatkuasaan',
+    ringkas: { sasaran: 1300, varian: '±62', toleransi: 1121, kekerapan: 'Suku Tahun', wajaran: '100%' },
+    keterangan: '<b>Definisi istilah:</b> Serbuan berjaya merujuk kepada sebarang aktiviti serbuan yang dijalankan terhadap individu atau premis, ' +
+      '<ol><li>berjaya menemui dan merampas keluaran sasaran atau lain-lain bukti yang berkaitan dengan kesalahan (seperti dokumen, mesin, bahan pembungkusan, peranti digital dan lain-lain) ATAU;</li>' +
+      '<li>berjaya menemui maklumat baru yang boleh digunakan untuk tindakan selanjutnya dengan mengeluarkan senarai bongkar atau rakaman percakapan.</li></ol>' +
+      '<ol type="a"><li>Jika sewaktu pemeriksaan premis berlesen/berdaftar terdapat pelanggaran, bilangan pemeriksaan dan serbuan dikira secara berasingan.</li>' +
+      '<li>Jika pemeriksaan premis tidak berlesen, hanya diambil kira dalam serbuan sahaja jika berlaku pelanggaran &amp; arahan serbuan dikeluarkan.</li></ol>',
+    wajaran: '100%', jenisUkuran: 'Bilangan',
+    kaedah: 'Bilangan serbuan berjaya yang dijalankan.',
+    inklusi: ['Serbuan yang dijalankan adalah berjaya berdasarkan istilah serbuan berjaya.'],
+    eksklusi: ['Serbuan gagal.', 'Rampasan yang dibuat bukan di bawah Akta yang dikuatkuasakan oleh farmasi.'],
+    jenisSasaran: 'Max', kekerapan: 'Suku tahun',
+    sasaranNasional: 1300,
+    sasaran: [['Perlis',32],['Kedah',74],['Pulau Pinang',100],['Perak',105],['Selangor',174],['WPKL & Putrajaya',131],['Negeri Sembilan',60],['Melaka',37],
+              ['Johor',174],['Pahang',74],['Terengganu',63],['Kelantan',74],['Sabah',95],['Sarawak',95],['WP Labuan',15],['BPF KKM',null]],
+    varian: '±62', toleransi: '1,121', tahunAras: '2021 - 2024',
+    aras: [['2021','1,185'],['2022','1,403'],['2023','1,376'],['2024','1,370']],
+    penanda: '-'
+  }
+};
+function kamusToggle() {
+  const b = document.getElementById('km-body'), btn = document.getElementById('km-btn');
+  const open = b.style.display === 'none';
+  b.style.display = open ? 'block' : 'none';
+  btn.textContent = open ? '▲ SEMBUNYIKAN' : '▼ PAPARKAN';
+  if (open) kamusRender();
+}
+function kamusRender() {
+  const sel = document.getElementById('km-tahun'), out = document.getElementById('km-out'); if (!sel || !out) return;
+  const ys = Object.keys(KAMUS_OBB).sort();
+  if (sel.options.length !== ys.length) { sel.innerHTML = ys.map(y => '<option value="' + y + '">' + y + '</option>').join(''); sel.value = ys[ys.length - 1]; }
+  const K = KAMUS_OBB[sel.value]; if (!K) return;
+  const n = v => v === null ? '-' : Number(v).toLocaleString('en-US');
+  const jml = K.sasaran.reduce((a, r) => a + (r[1] || 0), 0);
+  const half = Math.ceil(K.sasaran.length / 2);
+  const sasTbl = rows => '<table class="km-sas"><tr><th>Negeri</th><th>Sasaran</th></tr>' + rows.map(r => '<tr><td>' + cpoEsc(r[0]) + '</td><td class="n">' + n(r[1]) + '</td></tr>').join('') + '</table>';
+  const li = a => '<ol>' + a.map(x => '<li>' + cpoEsc(x) + '</li>').join('') + '</ol>';
+  let h = '<div class="km-doc">' + cpoEsc(K.dokumen) + '<br>' + cpoEsc(K.output) + '<br><b>' + cpoEsc(K.pi) + '</b></div>';
+  h += '<table class="km-tbl">' +
+    '<tr><th>Keterangan KPI</th><td>' + K.keterangan + '</td></tr>' +
+    '<tr><th>Wajaran</th><td>' + cpoEsc(K.wajaran) + '</td></tr>' +
+    '<tr><th>Jenis Ukuran</th><td>' + cpoEsc(K.jenisUkuran) + '</td></tr>' +
+    '<tr><th>Kaedah Pengukuran</th><td>' + cpoEsc(K.kaedah) + '<br><br><b><u>Kriteria Inklusi:</u></b>' + li(K.inklusi) + '<b><u>Kriteria Eksklusi:</u></b>' + li(K.eksklusi) + '</td></tr>' +
+    '<tr><th>Jenis Sasaran</th><td>' + cpoEsc(K.jenisSasaran) + '</td></tr>' +
+    '<tr><th>Kekerapan</th><td>' + cpoEsc(K.kekerapan) + '</td></tr>' +
+    '<tr><th>Sasaran</th><td><b>Sasaran nasional: ' + n(K.sasaranNasional) + '</b><div class="km-sas-wrap">' + sasTbl(K.sasaran.slice(0, half)) + sasTbl(K.sasaran.slice(half)) + '</div>' +
+      (jml !== K.sasaranNasional ? '<div class="km-warn">Nota: jumlah sasaran negeri = ' + n(jml) + ', berbeza daripada sasaran nasional ' + n(K.sasaranNasional) + ' (seperti dalam kamus).</div>' : '') + '</td></tr>' +
+    '<tr><th>Varian Sasaran</th><td>' + cpoEsc(K.varian) + '</td></tr>' +
+    '<tr><th>Tahap Toleransi</th><td>' + cpoEsc(K.toleransi) + '</td></tr>' +
+    '<tr><th>Tahun Aras Asas</th><td>' + cpoEsc(K.tahunAras) + '</td></tr>' +
+    '<tr><th>Aras Asas</th><td>' + K.aras.map(a => cpoEsc(a[0]) + ' – ' + cpoEsc(a[1])).join('<br>') + '</td></tr>' +
+    '<tr><th>Penanda Aras</th><td>' + cpoEsc(K.penanda) + '</td></tr></table>';
+  out.innerHTML = h;
 }
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
