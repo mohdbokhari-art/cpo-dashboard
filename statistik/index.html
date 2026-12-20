@@ -2268,6 +2268,16 @@
 .km-sas-wrap{display:flex;gap:16px;flex-wrap:wrap}
 .km-warn{font-size:11px;color:#ffb300;margin-top:4px}
 @media(max-width:700px){.km-tbl th{width:110px}}
+/* v10.23 */
+.pk-tbl tr.pk-qtr td{background:rgba(180,130,255,.10)}
+.pk-tbl tr.pk-qtr td.pk-sticky,.pk-tbl tr.pk-cum td.pk-sticky{font-weight:700}
+.pk-tbl tr.pk-cum td{background:rgba(180,130,255,.22)}
+.pk-tbl tr.pk-qtr td.pk-sticky{background:#1c1535}.pk-tbl tr.pk-cum td.pk-sticky{background:#2a1c4d}
+.pk-list{margin-top:16px;border-top:1px dashed rgba(180,130,255,.3);padding-top:12px}
+.pk-list-head{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer;flex-wrap:wrap}
+.pk-list-head small{color:#8f7bb5;font-weight:400;margin-left:6px}
+.pk-lst td,.pk-lst th{text-align:left;white-space:normal;font-size:11px}
+.km-doc-sel{margin-right:12px}
 </style>
 <link
   rel="stylesheet"
@@ -3097,6 +3107,7 @@
                   </div>
                 </div>
                 <div style="font-size:10px;color:#5580a0;text-align:center;letter-spacing:0.5px">Sasaran: <span style="color:#ffe600">≥ 80%</span> &nbsp;|&nbsp; Formula: N/D × 100%</div>
+                <div id="pk1n5-year" style="font-size:10px;color:#8f7bb5;text-align:center"></div>
               </div>
             </div>
 
@@ -3109,7 +3120,7 @@
                     <input type="checkbox" id="obb-takcapai-only" onchange="renderOBB()" style="margin-right:4px">
                     Tidak capai sahaja
                   </label>
-                  <select id="obb-tahun-select" class="filter-select" style="height:auto;padding:6px 10px;font-size:11px;width:auto;min-width:120px;border-color:rgba(0,245,255,0.25)" onchange="renderOBB()">
+                  <select id="obb-tahun-select" class="filter-select" style="height:auto;padding:6px 10px;font-size:11px;width:auto;min-width:120px;border-color:rgba(0,245,255,0.25)" onchange="updateKpiObb()">
                     <option value="2026">Tahun 2026</option>
                     <option value="2025">Tahun 2025</option>
                   </select>
@@ -3136,6 +3147,8 @@
               <div class="pk-ctl">
                 <label for="pk-tahun">Tahun</label>
                 <select id="pk-tahun" onchange="pkRender()"></select>
+                <label for="pk-tempoh">Tempoh</label>
+                <select id="pk-tempoh" onchange="pkRender()"><option value="tahun">Setahun</option><option value="suku">Suku Tahun (Q1–Q4, kumulatif)</option></select>
                 <button class="pk-btn" onclick="pkExcel()">⬇ Excel</button>
                 <button class="pk-btn" onclick="pkPDF()">⬇ PDF</button>
               </div>
@@ -3149,6 +3162,16 @@
               <span class="pk-n">NIL = tiada serbuan online</span>
             </div>
             <div class="pk-note" id="pk-note"></div>
+            <div class="pk-list">
+              <div class="pk-list-head" onclick="pkListToggle()">
+                <div class="pk-sub" style="margin:0">🔎 SENARAI SEMAKAN: SERBUAN ONLINE TANPA PRODUK / KOSMETIK <small>kemungkinan iklan perkhidmatan (kriteria eksklusi manual)</small></div>
+                <button class="pk-btn" type="button" id="pk-list-btn" onclick="event.stopPropagation();pkListToggle()">▼ PAPARKAN</button>
+              </div>
+              <div id="pk-list-body" style="display:none;margin-top:10px">
+                <div class="pk-ctl" style="margin-bottom:8px"><span id="pk-list-sum" class="pk-note" style="margin:0"></span><button class="pk-btn" type="button" onclick="pkListExcel()">⬇ Excel (senarai penuh)</button></div>
+                <div class="pk-wrap"><table class="pk-tbl pk-lst" id="pk-list-tbl"></table></div>
+              </div>
+            </div>
           </div>
 
           <!-- v10.22 : RUJUKAN KAMUS PETUNJUK PRESTASI -->
@@ -3159,6 +3182,8 @@
             </div>
             <div class="km-body" id="km-body" style="display:none">
               <div class="pk-ctl" style="margin-bottom:10px">
+                <label for="km-dok">Dokumen</label>
+                <select id="km-dok" class="km-doc-sel" onchange="kamusRender()"><option value="bbo">Kamus BBO (Output 7 · PI1)</option><option value="pk1n5">Manual KPI (Sub-KPI PK1-n5)</option></select>
                 <label for="km-tahun">Kamus tahun</label>
                 <select id="km-tahun" onchange="kamusRender()"></select>
               </div>
@@ -3414,7 +3439,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.22&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.23&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -6868,23 +6893,14 @@ function updateNegeriTable() {
 // KPI PK1-n5 & OBB OUTPUT 7
 // ─────────────────────────────────────────────
 function updateKpiObb() {
-  const fd = filteredData;
-  if (!fd || !fd.length) return;
+  if (!rawData || !rawData.length || typeof pkBuild !== 'function') return;
 
-  // ── KPI PK1-n5: serbuan online YA, status berjaya vs semua
-  const onlineSeen    = new Set();
-  const onlineBerjaya = new Set();
-  fd.forEach(r => {
-    const ruj    = String(r[COL['No Rujukan Serbuan']]||'').trim();
-    const online = (r.__online||'').toUpperCase();
-    const status = String(r[COL['Status Serbuan']]||'').trim();
-    if (!ruj || online !== 'YA') return;
-    onlineSeen.add(ruj);
-    if (status === 'Berjaya') onlineBerjaya.add(ruj);
-  });
-
-  const N = onlineBerjaya.size;
-  const D = onlineSeen.size;
+  // ── KPI PK1-n5 (v10.23): ikut tahun OBB dipilih, tidak terikat penapis panel — sama seperti jadual PK1-n5
+  const tahunPk = (document.getElementById('obb-tahun-select')||{}).value || '2026';
+  const nas = pkYear(pkBuild(), tahunPk).nas;
+  const elYr = document.getElementById('pk1n5-year'); if (elYr) elYr.textContent = 'Tahun ' + tahunPk + ' · tidak terikat penapis panel';
+  const N = nas.n;
+  const D = nas.d;
   const pct = D > 0 ? (N / D * 100) : 0;
   const pctStr = D > 0 ? pct.toFixed(1) + '%' : '—%';
   const pass = pct >= 80;
@@ -10640,10 +10656,19 @@ function kumCopy() {
 }
 </script>
 <script>
-/* ===== v10.19 : JADUAL PK1-n5 (Buku Statistik muka surat 84 & 87) ===== */
+/* ===== v10.19/10.23 : JADUAL PK1-n5 (Buku Statistik muka surat 84 & 87) ===== */
 const PK_COLS = ['Perlis','Kedah','Pulau Pinang','Perak','Selangor','WP Kuala Lumpur & Putrajaya','Negeri Sembilan','Melaka','Johor','Pahang','Terengganu','Kelantan','Sabah','Sarawak','WP Labuan','BPF KKM'];
 const PK_HEAD = ['PERLIS','KEDAH','P. PINANG','PERAK','SELANGOR','WP KL & P','N. SEMBILAN','MELAKA','JOHOR','PAHANG','TERENGGANU','KELANTAN','SABAH','SARAWAK','WP LABUAN','BPF KKM'];
 const PK_SASARAN = 80;
+const PK_BLN = ['JANUARI','FEBRUARI','MAC','APRIL','MEI','JUN','JULAI','OGOS','SEPTEMBER','OKTOBER','NOVEMBER','DISEMBER'];
+const pkRg = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+// Baris mod Suku Tahun: s=0 bulan, 1 = jumlah suku, 2 = kumulatif. m = senarai bulan; null = setahun penuh (termasuk bulan tidak diketahui)
+const PK_SUKU = [
+  { l: PK_BLN[0], m: [1] }, { l: PK_BLN[1], m: [2] }, { l: PK_BLN[2], m: [3] }, { l: 'JUMLAH Q1', m: pkRg(1, 3), s: 1 },
+  { l: PK_BLN[3], m: [4] }, { l: PK_BLN[4], m: [5] }, { l: PK_BLN[5], m: [6] }, { l: 'JUMLAH Q2', m: pkRg(4, 6), s: 1 }, { l: 'JUMLAH Q1 + Q2 (JAN-JUN)', m: pkRg(1, 6), s: 2 },
+  { l: PK_BLN[6], m: [7] }, { l: PK_BLN[7], m: [8] }, { l: PK_BLN[8], m: [9] }, { l: 'JUMLAH Q3', m: pkRg(7, 9), s: 1 }, { l: 'JUMLAH Q1 - Q3 (JAN-SEP)', m: pkRg(1, 9), s: 2 },
+  { l: PK_BLN[9], m: [10] }, { l: PK_BLN[10], m: [11] }, { l: PK_BLN[11], m: [12] }, { l: 'JUMLAH Q4', m: pkRg(10, 12), s: 1 }, { l: 'JUMLAH SETAHUN (JAN-DIS)', m: null, s: 2 }
+];
 // Angka diterbitkan Buku Statistik 2025: muka surat 87 (per negeri; BPF KKM = tidak berkenaan) dan muka surat 84 (nasional)
 const PK_BUKU = { '2025': { neg: [100,100,97.78,100,98.51,95.12,100,100,98.68,100,100,100,100,100,100,null], nas: { pct: 99.05, n: 521, d: 526 } } };
 let pkCache = { ref: null, map: null };
@@ -10652,35 +10677,41 @@ let pkLast = null;
 function pkKey(s) {
   const u = String(s || '').toUpperCase();
   if (/BPF/.test(u)) return 'BPF KKM';
-  return bukuNegeriKey(s);
+  return bukuNegeriKey(s) || '(LAIN)';
 }
-function pkBuild() {
+function pkBuild() {      // tahun -> negeri -> bulan(0-12) -> {D,N}
   if (pkCache.ref === rawData && pkCache.map) return pkCache.map;
-  const map = {};   // tahun -> negeri -> {D:Set,N:Set}
+  const map = {};
   rawData.forEach(r => {
     if (!r.__tahun || String(r.__online || '').toUpperCase() !== 'YA') return;
     const ruj = r.__rujukan; if (!ruj) return;
-    const k = pkKey(r.__negeri); if (!k) return;
+    const k = pkKey(r.__negeri);
     const y = (map[r.__tahun] = map[r.__tahun] || {});
-    const c = (y[k] = y[k] || { D: new Set(), N: new Set() });
+    const n = (y[k] = y[k] || {});
+    const c = (n[r.__bulan_num || 0] = n[r.__bulan_num || 0] || { D: new Set(), N: new Set() });
     c.D.add(ruj); if (r.__statusserbuan === 'Berjaya') c.N.add(ruj);
   });
   pkCache = { ref: rawData, map };
   return map;
 }
-function pkYear(map, year) {          // -> {perNeg:[{n,d}...16], nas:{n,d}}
-  const y = map[year] || {};
+function pkAgg(map, year, months) {      // months: senarai bulan (0=tidak diketahui) atau null = semua
+  const y = map[year] || {}, ms = months || pkRg(0, 12);
   const nasD = new Set(), nasN = new Set();
-  const perNeg = PK_COLS.map(k => {
-    const c = y[k]; if (!c) return { n: 0, d: 0 };
-    c.D.forEach(x => nasD.add(x)); c.N.forEach(x => nasN.add(x));
-    return { n: c.N.size, d: c.D.size };
-  });
+  const cell = c => {
+    const D = new Set(), N = new Set();
+    if (c) ms.forEach(m => { const b = c[m]; if (b) { b.D.forEach(x => D.add(x)); b.N.forEach(x => N.add(x)); } });
+    D.forEach(x => nasD.add(x)); N.forEach(x => nasN.add(x));
+    return { n: N.size, d: D.size };
+  };
+  const perNeg = PK_COLS.map(k => cell(y[k]));
+  Object.keys(y).forEach(k => { if (!PK_COLS.includes(k)) cell(y[k]); });   // negeri tidak dikenali: hanya dalam jumlah nasional
   return { perNeg, nas: { n: nasN.size, d: nasD.size } };
 }
+const pkYear = (map, year) => pkAgg(map, year, null);
 const pkPct = (n, d) => d > 0 ? Math.round(n / d * 10000) / 100 : null;
 const pkFmt = p => p === null ? 'NIL' : (String(parseFloat(p.toFixed(2))) + '%');
 const pkCls = p => p === null ? 'pk-n' : p >= PK_SASARAN ? 'pk-g' : p >= 70 ? 'pk-a' : 'pk-r';
+const pkCell = v => { const p = pkPct(v.n, v.d); return '<td class="' + pkCls(p) + '">' + pkFmt(p) + '<small>' + (v.d ? v.n + '/' + v.d : '') + '</small></td>'; };
 
 function pkRender() {
   const tA = document.getElementById('pk-tblA'); if (!tA) return;
@@ -10694,11 +10725,12 @@ function pkRender() {
     const withOnline = allYears.filter(y => map[y]);
     sel.value = allYears.includes(prev) ? prev : (withOnline[withOnline.length - 1] || allYears[allYears.length - 1]);
   }
-  const year = sel.value;
+  const year = sel.value, mode = (document.getElementById('pk-tempoh') || {}).value === 'suku' ? 'suku' : 'tahun';
   const yrs = allYears.filter(y => y <= year).slice(-5);
   const data = {}; yrs.forEach(y => data[y] = pkYear(map, y));
   const cur = data[year], bk = PK_BUKU[year];
-  pkLast = { year, yrs, data, cur, bk };
+  const suku = mode === 'suku' ? PK_SUKU.map(r => Object.assign({ v: pkAgg(map, year, r.m) }, r)) : null;
+  pkLast = { year, yrs, data, cur, bk, mode, suku };
 
   // Jadual A (muka surat 84)
   document.getElementById('pk-titleA').textContent = 'PETUNJUK PRESTASI UTAMA (KPI) ' + yrs[0] + ' HINGGA ' + year;
@@ -10713,40 +10745,51 @@ function pkRender() {
   tA.innerHTML = a;
 
   // Jadual B (muka surat 87)
-  document.getElementById('pk-titleB').textContent = 'PENCAPAIAN KPI MENGIKUT NEGERI TAHUN ' + year;
-  let b = '<thead><tr><th class="pk-l pk-sticky">&nbsp;</th>' + PK_HEAD.map(h => '<th>' + h + '</th>').join('') + '<th>NASIONAL</th></tr></thead><tbody>';
-  b += '<tr><td class="pk-l pk-sticky">n5: Peratus serbuan berjaya yang dijalankan melibatkan kesalahan dalam talian (Sasaran: ' + PK_SASARAN + '%)</td>' +
-    cur.perNeg.map(v => { const p = pkPct(v.n, v.d); return '<td class="' + pkCls(p) + '">' + pkFmt(p) + '<small>' + (v.d ? v.n + '/' + v.d : '') + '</small></td>'; }).join('') +
-    (function () { const p = pkPct(cur.nas.n, cur.nas.d); return '<td class="' + pkCls(p) + '">' + pkFmt(p) + '<small>' + (cur.nas.d ? cur.nas.n + '/' + cur.nas.d : '') + '</small></td>'; })() + '</tr>';
-  if (bk) {
-    b += '<tr class="pk-ref"><td class="pk-l pk-sticky">Angka Buku Statistik (diterbitkan)</td>' + bk.neg.map((bp, i) => {
-      if (bp === null) return '<td class="pk-na">—</td>';
-      const v = cur.perNeg[i], p = pkPct(v.n, v.d), same = p !== null && Math.abs(p - bp) < 0.005;
-      return '<td>' + pkFmt(bp) + ' <span class="' + (same ? 'pk-ok' : 'pk-diff') + '">' + (same ? '✓' : '≠') + '</span></td>';
-    }).join('') + (function () {
-      const same = cur.nas.n === bk.nas.n && cur.nas.d === bk.nas.d;
-      return '<td>' + pkFmt(bk.nas.pct) + ' <span class="' + (same ? 'pk-ok' : 'pk-diff') + '">' + (same ? '✓' : '≠') + '</span></td>';
-    })() + '</tr>';
+  document.getElementById('pk-titleB').textContent = 'PENCAPAIAN KPI MENGIKUT NEGERI TAHUN ' + year + (mode === 'suku' ? ' (SUKU TAHUN)' : '');
+  const head = '<th>NASIONAL</th>';
+  let b = '<thead><tr><th class="pk-l pk-sticky">' + (mode === 'suku' ? 'TEMPOH' : '&nbsp;') + '</th>' + PK_HEAD.map(h => '<th>' + h + '</th>').join('') + head + '</tr></thead><tbody>';
+  if (mode === 'suku') {
+    suku.forEach(r => {
+      b += '<tr class="' + (r.s === 2 ? 'pk-cum' : r.s === 1 ? 'pk-qtr' : '') + '"><td class="pk-l pk-sticky">' + cpoEsc(r.l) + '</td>' + r.v.perNeg.map(pkCell).join('') + pkCell(r.v.nas) + '</tr>';
+    });
+  } else {
+    b += '<tr><td class="pk-l pk-sticky">n5: Peratus serbuan berjaya yang dijalankan melibatkan kesalahan dalam talian (Sasaran: ' + PK_SASARAN + '%)</td>' +
+      cur.perNeg.map(pkCell).join('') + pkCell(cur.nas) + '</tr>';
+    if (bk) {
+      b += '<tr class="pk-ref"><td class="pk-l pk-sticky">Angka Buku Statistik (diterbitkan)</td>' + bk.neg.map((bp, i) => {
+        if (bp === null) return '<td class="pk-na">—</td>';
+        const v = cur.perNeg[i], p = pkPct(v.n, v.d), same = p !== null && Math.abs(p - bp) < 0.005;
+        return '<td>' + pkFmt(bp) + ' <span class="' + (same ? 'pk-ok' : 'pk-diff') + '">' + (same ? '✓' : '≠') + '</span></td>';
+      }).join('') + (function () {
+        const same = cur.nas.n === bk.nas.n && cur.nas.d === bk.nas.d;
+        return '<td>' + pkFmt(bk.nas.pct) + ' <span class="' + (same ? 'pk-ok' : 'pk-diff') + '">' + (same ? '✓' : '≠') + '</span></td>';
+      })() + '</tr>';
+    }
   }
   document.getElementById('pk-tblB').innerHTML = b + '</tbody>';
+  const noMonth = (function () { let c = 0; const y = map[year] || {}; Object.keys(y).forEach(k => { if (y[k][0]) c += y[k][0].D.size; }); return c; })();
   document.getElementById('pk-note').textContent =
     'Formula: N ÷ D × 100. D = bilangan serbuan berbeza (No. Rujukan Serbuan) dengan lajur "Serbuan melibatkan penjualan online (Sub-KPI PK1-n5)" = YA; N = daripada D yang Status Serbuan = Berjaya. ' +
     'Jadual ini mengikut Tahun pilihan sendiri dan tidak terikat dengan penapis panel. ' +
-    (bk ? 'Baris "Angka Buku" = angka diterbitkan Buku Statistik ' + year + ' (✓ sama, ≠ berbeza). BPF KKM tidak berkenaan dalam buku.' : 'Tiada angka buku untuk tahun ini.');
+    (mode === 'suku' ? 'Bulan ditentukan daripada Tarikh Serbuan. Jumlah Q dan kumulatif dikira semula (rujukan dikira sekali). ' + (noMonth ? noMonth + ' serbuan tiada tarikh sah hanya masuk dalam Jumlah Setahun. ' : '') : (bk ? 'Baris "Angka Buku" = angka diterbitkan Buku Statistik ' + year + ' (✓ sama, ≠ berbeza). BPF KKM tidak berkenaan dalam buku.' : 'Tiada angka buku untuk tahun ini.'));
+  pkListRender();
 }
 
 function pkRows() {
   if (!pkLast) return null;
   const L = pkLast, A = [], B = [];
+  const cellTxt = v => { const p = pkPct(v.n, v.d); return pkFmt(p) + (v.d ? ' (' + v.n + '/' + v.d + ')' : ''); };
   A.push(['PETUNJUK PRESTASI UTAMA (KPI) ' + L.yrs[0] + ' HINGGA ' + L.year]);
   A.push(['KPI / sub-KPI', 'SASARAN PRESTASI'].concat(L.yrs));
-  A.push(['n5: Peratus serbuan berjaya yang dijalankan melibatkan kesalahan dalam talian', '≥' + PK_SASARAN + '%'].concat(L.yrs.map(y => { const v = L.data[y].nas, p = pkPct(v.n, v.d); return pkFmt(p) + (v.d ? ' (' + v.n + '/' + v.d + ')' : ''); })));
+  A.push(['n5: Peratus serbuan berjaya yang dijalankan melibatkan kesalahan dalam talian', '≥' + PK_SASARAN + '%'].concat(L.yrs.map(y => cellTxt(L.data[y].nas))));
   A.push(['Angka Buku Statistik (diterbitkan)', ''].concat(L.yrs.map(y => { const b = PK_BUKU[y]; return b ? pkFmt(b.nas.pct) + ' (' + b.nas.n + '/' + b.nas.d + ')' : '-'; })));
-  B.push(['PENCAPAIAN KPI MENGIKUT NEGERI TAHUN ' + L.year]);
-  B.push([''].concat(PK_HEAD, ['NASIONAL']));
-  const cell = v => { const p = pkPct(v.n, v.d); return pkFmt(p) + (v.d ? ' (' + v.n + '/' + v.d + ')' : ''); };
-  B.push(['n5 (Sasaran: ' + PK_SASARAN + '%)'].concat(L.cur.perNeg.map(cell), [cell(L.cur.nas)]));
-  if (L.bk) B.push(['Angka Buku Statistik (diterbitkan)'].concat(L.bk.neg.map(x => x === null ? '-' : pkFmt(x)), [pkFmt(L.bk.nas.pct)]));
+  B.push(['PENCAPAIAN KPI MENGIKUT NEGERI TAHUN ' + L.year + (L.mode === 'suku' ? ' (SUKU TAHUN)' : '')]);
+  B.push([L.mode === 'suku' ? 'TEMPOH' : ''].concat(PK_HEAD, ['NASIONAL']));
+  if (L.mode === 'suku') L.suku.forEach(r => B.push([r.l].concat(r.v.perNeg.map(cellTxt), [cellTxt(r.v.nas)])));
+  else {
+    B.push(['n5 (Sasaran: ' + PK_SASARAN + '%)'].concat(L.cur.perNeg.map(cellTxt), [cellTxt(L.cur.nas)]));
+    if (L.bk) B.push(['Angka Buku Statistik (diterbitkan)'].concat(L.bk.neg.map(x => x === null ? '-' : pkFmt(x)), [pkFmt(L.bk.nas.pct)]));
+  }
   return { A, B };
 }
 function pkExcel() {
@@ -10756,11 +10799,11 @@ function pkExcel() {
   ws['!cols'] = [{ wch: 62 }].concat(Array(18).fill({ wch: 16 }));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, ('PK1-n5 ' + pkLast.year).slice(0, 31));
   const n = new Date(), p = x => String(x).padStart(2, '0');
-  XLSX.writeFile(wb, 'KPI_PK1n5_' + pkLast.year + '_' + n.getFullYear() + p(n.getMonth() + 1) + p(n.getDate()) + '.xlsx');
+  XLSX.writeFile(wb, 'KPI_PK1n5_' + pkLast.year + (pkLast.mode === 'suku' ? '_SukuTahun' : '') + '_' + n.getFullYear() + p(n.getMonth() + 1) + p(n.getDate()) + '.xlsx');
 }
 function pkPDF() {
   const R = pkRows(); if (!R) { alert('Tiada data untuk dimuat turun.'); return; }
-  const L = pkLast, W = 842, H = 595, M = 30;
+  const L = pkLast, W = 842, H = 595, M = 30, SUKU = L.mode === 'suku';
   const BW = { A:667,B:667,C:722,D:722,E:667,F:611,G:778,H:722,I:278,J:500,K:667,L:556,M:833,N:722,O:778,P:667,Q:778,R:722,S:667,T:611,U:722,V:667,W:944,X:667,Y:667,Z:611,
     a:556,b:556,c:500,d:556,e:556,f:278,g:556,h:556,i:222,j:222,k:500,l:222,m:833,n:556,o:556,p:556,q:556,r:333,s:500,t:278,u:556,v:500,w:722,x:500,y:500,z:500 };
   const tw = (s, sz) => { let w = 0; for (const ch of String(s)) w += (BW[ch] || (/\d/.test(ch) ? 556 : ch === ' ' ? 278 : ch === '%' ? 889 : 333)); return w * sz / 1000; };
@@ -10774,51 +10817,64 @@ function pkPDF() {
   const tint = p => p === null ? '#eeeeee' : p >= PK_SASARAN ? '#d6f3e1' : p >= 70 ? '#fff0c2' : '#ffd6d6';
   const dark = p => p === null ? '#666666' : p >= PK_SASARAN ? '#0c6b34' : p >= 70 ? '#8a5a00' : '#a31212';
   ctext('BUKU STATISTIK PK1-n5 - SEMAKAN SILANG TAHUN ' + L.year, W / 2, H - M - 8, 14, true, '#000000');
-  // Jadual A
   let y = H - M - 34;
+  // Jadual A
   text(R.A[0][0], M, y, 10, true, PUR); y -= 8;
-  const nA = L.yrs.length, wl = 300, ws = 90, wy = Math.min(120, (W - 2 * M - wl - ws) / nA), rh = 30;
-  let x = M; rect(x, y - 24, wl, 24, PUR, PUR); text('KPI / sub-KPI', x + 6, y - 15, 9, true, '#ffffff'); x += wl;
-  rect(x, y - 24, ws, 24, PUR, PUR); ctext('SASARAN', x + ws / 2, y - 15, 9, true, '#ffffff'); x += ws;
-  L.yrs.forEach(yr => { rect(x, y - 24, wy, 24, PUR, PUR); ctext(yr, x + wy / 2, y - 15, 9, true, '#ffffff'); x += wy; });
-  y -= 24;
+  const nA = L.yrs.length, wl = 300, ws = 90, wy = Math.min(120, (W - 2 * M - wl - ws) / nA), rh = SUKU ? 24 : 30;
+  let x = M; rect(x, y - 22, wl, 22, PUR, PUR); text('KPI / sub-KPI', x + 6, y - 14, 9, true, '#ffffff'); x += wl;
+  rect(x, y - 22, ws, 22, PUR, PUR); ctext('SASARAN', x + ws / 2, y - 14, 9, true, '#ffffff'); x += ws;
+  L.yrs.forEach(yr => { rect(x, y - 22, wy, 22, PUR, PUR); ctext(yr, x + wy / 2, y - 14, 9, true, '#ffffff'); x += wy; });
+  y -= 22;
   x = M; rect(x, y - rh, wl, rh, '#ffffff', LINE);
-  text('n5: Peratus serbuan berjaya yang dijalankan', x + 6, y - 12, 8, true, '#000000'); text('melibatkan kesalahan dalam talian', x + 6, y - 23, 8, true, '#000000'); x += wl;
+  text('n5: Peratus serbuan berjaya yang dijalankan', x + 6, y - 10, 8, true, '#000000'); text('melibatkan kesalahan dalam talian', x + 6, y - 20, 8, true, '#000000'); x += wl;
   rect(x, y - rh, ws, rh, '#ffffff', LINE); ctext('>=' + PK_SASARAN + '%', x + ws / 2, y - rh / 2 - 3, 9, false, '#000000'); x += ws;
   L.yrs.forEach(yr => { const v = L.data[yr].nas, p = pkPct(v.n, v.d); rect(x, y - rh, wy, rh, tint(p), LINE);
-    ctext(pkFmt(p), x + wy / 2, y - 13, 10, true, dark(p)); if (v.d) ctext('(' + v.n + '/' + v.d + ')', x + wy / 2, y - 24, 8, false, '#333333'); x += wy; });
+    ctext(pkFmt(p), x + wy / 2, y - 11, 9, true, dark(p)); if (v.d) ctext('(' + v.n + '/' + v.d + ')', x + wy / 2, y - rh + 4, 7, false, '#333333'); x += wy; });
   y -= rh;
-  x = M; rect(x, y - 22, wl, 22, '#f1ebfa', LINE); text('Angka Buku Statistik (diterbitkan)', x + 6, y - 14, 8, false, '#444444'); x += wl;
-  rect(x, y - 22, ws, 22, '#f1ebfa', LINE); x += ws;
-  L.yrs.forEach(yr => { const b = PK_BUKU[yr]; rect(x, y - 22, wy, 22, '#f1ebfa', LINE);
-    if (b) { const v = L.data[yr].nas, same = v.n === b.nas.n && v.d === b.nas.d; ctext(pkFmt(b.nas.pct) + ' (' + b.nas.n + '/' + b.nas.d + ') ' + (same ? 'OK' : 'BEZA'), x + wy / 2, y - 14, 8, false, same ? '#0c6b34' : '#b35c00'); } else ctext('-', x + wy / 2, y - 14, 8, false, '#444444'); x += wy; });
-  y -= 22 + 28;
+  x = M; rect(x, y - 18, wl, 18, '#f1ebfa', LINE); text('Angka Buku Statistik (diterbitkan)', x + 6, y - 12, 8, false, '#444444'); x += wl;
+  rect(x, y - 18, ws, 18, '#f1ebfa', LINE); x += ws;
+  L.yrs.forEach(yr => { const b = PK_BUKU[yr]; rect(x, y - 18, wy, 18, '#f1ebfa', LINE);
+    if (b) { const v = L.data[yr].nas, same = v.n === b.nas.n && v.d === b.nas.d; ctext(pkFmt(b.nas.pct) + ' (' + b.nas.n + '/' + b.nas.d + ') ' + (same ? 'OK' : 'BEZA'), x + wy / 2, y - 12, 7.5, false, same ? '#0c6b34' : '#b35c00'); } else ctext('-', x + wy / 2, y - 12, 8, false, '#444444'); x += wy; });
+  y -= 18 + (SUKU ? 16 : 28);
   // Jadual B
   text(R.B[0][0], M, y, 10, true, PUR); y -= 8;
-  const nc = PK_HEAD.length + 1, wl2 = 110, wc = (W - 2 * M - wl2) / nc, hh = 28, rh2 = 38;
-  x = M; rect(x, y - hh, wl2, hh, PUR, PUR); x += wl2;
+  const nc = PK_HEAD.length + 1, wl2 = SUKU ? 120 : 110, wc = (W - 2 * M - wl2) / nc, hh = 26;
+  x = M; rect(x, y - hh, wl2, hh, PUR, PUR); if (SUKU) text('TEMPOH', x + 4, y - 15, 7, true, '#ffffff'); x += wl2;
   PK_HEAD.concat(['NASIONAL']).forEach(h => { rect(x, y - hh, wc, hh, PUR, PUR);
     let sz = 6.5, ln = [h];
     if (tw(h, sz) > wc - 4) { const k = h.indexOf(' '); if (k > 0) ln = [h.slice(0, k), h.slice(k + 1)]; else while (tw(h, sz) > wc - 4 && sz > 4.5) sz -= 0.5; }
-    if (ln.length === 2) { ctext(ln[0], x + wc / 2, y - 11, sz, true, '#ffffff'); ctext(ln[1], x + wc / 2, y - 21, sz, true, '#ffffff'); } else ctext(h, x + wc / 2, y - 16, sz, true, '#ffffff');
+    if (ln.length === 2) { ctext(ln[0], x + wc / 2, y - 10, sz, true, '#ffffff'); ctext(ln[1], x + wc / 2, y - 19, sz, true, '#ffffff'); } else ctext(h, x + wc / 2, y - 15, sz, true, '#ffffff');
     x += wc; });
   y -= hh;
-  x = M; rect(x, y - rh2, wl2, rh2, '#ffffff', LINE); text('n5: Peratus serbuan', x + 4, y - 14, 7, true, '#000000'); text('berjaya - kesalahan', x + 4, y - 23, 7, true, '#000000'); text('dalam talian (' + PK_SASARAN + '%)', x + 4, y - 32, 7, true, '#000000'); x += wl2;
-  L.cur.perNeg.concat([L.cur.nas]).forEach(v => { const p = pkPct(v.n, v.d); rect(x, y - rh2, wc, rh2, tint(p), LINE);
-    ctext(pkFmt(p), x + wc / 2, y - 17, 8, true, dark(p)); if (v.d) ctext(v.n + '/' + v.d, x + wc / 2, y - 29, 6.5, false, '#333333'); x += wc; });
-  y -= rh2;
-  if (L.bk) {
-    x = M; rect(x, y - 26, wl2, 26, '#f1ebfa', LINE); text('Angka Buku Statistik', x + 4, y - 11, 7, false, '#444444'); text('(diterbitkan)', x + 4, y - 20, 7, false, '#444444'); x += wl2;
-    L.bk.neg.concat([L.bk.nas.pct]).forEach((bp, i) => {
-      if (bp === null) { rect(x, y - 26, wc, 26, '#222222', LINE); x += wc; return; }
-      const v = i < 16 ? L.cur.perNeg[i] : L.cur.nas, p = pkPct(v.n, v.d);
-      const same = i < 16 ? (p !== null && Math.abs(p - bp) < 0.005) : (v.n === L.bk.nas.n && v.d === L.bk.nas.d);
-      rect(x, y - 26, wc, 26, '#f1ebfa', LINE); ctext(pkFmt(bp), x + wc / 2, y - 11, 7.5, false, '#222222'); ctext(same ? 'OK' : 'BEZA', x + wc / 2, y - 21, 6.5, true, same ? '#0c6b34' : '#b35c00'); x += wc; });
-    y -= 26;
+  const drawCell = (v, cx, cy, cw, ch, sm) => { const p = pkPct(v.n, v.d); rect(cx, cy - ch, cw, ch, tint(p), LINE);
+    if (sm) { ctext(pkFmt(p), cx + cw / 2, cy - 8, 7, true, dark(p)); if (v.d) ctext(v.n + '/' + v.d, cx + cw / 2, cy - ch + 3, 5.5, false, '#333333'); }
+    else { ctext(pkFmt(p), cx + cw / 2, cy - 17, 8, true, dark(p)); if (v.d) ctext(v.n + '/' + v.d, cx + cw / 2, cy - 29, 6.5, false, '#333333'); } };
+  if (SUKU) {
+    const rh3 = Math.min(19, (y - M - 36) / L.suku.length);
+    L.suku.forEach(r => {
+      x = M; rect(x, y - rh3, wl2, rh3, r.s === 2 ? '#e2d4f5' : r.s === 1 ? '#f1ebfa' : '#ffffff', LINE);
+      text(r.l, x + 4, y - rh3 / 2 - 2.5, 6.5, r.s > 0, '#000000'); x += wl2;
+      r.v.perNeg.concat([r.v.nas]).forEach(v => { drawCell(v, x, y, wc, rh3, true); x += wc; });
+      y -= rh3;
+    });
+  } else {
+    const rh2 = 38;
+    x = M; rect(x, y - rh2, wl2, rh2, '#ffffff', LINE); text('n5: Peratus serbuan', x + 4, y - 14, 7, true, '#000000'); text('berjaya - kesalahan', x + 4, y - 23, 7, true, '#000000'); text('dalam talian (' + PK_SASARAN + '%)', x + 4, y - 32, 7, true, '#000000'); x += wl2;
+    L.cur.perNeg.concat([L.cur.nas]).forEach(v => { drawCell(v, x, y, wc, rh2, false); x += wc; });
+    y -= rh2;
+    if (L.bk) {
+      x = M; rect(x, y - 26, wl2, 26, '#f1ebfa', LINE); text('Angka Buku Statistik', x + 4, y - 11, 7, false, '#444444'); text('(diterbitkan)', x + 4, y - 20, 7, false, '#444444'); x += wl2;
+      L.bk.neg.concat([L.bk.nas.pct]).forEach((bp, i) => {
+        if (bp === null) { rect(x, y - 26, wc, 26, '#222222', LINE); x += wc; return; }
+        const v = i < 16 ? L.cur.perNeg[i] : L.cur.nas, p = pkPct(v.n, v.d);
+        const same = i < 16 ? (p !== null && Math.abs(p - bp) < 0.005) : (v.n === L.bk.nas.n && v.d === L.bk.nas.d);
+        rect(x, y - 26, wc, 26, '#f1ebfa', LINE); ctext(pkFmt(bp), x + wc / 2, y - 11, 7.5, false, '#222222'); ctext(same ? 'OK' : 'BEZA', x + wc / 2, y - 21, 6.5, true, same ? '#0c6b34' : '#b35c00'); x += wc; });
+      y -= 26;
+    }
   }
-  y -= 16;
-  text('Formula: N / D x 100. D = serbuan berbeza (No. Rujukan Serbuan) dengan Sub-KPI PK1-n5 = YA; N = daripada D yang Status Serbuan = Berjaya.', M, y, 7.5, false, '#444444');
-  text('Warna: hijau >=80% (capai sasaran), kuning 70-79.99% (hampir), merah <70%. NIL = tiada serbuan online. OK = sama dengan buku, BEZA = berbeza. Sumber: ' + (window.__sourceName || 'eDPF'), M, y - 11, 7.5, false, '#444444');
+  y -= 14;
+  text('Formula: N / D x 100. D = serbuan berbeza (No. Rujukan Serbuan) dengan Sub-KPI PK1-n5 = YA; N = daripada D yang Status Serbuan = Berjaya.', M, y, 7, false, '#444444');
+  text('Warna: hijau >=80% (capai sasaran), kuning 70-79.99% (hampir), merah <70%. NIL = tiada serbuan online.' + (SUKU ? '' : ' OK = sama dengan buku, BEZA = berbeza.') + ' Sumber: ' + (window.__sourceName || 'eDPF'), M, y - 10, 7, false, '#444444');
   const objs = [];
   objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
   objs[2] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
@@ -10834,9 +10890,53 @@ function pkPDF() {
   const bytes = new Uint8Array(pdf.length); for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 255;
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
-  a.download = 'KPI_PK1n5_' + L.year + '.pdf';
+  a.download = 'KPI_PK1n5_' + L.year + (SUKU ? '_SukuTahun' : '') + '.pdf';
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+/* ── Senarai semakan: serbuan online (YA) tanpa Kategori Item Produk / Kosmetik (kemungkinan iklan perkhidmatan — kriteria eksklusi) ── */
+let pkListData = [];
+function pkListBuild(year) {
+  const g = new Map();
+  rawData.forEach(r => {
+    if (r.__tahun !== year || String(r.__online || '').toUpperCase() !== 'YA' || !r.__rujukan) return;
+    let e = g.get(r.__rujukan);
+    if (!e) { e = { ruj: r.__rujukan, negeri: r.__negeri, tarikh: fmtTarikh(r[COL['Tarikh Serbuan']]), status: r.__statusserbuan, kat: new Set(), ok: false,
+      premis: COL['Nama Perniagaan / Syarikat'] ? String(r[COL['Nama Perniagaan / Syarikat']] ?? '').trim() : '', ops: r.__namaops || '' }; g.set(r.__rujukan, e); }
+    if (r.__statusserbuan === 'Berjaya') e.status = 'Berjaya';
+    const k = String(r.__katitem || '').trim();
+    if (k) e.kat.add(k);
+    const lc = k.toLowerCase(); if (lc === 'produk' || lc === 'kosmetik') e.ok = true;
+  });
+  return { total: g.size, list: [...g.values()].filter(e => !e.ok).map(e => ({ ruj: e.ruj, negeri: e.negeri, tarikh: e.tarikh, status: e.status, kat: [...e.kat].join(', ') || '(kosong)', premis: e.premis, ops: e.ops })) };
+}
+function pkListToggle() {
+  const b = document.getElementById('pk-list-body'), btn = document.getElementById('pk-list-btn');
+  const open = b.style.display === 'none';
+  b.style.display = open ? 'block' : 'none'; btn.textContent = open ? '▲ SEMBUNYIKAN' : '▼ PAPARKAN';
+  if (open) pkListRender(true);
+}
+function pkListRender(force) {
+  const b = document.getElementById('pk-list-body'); if (!b || (b.style.display === 'none' && !force) || !pkLast) return;
+  const R = pkListBuild(pkLast.year); pkListData = R.list;
+  const sm = document.getElementById('pk-list-sum');
+  sm.textContent = R.list.length.toLocaleString('en-US') + ' daripada ' + R.total.toLocaleString('en-US') + ' serbuan online tahun ' + pkLast.year + ' tiada rekod Produk atau Kosmetik.';
+  const show = R.list.slice(0, 50);
+  document.getElementById('pk-list-tbl').innerHTML = R.list.length
+    ? '<thead><tr><th>No. Rujukan</th><th>Negeri</th><th>Tarikh</th><th>Status</th><th>Kategori Item</th><th>Syarikat / Premis</th></tr></thead><tbody>' +
+      show.map(e => '<tr><td>' + cpoEsc(e.ruj) + '</td><td>' + cpoEsc(e.negeri) + '</td><td>' + cpoEsc(e.tarikh) + '</td><td>' + cpoEsc(e.status) + '</td><td>' + cpoEsc(e.kat) + '</td><td>' + cpoEsc(e.premis) + '</td></tr>').join('') +
+      '</tbody>' + (R.list.length > 50 ? '<tfoot><tr><td colspan="6">Dipaparkan 50 pertama. Muat turun Excel untuk senarai penuh.</td></tr></tfoot>' : '')
+    : '<tbody><tr><td>Tiada serbuan sebegini. ✅</td></tr></tbody>';
+}
+function pkListExcel() {
+  if (!pkListData.length) { alert('Tiada senarai untuk dimuat turun.'); return; }
+  const aoa = [['SENARAI SEMAKAN: SERBUAN ONLINE (YA) TANPA KATEGORI ITEM PRODUK / KOSMETIK — TAHUN ' + pkLast.year], ['Kemungkinan iklan perkhidmatan dalam talian (kriteria eksklusi Manual KPI PK1-n5). Sila semak.'], [],
+    ['No. Rujukan Serbuan', 'Negeri', 'Tarikh Serbuan', 'Status Serbuan', 'Kategori Item', 'Nama Perniagaan / Syarikat', 'Nama Ops']]
+    .concat(pkListData.map(e => [e.ruj, e.negeri, e.tarikh, e.status, e.kat, e.premis, e.ops]));
+  const ws = XLSX.utils.aoa_to_sheet(aoa); ws['!cols'] = [{ wch: 22 }, { wch: 22 }, { wch: 14 }, { wch: 16 }, { wch: 22 }, { wch: 40 }, { wch: 30 }];
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Semakan ' + pkLast.year);
+  XLSX.writeFile(wb, 'Semakan_PK1n5_' + pkLast.year + '.xlsx');
 }
 </script>
 <script>
@@ -10865,6 +10965,35 @@ const KAMUS_OBB = {
     penanda: '-'
   }
 };
+const KAMUS_PK1N5 = {
+  '2026': {
+    dokumen: 'Manual Petunjuk Prestasi Utama (KPI) Program Perkhidmatan Farmasi 2026 · Program Perkhidmatan Farmasi, KKM',
+    tajuk: 'Sub-KPI (n5): Peratus Serbuan Berjaya Yang Dijalankan Melibatkan Kesalahan Dalam Talian',
+    latar: 'KPI ini diwujudkan bagi memantau pelaksanaan aktiviti serbuan yang melibatkan kes berkaitan penjualan produk dan kosmetik secara dalam talian yang melanggar undang-undang yang dikuatkuasakan.',
+    definisi: '<b>Serbuan berjaya</b> merujuk kepada sebarang aktiviti serbuan yang dijalankan terhadap individu atau premis,' +
+      '<ol><li>Berjaya menemui dan merampas produk sasaran atau lain-lain bukti yang berkaitan dengan kesalahan (seperti dokumen, mesin, bahan pembungkusan, peranti digital dan lain-lain) ATAU;</li>' +
+      '<li>Berjaya menemui maklumat baru yang boleh digunakan untuk tindakan selanjutnya dengan mengeluarkan senarai bongkar atau rakaman percakapan.</li></ol>' +
+      '<b>Kesalahan dalam talian</b> merujuk kepada sebarang aktiviti yang melanggar undang-undang yang dikuatkuasakan yang dilakukan di media baharu.',
+    sasaran: '≥80% (6 Bulanan)',
+    formula: ['Sasaran n5: ≥80%',
+      'Numerator: Bilangan serbuan berjaya yang dijalankan dalam tahun semasa oleh Cawangan Penguatkuasaan Farmasi melibatkan kesalahan dalam talian',
+      'Denominator: Bilangan semua serbuan yang dijalankan dalam tahun semasa oleh Cawangan Penguatkuasaan Farmasi melibatkan kesalahan dalam talian',
+      'n5 = (numerator ÷ denominator) × 100%'],
+    inklusi: ['Serbuan yang dijalankan adalah berjaya berdasarkan istilah serbuan berjaya.', 'Melibatkan penjualan produk dan kosmetik dalam talian yang melanggar undang-undang yang dikuatkuasakan.'],
+    eksklusi: ['Melibatkan iklan perkhidmatan dalam talian (etika, pengiklanan).']
+  }
+};
+function kamusRenderPk(K) {
+  const li = a => '<ol>' + a.map(x => '<li>' + cpoEsc(x) + '</li>').join('') + '</ol>';
+  return '<div class="km-doc">' + cpoEsc(K.dokumen) + '<br><b>' + cpoEsc(K.tajuk) + '</b></div>' +
+    '<table class="km-tbl">' +
+    '<tr><th>Latar belakang</th><td>' + cpoEsc(K.latar) + '</td></tr>' +
+    '<tr><th>Definisi terma</th><td>' + K.definisi + '</td></tr>' +
+    '<tr><th>Sasaran</th><td><b>' + cpoEsc(K.sasaran) + '</b></td></tr>' +
+    '<tr><th>Kaedah pengukuran (formula)</th><td>' + K.formula.map(x => cpoEsc(x)).join('<br>') + '</td></tr>' +
+    '<tr><th>Kriteria Inklusi</th><td>' + li(K.inklusi) + '</td></tr>' +
+    '<tr><th>Kriteria Eksklusi</th><td>' + li(K.eksklusi) + '</td></tr></table>';
+}
 function kamusToggle() {
   const b = document.getElementById('km-body'), btn = document.getElementById('km-btn');
   const open = b.style.display === 'none';
@@ -10874,9 +11003,11 @@ function kamusToggle() {
 }
 function kamusRender() {
   const sel = document.getElementById('km-tahun'), out = document.getElementById('km-out'); if (!sel || !out) return;
-  const ys = Object.keys(KAMUS_OBB).sort();
-  if (sel.options.length !== ys.length) { sel.innerHTML = ys.map(y => '<option value="' + y + '">' + y + '</option>').join(''); sel.value = ys[ys.length - 1]; }
-  const K = KAMUS_OBB[sel.value]; if (!K) return;
+  const dok = (document.getElementById('km-dok') || {}).value === 'pk1n5' ? KAMUS_PK1N5 : KAMUS_OBB;
+  const ys = Object.keys(dok).sort();
+  if (sel.dataset.dok !== (dok === KAMUS_PK1N5 ? 'pk' : 'bbo')) { sel.innerHTML = ys.map(y => '<option value="' + y + '">' + y + '</option>').join(''); sel.value = ys[ys.length - 1]; sel.dataset.dok = dok === KAMUS_PK1N5 ? 'pk' : 'bbo'; }
+  const K = dok[sel.value]; if (!K) return;
+  if (dok === KAMUS_PK1N5) { out.innerHTML = kamusRenderPk(K); return; }
   const n = v => v === null ? '-' : Number(v).toLocaleString('en-US');
   const jml = K.sasaran.reduce((a, r) => a + (r[1] || 0), 0);
   const half = Math.ceil(K.sasaran.length / 2);
