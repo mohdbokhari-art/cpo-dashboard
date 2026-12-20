@@ -2200,6 +2200,56 @@
   .sq-note-line { font-size: 10.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.5; }
   .sq-filter-note { font-size: 11px; color: var(--text-muted); margin-top: 6px; }
   .pq-jenis-sel { margin-top: 5px; background: var(--bg-deep); color: var(--text-primary); border: 1px solid rgba(0,245,255,0.3); border-radius: 5px; padding: 3px 6px; font-size: 11px; }
+/* v10.18 : Laporan Kumulatif */
+.kum-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;margin-bottom:12px}
+.kum-ctl{display:flex;flex-direction:column;gap:4px}
+.kum-ctl-grow{flex:1;min-width:240px}
+.kum-ctl label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#5580a0}
+.kum-ctl select{background:#0a1628;color:#cfe8ff;border:1px solid rgba(0,245,255,0.3);border-radius:6px;padding:8px 10px;font-size:13px;min-height:38px}
+.kum-chips{display:flex;flex-wrap:wrap;gap:6px}
+.kum-chip{background:#0a1628;color:#7fa3c0;border:1px solid rgba(0,245,255,0.25);border-radius:14px;padding:6px 11px;font-size:11px;cursor:pointer;min-height:32px}
+.kum-chip.on{background:rgba(0,245,255,0.18);color:#00f5ff;border-color:#00f5ff;font-weight:700}
+.kum-btns{display:flex;gap:8px}
+.kum-btn{background:rgba(0,245,255,0.1);color:#00f5ff;border:1px solid rgba(0,245,255,0.4);border-radius:6px;padding:8px 14px;font-size:12px;cursor:pointer;min-height:38px}
+.kum-btn:hover{background:rgba(0,245,255,0.22)}
+.kum-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.kum-tbl{border-collapse:collapse;width:100%;min-width:520px;font-size:13px}
+.kum-tbl th,.kum-tbl td{border:1px solid rgba(0,245,255,0.25);padding:7px 10px}
+.kum-tbl th{background:#12304f;color:#00f5ff;text-align:center;font-size:12px;letter-spacing:.5px}
+.kum-tbl th.kum-l{text-align:left}
+.kum-tbl td.kum-n{text-align:right;font-family:'Share Tech Mono',monospace}
+.kum-tbl tr.kum-hl td{background:#ffe600;color:#111;font-weight:700}
+.kum-tbl tr.kum-sub td:first-child{padding-left:26px;color:#cfe8ff}
+.kum-cap{font-size:12px;color:#9fc3e0;margin-bottom:8px}
+.kum-tbl td:first-child,.kum-tbl th:first-child{position:sticky;left:0;z-index:1;min-width:150px}
+.kum-tbl td:first-child{background:#0a1628}
+@media(max-width:700px){.kum-tbl{font-size:12px}.kum-tbl th,.kum-tbl td{padding:6px 7px}}
+/* v10.19 : Jadual PK1-n5 */
+.pk-card{margin-top:18px;background:rgba(10,22,40,.6);border:1px solid rgba(180,130,255,.35);border-radius:10px;padding:14px}
+.pk-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.pk-title{font-family:'Share Tech Mono',monospace;font-size:13px;letter-spacing:1px;color:#d9c2ff;font-weight:700}
+.pk-title small{color:#8f7bb5;font-weight:400;margin-left:6px;letter-spacing:.5px}
+.pk-ctl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pk-ctl label{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#8f7bb5}
+.pk-ctl select{background:#0a1628;color:#e6d9ff;border:1px solid rgba(180,130,255,.4);border-radius:6px;padding:7px 10px;font-size:13px;min-height:36px}
+.pk-btn{background:rgba(180,130,255,.12);color:#d9c2ff;border:1px solid rgba(180,130,255,.5);border-radius:6px;padding:7px 14px;font-size:12px;cursor:pointer;min-height:36px}
+.pk-btn:hover{background:rgba(180,130,255,.26)}
+.pk-sub{font-size:12px;color:#d9c2ff;font-weight:700;margin-bottom:6px;letter-spacing:.5px}
+.pk-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.pk-tbl{border-collapse:collapse;width:100%;font-size:12px}
+.pk-tbl th,.pk-tbl td{border:1px solid rgba(180,130,255,.3);padding:6px 7px;text-align:center;white-space:nowrap}
+.pk-tbl th{background:#5b2d8f;color:#fff;font-size:11px}
+.pk-tbl td.pk-l,.pk-tbl th.pk-l{text-align:left;white-space:normal;min-width:190px}
+.pk-tbl td small{display:block;font-size:10px;opacity:.75;font-family:'Share Tech Mono',monospace}
+.pk-tbl tr.pk-ref td{background:rgba(180,130,255,.07);color:#b9a6d9;font-size:11px}
+.pk-tbl td.pk-g{color:#3ddc84;font-weight:700}.pk-tbl td.pk-a{color:#ffb300;font-weight:700}.pk-tbl td.pk-r{color:#ff5252;font-weight:700}.pk-tbl td.pk-n{color:#7f8a99}
+.pk-tbl td.pk-na{background:#111;color:#555}
+.pk-ok{color:#3ddc84}.pk-diff{color:#ff9f1a;font-weight:700}
+.pk-legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:10px;font-family:'Share Tech Mono',monospace}
+.pk-legend .pk-g{color:#3ddc84}.pk-legend .pk-a{color:#ffb300}.pk-legend .pk-r{color:#ff5252}.pk-legend .pk-n{color:#7f8a99}
+.pk-note{font-size:11px;color:#8f7bb5;margin-top:8px;line-height:1.5}
+.pk-tbl td.pk-sticky,.pk-tbl th.pk-sticky{position:sticky;left:0;z-index:1}
+.pk-tbl td.pk-sticky{background:#0a1628}
 </style>
 <link
   rel="stylesheet"
@@ -2825,6 +2875,30 @@
       </div>
     </div>
 
+    <!-- VSEC: LAPORAN KUMULATIF (v10.18) -->
+    <div class="vsec-wrap">
+      <div class="vsec-header" onclick="toggleVsec('kumulatif')">
+        <div class="vsec-title">📋 LAPORAN KUMULATIF <small>Januari hingga bulan dipilih · serbuan &amp; rampasan</small></div>
+        <button class="vsec-toggle" id="vsec-btn-kumulatif" onclick="event.stopPropagation();toggleVsec('kumulatif')">
+          <span class="vsec-arrow" id="vsec-arrow-kumulatif">▼</span> PAPARKAN
+        </button>
+      </div>
+      <div class="vsec-body" id="vsec-body-kumulatif">
+        <div class="vsec-inner">
+          <div class="kum-bar">
+            <div class="kum-ctl"><label>Tahun</label><select id="kum-tahun" onchange="kumYearChanged()"></select></div>
+            <div class="kum-ctl kum-ctl-grow"><label>Bulan (lajur)</label><div id="kum-bulan" class="kum-chips"></div></div>
+            <div class="kum-btns">
+              <button class="kum-btn" onclick="kumCopy()">📋 Salin</button>
+              <button class="kum-btn" onclick="kumExcel()">⬇ Excel</button>
+            </div>
+          </div>
+          <div id="kum-out"></div>
+          <div class="sq-note-line" id="kum-note"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- VSEC 2: PETA & RANKING -->
     <div class="vsec-wrap">
       <div class="vsec-header" onclick="toggleVsec('peta')">
@@ -3034,6 +3108,28 @@
               </div>
             </div>
 
+          </div>
+
+          <!-- v10.19 : JADUAL PK1-n5 (seperti Buku Statistik muka surat 84 & 87) -->
+          <div class="pk-card">
+            <div class="pk-head">
+              <div class="pk-title">📑 JADUAL PK1-n5 SEPERTI BUKU STATISTIK <small>muka surat 84 &amp; 87 · untuk semakan silang</small></div>
+              <div class="pk-ctl">
+                <label for="pk-tahun">Tahun</label>
+                <select id="pk-tahun" onchange="pkRender()"></select>
+                <button class="pk-btn" onclick="pkExcel()">⬇ Excel</button>
+                <button class="pk-btn" onclick="pkPDF()">⬇ PDF</button>
+              </div>
+            </div>
+            <div class="pk-sub" id="pk-titleA"></div>
+            <div class="pk-wrap"><table class="pk-tbl" id="pk-tblA"></table></div>
+            <div class="pk-sub" id="pk-titleB" style="margin-top:16px"></div>
+            <div class="pk-wrap"><table class="pk-tbl pk-neg" id="pk-tblB"></table></div>
+            <div class="pk-legend">
+              <span class="pk-g">■ ≥80% capai sasaran</span><span class="pk-a">■ 70–79.99% hampir</span><span class="pk-r">■ &lt;70% perlu perhatian</span>
+              <span class="pk-n">NIL = tiada serbuan online</span>
+            </div>
+            <div class="pk-note" id="pk-note"></div>
           </div>
         </div>
       </div>
@@ -3284,7 +3380,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.17&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.19&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -4002,6 +4098,7 @@ function applyFilters() {
   triggerAnalysis();
   scheduleTableUpdate();
   _scheduleLaporanRefresh();
+  if (vsecState.kumulatif && typeof kumRender === 'function') requestAnimationFrame(kumRender);
 }
 
 // ─────────────────────────────────────────────
@@ -4077,7 +4174,7 @@ const chartDefaults = {
 // ─────────────────────────────────────────────
 // VISUAL SECTION TOGGLE — default: hidden
 // ─────────────────────────────────────────────
-const vsecState = { trend: false, siasatan: false, peta: false, agensi: false, kpiobb: false, buku: false };
+const vsecState = { trend: false, siasatan: false, kumulatif: false, peta: false, agensi: false, kpiobb: false, buku: false };
 
 // ── OBB OUTPUT 7 SASARAN (hardcode)
 // Kunci ikut nama negeri dalam data Excel
@@ -4148,6 +4245,8 @@ function toggleVsec(id) {
       }, 380);
     }
     if (id === 'siasatan' && typeof sqUpdateKpi === 'function') sqUpdateKpi();
+    if (id === 'kumulatif' && typeof kumRender === 'function') kumRender();
+    if (id === 'kpiobb' && typeof pkRender === 'function') pkRender();
     // Update charts bila trend section dibuka
     if (id === 'trend' && typeof updateCharts === 'function') {
       setTimeout(updateCharts, 50);
@@ -10304,6 +10403,417 @@ function sqUpdateKpi() {
 
 document.addEventListener('DOMContentLoaded', () => { sqAutoLoad(); sqFillFilterOptions(); });
 
+</script>
+<script>
+/* ===== v10.18 : LAPORAN KUMULATIF (Serbuan & Rampasan, Status Serbuan = Berjaya) ===== */
+const KUM_BLN = ['JANUARI','FEBRUARI','MAC','APRIL','MEI','JUN','JULAI','OGOS','SEPTEMBER','OKTOBER','NOVEMBER','DISEMBER'];
+const KUM_BLN_P = ['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogos','Sep','Okt','Nov','Dis'];
+const KUM_FARMASI = [100, 101, 104, 121];
+const KUM_KLINIK  = [200, 201, 204];
+const KUM_ROWS = [
+  { k:'ser',  t:'Bil. Serbuan Berjaya', hl:1 },
+  { k:'far',  t:'Farmasi', sub:1 },
+  { k:'kli',  t:'Klinik', sub:1 },
+  { k:'nil',  t:'Nilai Rampasan (RM)', hl:1 },
+  { k:'nilU', t:'Nilai Rampasan Ubat Tidak Berdaftar (RM)', sub:1 },
+  { k:'nilK', t:'Nilai Rampasan Kosmetik Tidak Bernotifikasi (RM)', sub:1 },
+  { k:'per',  t:'Bil. Perkara yang Dirampas', hl:1 },
+  { k:'perU', t:'Bil. Perkara Rampasan Ubat Tidak Berdaftar', sub:1 },
+  { k:'perK', t:'Bil. Perkara Rampasan Kosmetik Tidak Bernotifikasi', sub:1 }
+];
+let kumSel = new Set();      // bulan (1-12) dipilih sebagai lajur
+let kumYearShown = '';
+let kumLast = null;          // hasil terakhir (untuk Excel / Salin)
+
+function kumYmd(r) {         // tarikh serbuan -> yyyymmdd (0 jika gagal); cache pada baris
+  if (r.__kumd !== undefined) return r.__kumd;
+  let y = 0, m = 0, d = 0;
+  const raw = r[COL['Tarikh Serbuan']];
+  if (raw instanceof Date && !isNaN(raw)) { y = raw.getFullYear(); m = raw.getMonth() + 1; d = raw.getDate(); }
+  else if (raw !== null && raw !== undefined && raw !== '') {
+    const s = String(raw).trim();
+    let p = s.split('/');
+    if (p.length >= 3) { d = parseInt(p[0], 10); m = parseInt(p[1], 10); y = parseInt(p[2], 10); }
+    else {
+      p = s.split('-');
+      if (p.length >= 3) { y = parseInt(p[0], 10); m = parseInt(p[1], 10); d = parseInt(p[2], 10); }
+      else {
+        const n = Number(s);
+        if (!isNaN(n) && n > 0) { const dt = new Date(Math.round((n - 25569) * 86400 * 1000)); if (!isNaN(dt)) { y = dt.getUTCFullYear(); m = dt.getUTCMonth() + 1; d = dt.getUTCDate(); } }
+      }
+    }
+  }
+  r.__kumd = (y > 1900 && m >= 1 && m <= 12 && d >= 1 && d <= 31) ? y * 10000 + m * 100 + d : 0;
+  return r.__kumd;
+}
+function kumPremisKod(s) { const m = /^\s*(\d+)/.exec(s || ''); return m ? parseInt(m[1], 10) : -1; }
+function kumLc(s) { return String(s || '').trim().toLowerCase(); }
+
+// Semua penapis lain dipatuhi KECUALI Tahun, Bulan, Julat Tarikh dan Status Serbuan (dikawal oleh tab ini)
+function kumBase() {
+  const fNegeri = getSelected('f-negeri'), fKatPremis = tagState.katpremis, fJenisPremis = tagState.jenispremis;
+  const fNob = getSelected('f-nob'), fTindakan = getSingle('f-tindakan'), fOnline = getSingle('f-online');
+  const fAgensi = getTagTerms('agensi'), fNamaPremis = getTagTerms('namapremis'), fAlamat = getTagTerms('alamat');
+  const fPoskod = getTagTerms('poskod'), fRujukan = getTagTerms('rujukan'), fNamaOps = getTagTerms('namaops');
+  const fKatItem = getSelected('f-katitem'), fPengkelasan = getSingle('f-pengkelasan');
+  const fPendaftaran = getSingle('f-statuspendaftaran'), fNotifikasi = getSingle('f-statusnotifikasi');
+  const fKatKhas = getTagTerms('katkhas'), fRacun = getTagTerms('namaracun'), fProduk = getTagTerms('namaproduk');
+  const SQF = (typeof sqReadFilters === 'function') ? sqReadFilters() : { active: false };
+  return rawData.filter(r => {
+    if (fNegeri.length && !fNegeri.includes(r.__negeri)) return false;
+    if (fKatPremis.length && !fKatPremis.includes(r.__katpremis)) return false;
+    if (fJenisPremis.length && !fJenisPremis.includes(r.__jenispremis)) return false;
+    if (fNob.length && !matchByMode(filterMode.nob, fNob, r.__nob, (t, i) => t === i)) return false;
+    if (fKatItem.length && !fKatItem.includes(r.__katitem)) return false;
+    if (fPengkelasan && r.__pengkelasan !== fPengkelasan) return false;
+    if (fPendaftaran && r.__statuspendaftaran !== fPendaftaran) return false;
+    if (fNotifikasi && r.__statusnotifikasi !== fNotifikasi) return false;
+    if (fTindakan && r.__tindakan !== fTindakan) return false;
+    if (SQF.active && !sqRowMatch(r, SQF)) return false;
+    if (fOnline && r.__online !== fOnline) return false;
+    if (fAgensi.length && !matchByMode(filterMode.agensi, fAgensi, r.__agensi_f, (t, a) => a.toLowerCase().includes(t))) return false;
+    if (fNamaPremis.length && !fNamaPremis.some(t => r.__namapremis_lc.includes(t))) return false;
+    if (fAlamat.length && !fAlamat.some(t => r.__alamat_lc.includes(t))) return false;
+    if (fPoskod.length && !fPoskod.some(t => r.__poskod.startsWith(t))) return false;
+    if (fRujukan.length && !fRujukan.some(t => r.__rujukan_lc.includes(t))) return false;
+    if (fNamaOps.length && !fNamaOps.some(t => r.__namaops_lc.includes(t))) return false;
+    if (fKatKhas.length) {
+      if (filterMode.katkhas === 'tepat') { if (!matchByMode('tepat', fKatKhas, r.__katkhas_list.map(x => x.toLowerCase()), (t, k) => k.includes(t))) return false; }
+      else if (filterMode.katkhas === 'dan') { if (!fKatKhas.every(t => r.__katkhas_lc.includes(t))) return false; }
+      else if (!fKatKhas.some(t => r.__katkhas_lc.includes(t))) return false;
+    }
+    if (fRacun.length && !fRacun.some(t => r.__namaracun_lc.includes(t))) return false;
+    if (fProduk.length && !fProduk.some(t => r.__namaproduk_lc.includes(t))) return false;
+    return true;
+  });
+}
+
+// Kira kumulatif Jan -> hujung setiap bulan (1..12) bagi satu tahun
+function kumCompute(base, year) {
+  const rows = base.filter(r => r.__tahun === year && r.__statusserbuan === 'Berjaya' && r.__bulan_num > 0);
+  const byM = Array.from({ length: 13 }, () => []);
+  let latest = 0;
+  rows.forEach(r => { byM[r.__bulan_num].push(r); const d = kumYmd(r); if (d > latest) latest = d; });
+  const sSer = new Set(), sFar = new Set(), sKli = new Set();
+  let nil = 0, nilU = 0, nilK = 0, per = 0, perU = 0, perK = 0;
+  const cum = [null];
+  for (let m = 1; m <= 12; m++) {
+    byM[m].forEach(r => {
+      const ruj = r.__rujukan;
+      if (ruj) {
+        sSer.add(ruj);
+        const kod = kumPremisKod(r.__katpremis);
+        if (KUM_FARMASI.includes(kod)) sFar.add(ruj); else if (KUM_KLINIK.includes(kod)) sKli.add(ruj);
+      }
+      const h = r.__harga_num || 0, ada = r.__nama_produk ? 1 : 0;
+      const ubat = kumLc(r.__katitem) === 'produk' && r.__statuspendaftaran === 'Bukan Keluaran Berdaftar';
+      const kosm = kumLc(r.__katitem) === 'kosmetik' && r.__statusnotifikasi === 'Kosmetik Tidak Bernotifikasi';
+      nil += h; per += ada;
+      if (ubat) { nilU += h; perU += ada; }
+      if (kosm) { nilK += h; perK += ada; }
+    });
+    const fl = x => Math.floor(x + 0.001);
+    cum[m] = { ser: sSer.size, far: sFar.size, kli: sKli.size, nil: fl(nil), nilU: fl(nilU), nilK: fl(nilK), per, perU, perK };
+  }
+  return { cum, latest, count: rows.length };
+}
+
+function kumYears() {
+  const ys = new Set(); rawData.forEach(r => { if (r.__tahun) ys.add(r.__tahun); });
+  return [...ys].sort();
+}
+function kumDefaultMonths(latest) {
+  const L = latest ? Math.floor(latest / 100) % 100 : 0;
+  const s = new Set(); for (let m = Math.max(1, L - 3); m < L; m++) s.add(m);
+  return s;
+}
+function kumYearChanged() { kumSel = null; kumRender(); }
+function kumToggleMonth(m) {
+  if (kumSel.has(m)) kumSel.delete(m); else kumSel.add(m);
+  kumRender();
+}
+function kumFmtLatest(ymd) { const m = Math.floor(ymd / 100) % 100, d = ymd % 100; return d + ' ' + KUM_BLN[m - 1]; }
+const kumNum = n => Number(n).toLocaleString('en-US');
+
+function kumRender() {
+  const out = document.getElementById('kum-out'); if (!out) return;
+  const selY = document.getElementById('kum-tahun');
+  if (!rawData || !rawData.length) { out.innerHTML = '<div class="kum-cap">Tiada data dimuatkan.</div>'; kumLast = null; return; }
+  const ys = kumYears();
+  if (selY.options.length !== ys.length || [...selY.options].some((o, i) => o.value !== ys[i])) {
+    const prev = selY.value;
+    selY.innerHTML = ys.map(y => '<option value="' + cpoEsc(y) + '">' + cpoEsc(y) + '</option>').join('');
+    selY.value = ys.includes(prev) ? prev : (ys[ys.length - 1] || '');
+  }
+  const year = selY.value;
+  if (year !== kumYearShown) { kumYearShown = year; kumSel = null; }
+  const base = kumBase();
+  const res = kumCompute(base, year);
+  if (kumSel === null) kumSel = kumDefaultMonths(res.latest);
+  // chip bulan
+  document.getElementById('kum-bulan').innerHTML = KUM_BLN_P.map((n, i) =>
+    '<button type="button" class="kum-chip' + (kumSel.has(i + 1) ? ' on' : '') + '" onclick="kumToggleMonth(' + (i + 1) + ')">' + n + '</button>').join('');
+  const months = [...kumSel].sort((a, b) => a - b);
+  const cols = months.map(m => ({ label: KUM_BLN[m - 1], v: res.cum[m] }));
+  if (res.latest) cols.push({ label: kumFmtLatest(res.latest), v: res.cum[12], latest: true });
+  kumLast = { year, cols, latest: res.latest };
+  if (!res.count) {
+    out.innerHTML = '<div class="kum-cap">Tiada serbuan berjaya untuk tahun ' + cpoEsc(year) + ' dengan penapis semasa.</div>';
+    document.getElementById('kum-note').textContent = '';
+    kumLast = null; return;
+  }
+  let h = '<div class="kum-cap">Kumulatif <b>Januari hingga hujung bulan</b> · Tahun ' + cpoEsc(year) + ' · Status Serbuan = Berjaya</div>';
+  h += '<div class="kum-wrap"><table class="kum-tbl" id="kum-tbl"><thead><tr><th class="kum-l">Perkara</th>' +
+    cols.map(c => '<th>' + cpoEsc(c.label) + '</th>').join('') + '</tr></thead><tbody>';
+  KUM_ROWS.forEach(rw => {
+    h += '<tr class="' + (rw.hl ? 'kum-hl' : 'kum-sub') + '"><td>' + cpoEsc(rw.t) + '</td>' +
+      cols.map(c => '<td class="kum-n">' + kumNum(c.v[rw.k]) + '</td>').join('') + '</tr>';
+  });
+  h += '</tbody></table></div>';
+  out.innerHTML = h;
+  document.getElementById('kum-note').textContent =
+    'Lajur terakhir = data terkini (' + (res.latest ? kumFmtLatest(res.latest) : '-') + '). Penapis lain (Negeri, Kategori Premis dll.) dipatuhi; Tahun, Bulan, Julat Tarikh dan Status Serbuan dikawal oleh tab ini. ' +
+    'Farmasi = kod premis 100/101/104/121; Klinik = 200/201/204. Nilai tanpa sen. Angka dikira semula daripada data semasa.';
+}
+
+function kumAoa() {
+  if (!kumLast) return null;
+  const K = kumLast;
+  const aoa = [['KUMULATIF SERBUAN & RAMPASAN BERJAYA — TAHUN ' + K.year], ['Januari hingga hujung bulan'], [],
+    ['PERKARA'].concat(K.cols.map(c => c.label))];
+  KUM_ROWS.forEach(rw => aoa.push([rw.t].concat(K.cols.map(c => c.v[rw.k]))));
+  return aoa;
+}
+function kumExcel() {
+  const aoa = kumAoa(); if (!aoa) { alert('Tiada data untuk dimuat turun.'); return; }
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{ wch: 52 }].concat(Array(aoa[3].length - 1).fill({ wch: 16 }));
+  for (let r = 4; r < aoa.length; r++) for (let c = 1; c < aoa[3].length; c++) { const cell = ws[XLSX.utils.encode_cell({ r, c })]; if (cell && typeof cell.v === 'number') cell.z = '#,##0'; }
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, ('Kumulatif ' + kumLast.year).slice(0, 31));
+  const n = new Date(), p = x => String(x).padStart(2, '0');
+  XLSX.writeFile(wb, 'Laporan_Kumulatif_' + kumLast.year + '_' + n.getFullYear() + p(n.getMonth() + 1) + p(n.getDate()) + '.xlsx');
+}
+function kumCopy() {
+  const t = document.getElementById('kum-tbl'); const aoa = kumAoa();
+  if (!t || !aoa) { alert('Tiada jadual untuk disalin.'); return; }
+  const txt = aoa.slice(3).map(r => r.map((v, i) => (i && typeof v === 'number') ? kumNum(v) : v).join('\t')).join('\n');
+  let h = '<table style="border-collapse:collapse;font-family:Arial,sans-serif;font-size:12px"><tr>' +
+    aoa[3].map((v, i) => '<th style="border:1px solid #000;padding:4px 8px;background:#d9d9d9;text-align:' + (i ? 'center' : 'left') + '">' + cpoEsc(v) + '</th>').join('') + '</tr>';
+  KUM_ROWS.forEach((rw, ri) => {
+    const row = aoa[4 + ri], st = rw.hl ? 'background:#ffe600;font-weight:bold;' : '';
+    h += '<tr>' + row.map((v, i) => '<td style="border:1px solid #000;padding:4px 8px;' + st + (i ? 'text-align:right' : '') + '">' + (i ? kumNum(v) : cpoEsc((rw.sub ? '    ' : '') + v)) + '</td>').join('') + '</tr>';
+  });
+  h += '</table>';
+  const done = () => { const b = document.querySelector('.kum-btn'); if (b) { const o = b.textContent; b.textContent = '✅ Disalin'; setTimeout(() => b.textContent = o, 1500); } };
+  const fallback = () => {
+    const rg = document.createRange(); rg.selectNode(t); const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(rg);
+    try { document.execCommand('copy'); done(); } catch (e) { alert('Salin gagal. Sila guna butang Excel.'); }
+    sel.removeAllRanges();
+  };
+  if (navigator.clipboard && window.ClipboardItem) {
+    navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([h], { type: 'text/html' }), 'text/plain': new Blob([txt], { type: 'text/plain' }) })]).then(done, fallback);
+  } else fallback();
+}
+</script>
+<script>
+/* ===== v10.19 : JADUAL PK1-n5 (Buku Statistik muka surat 84 & 87) ===== */
+const PK_COLS = ['Perlis','Kedah','Pulau Pinang','Perak','Selangor','WP Kuala Lumpur & Putrajaya','Negeri Sembilan','Melaka','Johor','Pahang','Terengganu','Kelantan','Sabah','Sarawak','WP Labuan','BPF KKM'];
+const PK_HEAD = ['PERLIS','KEDAH','P. PINANG','PERAK','SELANGOR','WP KL & P','N. SEMBILAN','MELAKA','JOHOR','PAHANG','TERENGGANU','KELANTAN','SABAH','SARAWAK','WP LABUAN','BPF KKM'];
+const PK_SASARAN = 80;
+// Angka diterbitkan Buku Statistik 2025: muka surat 87 (per negeri; BPF KKM = tidak berkenaan) dan muka surat 84 (nasional)
+const PK_BUKU = { '2025': { neg: [100,100,97.78,100,98.51,95.12,100,100,98.68,100,100,100,100,100,100,null], nas: { pct: 99.05, n: 521, d: 526 } } };
+let pkCache = { ref: null, map: null };
+let pkLast = null;
+
+function pkKey(s) {
+  const u = String(s || '').toUpperCase();
+  if (/BPF/.test(u)) return 'BPF KKM';
+  return bukuNegeriKey(s);
+}
+function pkBuild() {
+  if (pkCache.ref === rawData && pkCache.map) return pkCache.map;
+  const map = {};   // tahun -> negeri -> {D:Set,N:Set}
+  rawData.forEach(r => {
+    if (!r.__tahun || String(r.__online || '').toUpperCase() !== 'YA') return;
+    const ruj = r.__rujukan; if (!ruj) return;
+    const k = pkKey(r.__negeri); if (!k) return;
+    const y = (map[r.__tahun] = map[r.__tahun] || {});
+    const c = (y[k] = y[k] || { D: new Set(), N: new Set() });
+    c.D.add(ruj); if (r.__statusserbuan === 'Berjaya') c.N.add(ruj);
+  });
+  pkCache = { ref: rawData, map };
+  return map;
+}
+function pkYear(map, year) {          // -> {perNeg:[{n,d}...16], nas:{n,d}}
+  const y = map[year] || {};
+  const nasD = new Set(), nasN = new Set();
+  const perNeg = PK_COLS.map(k => {
+    const c = y[k]; if (!c) return { n: 0, d: 0 };
+    c.D.forEach(x => nasD.add(x)); c.N.forEach(x => nasN.add(x));
+    return { n: c.N.size, d: c.D.size };
+  });
+  return { perNeg, nas: { n: nasN.size, d: nasD.size } };
+}
+const pkPct = (n, d) => d > 0 ? Math.round(n / d * 10000) / 100 : null;
+const pkFmt = p => p === null ? 'NIL' : (String(parseFloat(p.toFixed(2))) + '%');
+const pkCls = p => p === null ? 'pk-n' : p >= PK_SASARAN ? 'pk-g' : p >= 70 ? 'pk-a' : 'pk-r';
+
+function pkRender() {
+  const tA = document.getElementById('pk-tblA'); if (!tA) return;
+  const sel = document.getElementById('pk-tahun');
+  if (!rawData || !rawData.length) { tA.innerHTML = '<tr><td>Tiada data dimuatkan.</td></tr>'; document.getElementById('pk-tblB').innerHTML = ''; pkLast = null; return; }
+  const map = pkBuild();
+  const allYears = [...new Set(rawData.map(r => r.__tahun).filter(Boolean))].sort();
+  if (sel.options.length !== allYears.length || [...sel.options].some((o, i) => o.value !== allYears[i])) {
+    const prev = sel.value;
+    sel.innerHTML = allYears.map(y => '<option value="' + cpoEsc(y) + '">' + cpoEsc(y) + '</option>').join('');
+    const withOnline = allYears.filter(y => map[y]);
+    sel.value = allYears.includes(prev) ? prev : (withOnline[withOnline.length - 1] || allYears[allYears.length - 1]);
+  }
+  const year = sel.value;
+  const yrs = allYears.filter(y => y <= year).slice(-5);
+  const data = {}; yrs.forEach(y => data[y] = pkYear(map, y));
+  const cur = data[year], bk = PK_BUKU[year];
+  pkLast = { year, yrs, data, cur, bk };
+
+  // Jadual A (muka surat 84)
+  document.getElementById('pk-titleA').textContent = 'PETUNJUK PRESTASI UTAMA (KPI) ' + yrs[0] + ' HINGGA ' + year;
+  let a = '<thead><tr><th class="pk-l">KPI / sub-KPI</th><th>SASARAN PRESTASI</th>' + yrs.map(y => '<th>' + cpoEsc(y) + '</th>').join('') + '</tr></thead><tbody>';
+  a += '<tr><td class="pk-l">n5: Peratus serbuan berjaya yang dijalankan melibatkan kesalahan dalam talian</td><td>≥' + PK_SASARAN + '%</td>' +
+    yrs.map(y => { const v = data[y].nas, p = pkPct(v.n, v.d); return '<td class="' + pkCls(p) + '">' + pkFmt(p) + '<small>' + (v.d ? '(' + v.n.toLocaleString('en-US') + '/' + v.d.toLocaleString('en-US') + ')' : '') + '</small></td>'; }).join('') + '</tr>';
+  a += '<tr class="pk-ref"><td class="pk-l">Angka Buku Statistik (diterbitkan)</td><td></td>' + yrs.map(y => {
+    const b = PK_BUKU[y]; if (!b) return '<td>—</td>';
+    const v = data[y].nas, same = v.n === b.nas.n && v.d === b.nas.d;
+    return '<td>' + pkFmt(b.nas.pct) + ' (' + b.nas.n + '/' + b.nas.d + ') <span class="' + (same ? 'pk-ok' : 'pk-diff') + '">' + (same ? '✓' : '≠') + '</span></td>';
+  }).join('') + '</tr></tbody>';
+  tA.innerHTML = a;
+
+  // Jadual B (muka surat 87)
+  document.getElementById('pk-titleB').textContent = 'PENCAPAIAN KPI MENGIKUT NEGERI TAHUN ' + year;
+  let b = '<thead><tr><th class="pk-l pk-sticky">&nbsp;</th>' + PK_HEAD.map(h => '<th>' + h + '</th>').join('') + '<th>NASIONAL</th></tr></thead><tbody>';
+  b += '<tr><td class="pk-l pk-sticky">n5: Peratus serbuan berjaya yang dijalankan melibatkan kesalahan dalam talian (Sasaran: ' + PK_SASARAN + '%)</td>' +
+    cur.perNeg.map(v => { const p = pkPct(v.n, v.d); return '<td class="' + pkCls(p) + '">' + pkFmt(p) + '<small>' + (v.d ? v.n + '/' + v.d : '') + '</small></td>'; }).join('') +
+    (function () { const p = pkPct(cur.nas.n, cur.nas.d); return '<td class="' + pkCls(p) + '">' + pkFmt(p) + '<small>' + (cur.nas.d ? cur.nas.n + '/' + cur.nas.d : '') + '</small></td>'; })() + '</tr>';
+  if (bk) {
+    b += '<tr class="pk-ref"><td class="pk-l pk-sticky">Angka Buku Statistik (diterbitkan)</td>' + bk.neg.map((bp, i) => {
+      if (bp === null) return '<td class="pk-na">—</td>';
+      const v = cur.perNeg[i], p = pkPct(v.n, v.d), same = p !== null && Math.abs(p - bp) < 0.005;
+      return '<td>' + pkFmt(bp) + ' <span class="' + (same ? 'pk-ok' : 'pk-diff') + '">' + (same ? '✓' : '≠') + '</span></td>';
+    }).join('') + (function () {
+      const same = cur.nas.n === bk.nas.n && cur.nas.d === bk.nas.d;
+      return '<td>' + pkFmt(bk.nas.pct) + ' <span class="' + (same ? 'pk-ok' : 'pk-diff') + '">' + (same ? '✓' : '≠') + '</span></td>';
+    })() + '</tr>';
+  }
+  document.getElementById('pk-tblB').innerHTML = b + '</tbody>';
+  document.getElementById('pk-note').textContent =
+    'Formula: N ÷ D × 100. D = bilangan serbuan berbeza (No. Rujukan Serbuan) dengan lajur "Serbuan melibatkan penjualan online (Sub-KPI PK1-n5)" = YA; N = daripada D yang Status Serbuan = Berjaya. ' +
+    'Jadual ini mengikut Tahun pilihan sendiri dan tidak terikat dengan penapis panel. ' +
+    (bk ? 'Baris "Angka Buku" = angka diterbitkan Buku Statistik ' + year + ' (✓ sama, ≠ berbeza). BPF KKM tidak berkenaan dalam buku.' : 'Tiada angka buku untuk tahun ini.');
+}
+
+function pkRows() {
+  if (!pkLast) return null;
+  const L = pkLast, A = [], B = [];
+  A.push(['PETUNJUK PRESTASI UTAMA (KPI) ' + L.yrs[0] + ' HINGGA ' + L.year]);
+  A.push(['KPI / sub-KPI', 'SASARAN PRESTASI'].concat(L.yrs));
+  A.push(['n5: Peratus serbuan berjaya yang dijalankan melibatkan kesalahan dalam talian', '≥' + PK_SASARAN + '%'].concat(L.yrs.map(y => { const v = L.data[y].nas, p = pkPct(v.n, v.d); return pkFmt(p) + (v.d ? ' (' + v.n + '/' + v.d + ')' : ''); })));
+  A.push(['Angka Buku Statistik (diterbitkan)', ''].concat(L.yrs.map(y => { const b = PK_BUKU[y]; return b ? pkFmt(b.nas.pct) + ' (' + b.nas.n + '/' + b.nas.d + ')' : '-'; })));
+  B.push(['PENCAPAIAN KPI MENGIKUT NEGERI TAHUN ' + L.year]);
+  B.push([''].concat(PK_HEAD, ['NASIONAL']));
+  const cell = v => { const p = pkPct(v.n, v.d); return pkFmt(p) + (v.d ? ' (' + v.n + '/' + v.d + ')' : ''); };
+  B.push(['n5 (Sasaran: ' + PK_SASARAN + '%)'].concat(L.cur.perNeg.map(cell), [cell(L.cur.nas)]));
+  if (L.bk) B.push(['Angka Buku Statistik (diterbitkan)'].concat(L.bk.neg.map(x => x === null ? '-' : pkFmt(x)), [pkFmt(L.bk.nas.pct)]));
+  return { A, B };
+}
+function pkExcel() {
+  const R = pkRows(); if (!R) { alert('Tiada data untuk dimuat turun.'); return; }
+  const aoa = R.A.concat([[]], R.B, [[], ['N/D: serbuan berjaya melibatkan kesalahan dalam talian / semua serbuan online (No. Rujukan Serbuan berbeza). Status Serbuan Berjaya bagi N.']]);
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols'] = [{ wch: 62 }].concat(Array(18).fill({ wch: 16 }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, ('PK1-n5 ' + pkLast.year).slice(0, 31));
+  const n = new Date(), p = x => String(x).padStart(2, '0');
+  XLSX.writeFile(wb, 'KPI_PK1n5_' + pkLast.year + '_' + n.getFullYear() + p(n.getMonth() + 1) + p(n.getDate()) + '.xlsx');
+}
+function pkPDF() {
+  const R = pkRows(); if (!R) { alert('Tiada data untuk dimuat turun.'); return; }
+  const L = pkLast, W = 842, H = 595, M = 30;
+  const BW = { A:667,B:667,C:722,D:722,E:667,F:611,G:778,H:722,I:278,J:500,K:667,L:556,M:833,N:722,O:778,P:667,Q:778,R:722,S:667,T:611,U:722,V:667,W:944,X:667,Y:667,Z:611,
+    a:556,b:556,c:500,d:556,e:556,f:278,g:556,h:556,i:222,j:222,k:500,l:222,m:833,n:556,o:556,p:556,q:556,r:333,s:500,t:278,u:556,v:500,w:722,x:500,y:500,z:500 };
+  const tw = (s, sz) => { let w = 0; for (const ch of String(s)) w += (BW[ch] || (/\d/.test(ch) ? 556 : ch === ' ' ? 278 : ch === '%' ? 889 : 333)); return w * sz / 1000; };
+  const esc = s => String(s).replace(/≥/g, '>=').replace(/[^\x20-\x7E]/g, '-').replace(/([\\()])/g, '\\$1');
+  const rgb = hex => [1,3,5].map(i => (parseInt(hex.substr(i, 2), 16) / 255).toFixed(3)).join(' ');
+  let c = '';
+  const rect = (x, y, w, h, fill, stroke) => { c += (fill ? rgb(fill) + ' rg ' : '') + (stroke ? rgb(stroke) + ' RG 0.5 w ' : '') + `${x.toFixed(2)} ${y.toFixed(2)} ${w.toFixed(2)} ${h.toFixed(2)} re ` + (fill && stroke ? 'B' : fill ? 'f' : 'S') + '\n'; };
+  const text = (s, x, y, sz, bold, col) => { c += `BT /${bold ? 'F2' : 'F1'} ${sz} Tf ${rgb(col || '#000000')} rg ${x.toFixed(2)} ${y.toFixed(2)} Td (${esc(s)}) Tj ET\n`; };
+  const ctext = (s, cx, y, sz, bold, col) => text(s, cx - tw(s, sz) / 2, y, sz, bold, col);
+  const PUR = '#5b2d8f', LINE = '#b9a3d9';
+  const tint = p => p === null ? '#eeeeee' : p >= PK_SASARAN ? '#d6f3e1' : p >= 70 ? '#fff0c2' : '#ffd6d6';
+  const dark = p => p === null ? '#666666' : p >= PK_SASARAN ? '#0c6b34' : p >= 70 ? '#8a5a00' : '#a31212';
+  ctext('BUKU STATISTIK PK1-n5 - SEMAKAN SILANG TAHUN ' + L.year, W / 2, H - M - 8, 14, true, '#000000');
+  // Jadual A
+  let y = H - M - 34;
+  text(R.A[0][0], M, y, 10, true, PUR); y -= 8;
+  const nA = L.yrs.length, wl = 300, ws = 90, wy = Math.min(120, (W - 2 * M - wl - ws) / nA), rh = 30;
+  let x = M; rect(x, y - 24, wl, 24, PUR, PUR); text('KPI / sub-KPI', x + 6, y - 15, 9, true, '#ffffff'); x += wl;
+  rect(x, y - 24, ws, 24, PUR, PUR); ctext('SASARAN', x + ws / 2, y - 15, 9, true, '#ffffff'); x += ws;
+  L.yrs.forEach(yr => { rect(x, y - 24, wy, 24, PUR, PUR); ctext(yr, x + wy / 2, y - 15, 9, true, '#ffffff'); x += wy; });
+  y -= 24;
+  x = M; rect(x, y - rh, wl, rh, '#ffffff', LINE);
+  text('n5: Peratus serbuan berjaya yang dijalankan', x + 6, y - 12, 8, true, '#000000'); text('melibatkan kesalahan dalam talian', x + 6, y - 23, 8, true, '#000000'); x += wl;
+  rect(x, y - rh, ws, rh, '#ffffff', LINE); ctext('>=' + PK_SASARAN + '%', x + ws / 2, y - rh / 2 - 3, 9, false, '#000000'); x += ws;
+  L.yrs.forEach(yr => { const v = L.data[yr].nas, p = pkPct(v.n, v.d); rect(x, y - rh, wy, rh, tint(p), LINE);
+    ctext(pkFmt(p), x + wy / 2, y - 13, 10, true, dark(p)); if (v.d) ctext('(' + v.n + '/' + v.d + ')', x + wy / 2, y - 24, 8, false, '#333333'); x += wy; });
+  y -= rh;
+  x = M; rect(x, y - 22, wl, 22, '#f1ebfa', LINE); text('Angka Buku Statistik (diterbitkan)', x + 6, y - 14, 8, false, '#444444'); x += wl;
+  rect(x, y - 22, ws, 22, '#f1ebfa', LINE); x += ws;
+  L.yrs.forEach(yr => { const b = PK_BUKU[yr]; rect(x, y - 22, wy, 22, '#f1ebfa', LINE);
+    if (b) { const v = L.data[yr].nas, same = v.n === b.nas.n && v.d === b.nas.d; ctext(pkFmt(b.nas.pct) + ' (' + b.nas.n + '/' + b.nas.d + ') ' + (same ? 'OK' : 'BEZA'), x + wy / 2, y - 14, 8, false, same ? '#0c6b34' : '#b35c00'); } else ctext('-', x + wy / 2, y - 14, 8, false, '#444444'); x += wy; });
+  y -= 22 + 28;
+  // Jadual B
+  text(R.B[0][0], M, y, 10, true, PUR); y -= 8;
+  const nc = PK_HEAD.length + 1, wl2 = 110, wc = (W - 2 * M - wl2) / nc, hh = 28, rh2 = 38;
+  x = M; rect(x, y - hh, wl2, hh, PUR, PUR); x += wl2;
+  PK_HEAD.concat(['NASIONAL']).forEach(h => { rect(x, y - hh, wc, hh, PUR, PUR);
+    let sz = 6.5, ln = [h];
+    if (tw(h, sz) > wc - 4) { const k = h.indexOf(' '); if (k > 0) ln = [h.slice(0, k), h.slice(k + 1)]; else while (tw(h, sz) > wc - 4 && sz > 4.5) sz -= 0.5; }
+    if (ln.length === 2) { ctext(ln[0], x + wc / 2, y - 11, sz, true, '#ffffff'); ctext(ln[1], x + wc / 2, y - 21, sz, true, '#ffffff'); } else ctext(h, x + wc / 2, y - 16, sz, true, '#ffffff');
+    x += wc; });
+  y -= hh;
+  x = M; rect(x, y - rh2, wl2, rh2, '#ffffff', LINE); text('n5: Peratus serbuan', x + 4, y - 14, 7, true, '#000000'); text('berjaya - kesalahan', x + 4, y - 23, 7, true, '#000000'); text('dalam talian (' + PK_SASARAN + '%)', x + 4, y - 32, 7, true, '#000000'); x += wl2;
+  L.cur.perNeg.concat([L.cur.nas]).forEach(v => { const p = pkPct(v.n, v.d); rect(x, y - rh2, wc, rh2, tint(p), LINE);
+    ctext(pkFmt(p), x + wc / 2, y - 17, 8, true, dark(p)); if (v.d) ctext(v.n + '/' + v.d, x + wc / 2, y - 29, 6.5, false, '#333333'); x += wc; });
+  y -= rh2;
+  if (L.bk) {
+    x = M; rect(x, y - 26, wl2, 26, '#f1ebfa', LINE); text('Angka Buku Statistik', x + 4, y - 11, 7, false, '#444444'); text('(diterbitkan)', x + 4, y - 20, 7, false, '#444444'); x += wl2;
+    L.bk.neg.concat([L.bk.nas.pct]).forEach((bp, i) => {
+      if (bp === null) { rect(x, y - 26, wc, 26, '#222222', LINE); x += wc; return; }
+      const v = i < 16 ? L.cur.perNeg[i] : L.cur.nas, p = pkPct(v.n, v.d);
+      const same = i < 16 ? (p !== null && Math.abs(p - bp) < 0.005) : (v.n === L.bk.nas.n && v.d === L.bk.nas.d);
+      rect(x, y - 26, wc, 26, '#f1ebfa', LINE); ctext(pkFmt(bp), x + wc / 2, y - 11, 7.5, false, '#222222'); ctext(same ? 'OK' : 'BEZA', x + wc / 2, y - 21, 6.5, true, same ? '#0c6b34' : '#b35c00'); x += wc; });
+    y -= 26;
+  }
+  y -= 16;
+  text('Formula: N / D x 100. D = serbuan berbeza (No. Rujukan Serbuan) dengan Sub-KPI PK1-n5 = YA; N = daripada D yang Status Serbuan = Berjaya.', M, y, 7.5, false, '#444444');
+  text('Warna: hijau >=80% (capai sasaran), kuning 70-79.99% (hampir), merah <70%. NIL = tiada serbuan online. OK = sama dengan buku, BEZA = berbeza. Sumber: ' + (window.__sourceName || 'eDPF'), M, y - 11, 7.5, false, '#444444');
+  const objs = [];
+  objs[1] = '<< /Type /Catalog /Pages 2 0 R >>';
+  objs[2] = '<< /Type /Pages /Kids [3 0 R] /Count 1 >>';
+  objs[3] = `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /Font << /F1 4 0 R /F2 5 0 R >> >> /Contents 6 0 R >>`;
+  objs[4] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>';
+  objs[5] = '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>';
+  objs[6] = `<< /Length ${c.length} >>\nstream\n${c}endstream`;
+  let pdf = '%PDF-1.4\n'; const offs = [];
+  for (let i = 1; i <= 6; i++) { offs[i] = pdf.length; pdf += `${i} 0 obj\n${objs[i]}\nendobj\n`; }
+  const xref = pdf.length;
+  pdf += `xref\n0 7\n0000000000 65535 f \n` + offs.slice(1).map(o => String(o).padStart(10, '0') + ' 00000 n \n').join('');
+  pdf += `trailer\n<< /Size 7 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`;
+  const bytes = new Uint8Array(pdf.length); for (let i = 0; i < pdf.length; i++) bytes[i] = pdf.charCodeAt(i) & 255;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([bytes], { type: 'application/pdf' }));
+  a.download = 'KPI_PK1n5_' + L.year + '.pdf';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </body>
