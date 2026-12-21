@@ -3211,6 +3211,8 @@
             <div class="kum-btns">
               <button class="kum-btn" onclick="lpDownload('obb')">⬇ Word OBB</button>
               <button class="kum-btn" onclick="lpDownload('kpi')">⬇ Word KPI PK1-n5</button>
+              <button class="kum-btn" onclick="lpXlsx('obb')">⬇ Excel OBB (formula)</button>
+              <button class="kum-btn" onclick="lpXlsx('kpi')">⬇ Excel KPI PK1-n5 (formula)</button>
             </div>
           </div>
           <div id="lp-out"></div>
@@ -3464,7 +3466,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 11.0&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 11.1&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -11124,7 +11126,7 @@ function lpRender() {
   }
   const year = selY.value, q = parseInt(selQ.value, 10), D = lpData(year, q), n = v => v.toLocaleString('en-US');
   const hasC = D.periods.length > 1;
-  let h = '<div class="kum-cap">Angka <b>eDPF</b> bagi suku dipilih (Status Serbuan = Berjaya bagi OBB; Sub-KPI PK1-n5 bagi KPI). Lajur i.pharmacy, perbezaan, peratus OBB, ulasan dan tandatangan diisi sendiri dalam Word.</div>';
+  let h = '<div class="kum-cap">Angka <b>eDPF</b> bagi suku dipilih (Status Serbuan = Berjaya bagi OBB; Sub-KPI PK1-n5 bagi KPI). Lajur i.pharmacy diisi sendiri; Excel (formula) mengira perbezaan dan peratus secara automatik.</div>';
   h += '<div class="kum-wrap"><table class="kum-tbl"><thead><tr><th class="kum-l">Negeri</th><th>Sasaran</th><th>OBB ' + D.Q.l + '</th>' + (hasC ? '<th>OBB ' + D.Q.cl + '</th>' : '') +
     '<th>KPI N/D ' + D.Q.l + '</th>' + (hasC ? '<th>KPI N/D ' + D.Q.cl + '</th>' : '') + '</tr></thead><tbody>';
   D.rows.forEach(r => { h += '<tr class="kum-sub"><td>' + cpoEsc(r.h) + '</td><td class="kum-n">' + r.sas.toFixed(1) + '</td><td class="kum-n">' + n(r.oq) + '</td>' + (hasC ? '<td class="kum-n">' + n(r.oc) + '</td>' : '') +
@@ -11223,6 +11225,68 @@ function lpZip(files) {
   let cl = 0; cen.forEach(c => cl += c.length);
   const end = new Uint8Array([0x50,0x4b,5,6, 0,0, 0,0, ...u16(files.length), ...u16(files.length), ...u32(cl), ...u32(off), 0,0]);
   return new Blob(parts.concat(cen, [end]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+/* ===== v11.1 : Excel berformula ===== */
+function lpXlsx(jenis) {
+  if (!rawData || !rawData.length) { alert('Tiada data dimuatkan.'); return; }
+  const year = document.getElementById('lp-tahun').value, q = parseInt(document.getElementById('lp-suku').value, 10);
+  const D = lpData(year, q), Q = D.Q, wb = XLSX.utils.book_new();
+  const A = (c, r) => XLSX.utils.encode_cell({ c, r });
+  const F = (ws, c, r, f) => { ws[A(c, r)] = { t: 'n', f }; };
+  const periods = D.periods.map(p => ({ key: p.key, l: p.l, cum: p.key === 'c' }));
+  periods.forEach(p => {
+    const first = 5, last = first + 14, tot = last + 1;              // baris data (indeks 0): 5..19, JUMLAH 20
+    const R = r => r + 1;                                              // nombor baris Excel
+    const title = 'LAPORAN PEMANTAUAN PELAPORAN ' + (jenis === 'obb' ? 'OBB' : 'KPI PK1-n5') + ' — Q' + q + ' (' + p.l + ' ' + year + ')';
+    let aoa, merges = [], cols;
+    if (jenis === 'obb') {
+      const withSas = (q === 1) || p.cum;
+      if (withSas) {
+        aoa = [[title], ['Isi lajur i.pharmacy (kuning); Perbezaan dan Peratus dikira automatik.'], [], ['BIL', 'NEGERI', 'SASARAN', 'SUMBER MAKLUMAT', '', 'Perbezaan (i.pharmacy vs eDPF)', 'Peratus (i.pharmacy)'], ['', '', '', 'i.pharmacy', 'eDPF', '', '']];
+        D.rows.forEach((r, i) => aoa.push([i + 1, r.h, r.sas, '', r['o' + p.key], '', '']));
+        aoa.push(['JUMLAH', '', '', '', '', '', '']);
+        merges = [{ s: { r: 3, c: 3 }, e: { r: 3, c: 4 } }, { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } }, { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } }, { s: { r: 3, c: 2 }, e: { r: 4, c: 2 } }, { s: { r: 3, c: 5 }, e: { r: 4, c: 5 } }, { s: { r: 3, c: 6 }, e: { r: 4, c: 6 } }, { s: { r: tot, c: 0 }, e: { r: tot, c: 1 } }];
+        cols = [6, 16, 11, 13, 11, 18, 16];
+      } else {
+        aoa = [[title], ['Isi lajur i.pharmacy; Perbezaan dikira automatik.'], [], ['BIL', 'NEGERI', 'SUMBER MAKLUMAT', '', 'Perbezaan (i.pharmacy vs eDPF)'], ['', '', 'i.pharmacy', 'eDPF', '']];
+        D.rows.forEach((r, i) => aoa.push([i + 1, r.h, '', r['o' + p.key], '']));
+        aoa.push(['JUMLAH', '', '', '', '']);
+        merges = [{ s: { r: 3, c: 2 }, e: { r: 3, c: 3 } }, { s: { r: 3, c: 0 }, e: { r: 4, c: 0 } }, { s: { r: 3, c: 1 }, e: { r: 4, c: 1 } }, { s: { r: 3, c: 4 }, e: { r: 4, c: 4 } }, { s: { r: tot, c: 0 }, e: { r: tot, c: 1 } }];
+        cols = [6, 16, 13, 11, 18];
+      }
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const ci = withSas ? 3 : 2, ce = ci + 1, cd = ce + 1;
+      for (let r = first; r <= last; r++) {
+        F(ws, cd, r, 'IF(' + A(ci, r) + '="","",' + A(ci, r) + '-' + A(ce, r) + ')');
+        if (withSas) F(ws, 6, r, 'IF(' + A(ci, r) + '="","",ROUND(' + A(ci, r) + '/' + A(2, r) + '*100,1))');
+      }
+      const rg = c => A(c, first) + ':' + A(c, last);
+      if (withSas) ws[A(2, tot)] = { t: 'n', v: D.sasNas };
+      F(ws, ci, tot, 'IF(COUNT(' + rg(ci) + ')=0,"",SUM(' + rg(ci) + '))');
+      F(ws, ce, tot, 'SUM(' + rg(ce) + ')');
+      F(ws, cd, tot, 'IF(' + A(ci, tot) + '="","",' + A(ci, tot) + '-' + A(ce, tot) + ')');
+      if (withSas) F(ws, 6, tot, 'IF(' + A(ci, tot) + '="","",ROUND(' + A(ci, tot) + '/' + A(2, tot) + '*100,1))');
+      ws['!merges'] = merges; ws['!cols'] = cols.map(w => ({ wch: w }));
+      XLSX.utils.book_append_sheet(wb, ws, p.cum ? 'Kumulatif ' + p.l : 'Q' + q + ' ' + p.l);
+    } else {
+      aoa = [[title], ['Isi lajur i.pharmacy (N dan D); peratus dikira automatik.'], [], ['BIL', 'NEGERI', 'SUMBER MAKLUMAT', '', '', '', '% i.pharmacy', '% eDPF', 'CATATAN'], ['', '', 'i.pharmacy', '', 'eDPF', '', '', '', ''], ['', '', 'N', 'D', 'N', 'D', '', '', '']];
+      D.rows.forEach((r, i) => aoa.push([i + 1, r.h, '', '', r['n' + p.key], r['d' + p.key], '', '', '']));
+      aoa.push(['JUMLAH', '', '', '', '', '', '', '', '']); aoa.push(['PERATUS', '', '', '', '', '', '', '', '']);
+      const f0 = 6, l0 = f0 + 14, t0 = l0 + 1, p0 = t0 + 1;
+      merges = [{ s: { r: 3, c: 2 }, e: { r: 3, c: 5 } }, { s: { r: 4, c: 2 }, e: { r: 4, c: 3 } }, { s: { r: 4, c: 4 }, e: { r: 4, c: 5 } }, { s: { r: 3, c: 0 }, e: { r: 5, c: 0 } }, { s: { r: 3, c: 1 }, e: { r: 5, c: 1 } }, { s: { r: 3, c: 6 }, e: { r: 5, c: 6 } }, { s: { r: 3, c: 7 }, e: { r: 5, c: 7 } }, { s: { r: 3, c: 8 }, e: { r: 5, c: 8 } }, { s: { r: t0, c: 0 }, e: { r: t0, c: 1 } }, { s: { r: p0, c: 0 }, e: { r: p0, c: 1 } }];
+      const ws = XLSX.utils.aoa_to_sheet(aoa);
+      const pc = (n, d, r) => 'IF(OR(' + A(n, r) + '="",' + A(d, r) + '="",' + A(d, r) + '=0),"",ROUND(' + A(n, r) + '/' + A(d, r) + '*100,2))';
+      for (let r = f0; r <= t0; r++) { F(ws, 6, r, pc(2, 3, r)); F(ws, 7, r, pc(4, 5, r)); }
+      const rg = c => A(c, f0) + ':' + A(c, l0);
+      [2, 3].forEach(c => F(ws, c, t0, 'IF(COUNT(' + rg(c) + ')=0,"",SUM(' + rg(c) + '))'));
+      [4, 5].forEach(c => F(ws, c, t0, 'SUM(' + rg(c) + ')'));
+      F(ws, 6, p0, A(6, t0)); F(ws, 7, p0, A(7, t0));
+      ws['!merges'] = merges; ws['!cols'] = [6, 16, 9, 9, 9, 9, 13, 11, 28].map(w => ({ wch: w }));
+      XLSX.utils.book_append_sheet(wb, ws, p.cum ? 'Kumulatif ' + p.l : 'Q' + q + ' ' + p.l);
+    }
+  });
+  wb.Workbook = { CalcPr: { fullCalcOnLoad: true } };
+  XLSX.writeFile(wb, 'LAPORAN_PEMANTAUAN_' + (jenis === 'obb' ? 'OBB' : 'KPI') + '_Q' + q + '_' + year + '_formula.xlsx');
 }
 function lpDownload(jenis) {
   if (!rawData || !rawData.length) { alert('Tiada data dimuatkan.'); return; }
