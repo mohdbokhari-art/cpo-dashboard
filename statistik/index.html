@@ -3540,7 +3540,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 11.4&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 11.5&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -11520,7 +11520,7 @@ function wubRender() {
   const ik = document.getElementById('wub-kadar'), ip = document.getElementById('wub-purata');
   if (!ik.dataset.e || ik.dataset.y !== year) { ik.value = WUB.obs.kadar; ip.value = WUB.obs.purata; ik.dataset.e = ''; ik.dataset.y = year; }
   wubAnggaran();
-  document.getElementById('wub-note2').textContent = (A.J ? '' : '⚠ Data serbuan belum dimuatkan — negeri tidak dapat dipadankan. ') + 'Nilai wang uji beli ialah bukti tunai dan berasingan daripada nilai rampasan produk (tidak dicampur). Daftar ini hanya mencatat wang yang berjaya dirampas; wang uji beli yang gagal dirampas tidak terkandung dalam angka ini.';
+  document.getElementById('wub-note2').textContent = (A.J ? '' : '⚠ Data serbuan belum dimuatkan — negeri tidak dapat dipadankan. ') + (SQ && SQ.ready ? '' : 'Lajur No. Siasatan kosong kerana daftar siasatan belum dimuat naik. ') + 'Nilai wang uji beli ialah bukti tunai dan berasingan daripada nilai rampasan produk (tidak dicampur). Daftar ini hanya mencatat wang yang berjaya dirampas; wang uji beli yang gagal dirampas tidak terkandung dalam angka ini.';
   wubKawBuild(); wubKawRender();
 }
 function wubAngCalc() {
@@ -11538,10 +11538,17 @@ function wubAnggaran() {
 function wubResetAng() { const ik = document.getElementById('wub-kadar'); ik.dataset.e = ''; wubRender(); }
 
 /* ── Kawalan ── */
+function wubSqNo(ruj) {          // No. Siasatan berpaut pada serbuan (daftar siasatan, melalui tag dalam daftar rampasan)
+  try {
+    if (!SQ || !SQ.ready || !SQ.byRuj || !ruj) return '';
+    if (!WUB.sqIdx || WUB.sqRef !== SQ.byRuj) { WUB.sqIdx = new Map(); SQ.byRuj.forEach((o, k) => WUB.sqIdx.set(sqNorm(k), k)); WUB.sqRef = SQ.byRuj; }
+    const k = WUB.sqIdx.get(sqNorm(ruj)); return k ? (sqFields(k).sqNoIP || '') : '';
+  } catch (e) { return ''; }
+}
 function wubKawBuild() {
   const J = wubJoin(), items = WUB.items, today = Math.floor(Date.now() / 864e5), L = {};
-  const R = it => ({ ruj: it.ruj, tub: sqDayStr(it.tub), peg: it.peg, siri: it.siri, jenis: it.jenisRaw, nilai: it.nilai, tser: sqDayStr(it.tser), io: it.io });
-  const C0 = [['ruj', 'No. Rujukan Serbuan'], ['tub', 'Tarikh Uji Beli'], ['peg', 'Pegawai Serbuan'], ['siri', 'No. Siri Wang'], ['jenis', 'Jenis'], ['nilai', 'Nilai (RM)'], ['tser', 'Tarikh Serahan IO'], ['io', 'Nama IO']];
+  const R = it => ({ ruj: it.ruj, sq: wubSqNo(it.ruj), tub: sqDayStr(it.tub), peg: it.peg, siri: it.siri, jenis: it.jenisRaw, nilai: it.nilai, tser: sqDayStr(it.tser), io: it.io });
+  const C0 = [['ruj', 'No. Rujukan Serbuan'], ['sq', 'No. Siasatan'], ['tub', 'Tarikh Uji Beli'], ['peg', 'Pegawai Serbuan'], ['siri', 'No. Siri Wang'], ['jenis', 'Jenis'], ['nilai', 'Nilai (RM)'], ['tser', 'Tarikh Serahan IO'], ['io', 'Nama IO']];
   const sg = new Map(); items.forEach(it => { const k = sqNorm(it.siri); if (k) { if (!sg.has(k)) sg.set(k, []); sg.get(k).push(it); } });
   L.k1 = { t: '① No. Siri Wang berulang', c: C0.concat([['kali', 'Bil. kali dalam daftar']]), r: [] };
   sg.forEach(a => { if (a.length > 1) a.forEach(it => L.k1.r.push(Object.assign(R(it), { kali: a.length }))); });
@@ -11549,7 +11556,7 @@ function wubKawBuild() {
   L.k3 = { t: '③ Tarikh uji beli selepas tarikh serbuan', c: C0.concat([['tsb', 'Tarikh Serbuan']]), r: J ? items.filter(it => { const e = J.get(it.rn); return e && e.tsb !== null && it.tub !== null && it.tub > e.tsb; }).map(it => Object.assign(R(it), { tsb: sqDayStr(J.get(it.rn).tsb) })) : [] };
   L.k4 = { t: '④ Tarikh serahan kepada IO sebelum tarikh uji beli', c: C0, r: items.filter(it => it.tser !== null && it.tub !== null && it.tser < it.tub).map(R) };
   const sb = new Map(); items.forEach(it => { let s = sb.get(it.rn); if (!s) { s = { ruj: it.ruj, w: 0, b: 0 }; sb.set(it.rn, s); } if (it.j === 'B') s.b += it.nilai; else s.w += it.nilai; });
-  L.k5 = { t: '⑤ Baki melebihi Wang UB / ada Baki tiada Wang (serbuan sama)', c: [['ruj', 'No. Rujukan Serbuan'], ['w', 'Jumlah Wang UB (RM)'], ['b', 'Jumlah Baki (RM)']], r: [...sb.values()].filter(s => s.b > s.w).map(s => ({ ruj: s.ruj, w: s.w, b: s.b })) };
+  L.k5 = { t: '⑤ Baki melebihi Wang UB / ada Baki tiada Wang (serbuan sama)', c: [['ruj', 'No. Rujukan Serbuan'], ['sq', 'No. Siasatan'], ['w', 'Jumlah Wang UB (RM)'], ['b', 'Jumlah Baki (RM)']], r: [...sb.values()].filter(s => s.b > s.w).map(s => ({ ruj: s.ruj, sq: wubSqNo(s.ruj), w: s.w, b: s.b })) };
   const buckets = [0, 0, 0, 0], BL = ['0–30 hari', '31–60 hari', '61–90 hari', '> 90 hari'];
   L.k6 = { t: '⑥ Belum diserahkan kepada IO (umur dari tarikh uji beli)', c: C0.concat([['umur', 'Umur (hari)'], ['kump', 'Kumpulan umur']]), r: [] };
   items.filter(it => it.tser === null && it.tub !== null).forEach(it => { const u = today - it.tub, b = u <= 30 ? 0 : u <= 60 ? 1 : u <= 90 ? 2 : 3; buckets[b]++; L.k6.r.push(Object.assign(R(it), { umur: u, kump: BL[b] })); });
@@ -11586,9 +11593,9 @@ function wubExcel() {
   bl.push(['JUMLAH', T.s, T.p, T.w, T.b, T.w + T.b, T.w - T.b]);
   const ng = [['Negeri', 'Serbuan UB', 'Keping', 'Wang UB (RM)', 'Baki (RM)', 'Wang dirampas (RM)', 'Kos bersih (RM)', 'Serbuan Berjaya OBB', '% serbuan guna UB']].concat(nr.map(r => [r.h, r.ub, r.p, r.w, r.b, r.w + r.b, r.w - r.b, r.ob, r.pct === null ? '' : Math.round(r.pct * 10) / 10]));
   const pg = [['Pegawai serbuan', 'Serbuan', 'Keping', 'Wang UB (RM)', 'Baki (RM)', 'Wang dirampas (RM)']].concat([...A.peg.entries()].sort((a, b) => (b[1].w + b[1].b) - (a[1].w + a[1].b)).map(([n, o]) => [n, o.s.size, o.p, o.w, o.b, o.w + o.b]));
-  const J = A.J, sw = [['No. Rujukan Serbuan', 'Negeri', 'Tarikh Uji Beli', 'Pegawai Serbuan', 'Nama AP', 'Tanda Barang', 'No. Siri Wang', 'Jenis', 'Nilai (RM)', 'Tarikh Serahan IO', 'Nama IO']];
-  WUB.items.filter(it => wubYear(it) === year).forEach(it => { const e = J ? J.get(it.rn) : null; sw.push([it.ruj, e ? e.negeri : '(TIADA PADANAN)', sqDayStr(it.tub), it.peg, it.ap, it.tanda, it.siri, it.jenisRaw, it.nilai, sqDayStr(it.tser), it.io]); });
-  wubXlsx([['Bulanan', bl, [10, 10, 10, 15, 14, 15, 15]], ['Negeri', ng, [16, 11, 9, 15, 14, 15, 15, 14, 14]], ['Pegawai', pg, [28, 10, 9, 15, 14, 15]], ['Senarai wang', sw, [22, 16, 13, 24, 20, 20, 16, 18, 12, 14, 20]]], 'WANG_UJI_BELI_' + year + '.xlsx');
+  const J = A.J, sw = [['No. Rujukan Serbuan', 'No. Siasatan', 'Negeri', 'Tarikh Uji Beli', 'Pegawai Serbuan', 'Nama AP', 'Tanda Barang', 'No. Siri Wang', 'Jenis', 'Nilai (RM)', 'Tarikh Serahan IO', 'Nama IO']];
+  WUB.items.filter(it => wubYear(it) === year).forEach(it => { const e = J ? J.get(it.rn) : null; sw.push([it.ruj, wubSqNo(it.ruj), e ? e.negeri : '(TIADA PADANAN)', sqDayStr(it.tub), it.peg, it.ap, it.tanda, it.siri, it.jenisRaw, it.nilai, sqDayStr(it.tser), it.io]); });
+  wubXlsx([['Bulanan', bl, [10, 10, 10, 15, 14, 15, 15]], ['Negeri', ng, [16, 11, 9, 15, 14, 15, 15, 14, 14]], ['Pegawai', pg, [28, 10, 9, 15, 14, 15]], ['Senarai wang', sw, [22, 20, 16, 13, 24, 20, 20, 16, 18, 12, 14, 20]]], 'WANG_UJI_BELI_' + year + '.xlsx');
 }
 function wubExcelAnggaran() {
   const C = wubAngCalc(), A = XLSX.utils.encode_cell, ws = XLSX.utils.aoa_to_sheet([
