@@ -3194,6 +3194,31 @@
       </div>
     </div>
 
+    <!-- VSEC: LAPORAN PEMANTAUAN OBB & KPI (v11.0) -->
+    <div class="vsec-wrap">
+      <div class="vsec-header" onclick="toggleVsec('pemantauan')">
+        <div class="vsec-title">📝 LAPORAN PEMANTAUAN <small>OBB &amp; KPI PK1-n5 · jana fail Word</small></div>
+        <button class="vsec-toggle" id="vsec-btn-pemantauan" onclick="event.stopPropagation();toggleVsec('pemantauan')">
+          <span class="vsec-arrow" id="vsec-arrow-pemantauan">▼</span> PAPARKAN
+        </button>
+      </div>
+      <div class="vsec-body" id="vsec-body-pemantauan">
+        <div class="vsec-inner">
+          <div class="kum-bar">
+            <div class="kum-ctl"><label>Tahun</label><select id="lp-tahun" onchange="lpRender()"></select></div>
+            <div class="kum-ctl"><label>Suku</label><select id="lp-suku" onchange="lpRender()">
+              <option value="1">Q1 (Jan–Mac)</option><option value="2">Q2 (Apr–Jun)</option><option value="3">Q3 (Jul–Sep)</option><option value="4">Q4 (Okt–Dis)</option></select></div>
+            <div class="kum-btns">
+              <button class="kum-btn" onclick="lpDownload('obb')">⬇ Word OBB</button>
+              <button class="kum-btn" onclick="lpDownload('kpi')">⬇ Word KPI PK1-n5</button>
+            </div>
+          </div>
+          <div id="lp-out"></div>
+          <div class="sq-note-line" id="lp-note"></div>
+        </div>
+      </div>
+    </div>
+
     <!-- VSEC 5: BUKU STATISTIK -->
     <div class="vsec-wrap">
       <div class="vsec-header" onclick="toggleVsec('buku')">
@@ -3439,7 +3464,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 10.23&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 11.0&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -4233,7 +4258,7 @@ const chartDefaults = {
 // ─────────────────────────────────────────────
 // VISUAL SECTION TOGGLE — default: hidden
 // ─────────────────────────────────────────────
-const vsecState = { trend: false, siasatan: false, kumulatif: false, peta: false, agensi: false, kpiobb: false, buku: false };
+const vsecState = { trend: false, siasatan: false, kumulatif: false, pemantauan: false, peta: false, agensi: false, kpiobb: false, buku: false };
 
 // ── OBB OUTPUT 7 SASARAN (hardcode)
 // Kunci ikut nama negeri dalam data Excel
@@ -4306,6 +4331,7 @@ function toggleVsec(id) {
     if (id === 'siasatan' && typeof sqUpdateKpi === 'function') sqUpdateKpi();
     if (id === 'kumulatif' && typeof kumRender === 'function') kumRender();
     if (id === 'kpiobb' && typeof pkRender === 'function') pkRender();
+    if (id === 'pemantauan' && typeof lpRender === 'function') lpRender();
     // Update charts bila trend section dibuka
     if (id === 'trend' && typeof updateCharts === 'function') {
       setTimeout(updateCharts, 50);
@@ -11029,6 +11055,191 @@ function kamusRender() {
     '<tr><th>Aras Asas</th><td>' + K.aras.map(a => cpoEsc(a[0]) + ' – ' + cpoEsc(a[1])).join('<br>') + '</td></tr>' +
     '<tr><th>Penanda Aras</th><td>' + cpoEsc(K.penanda) + '</td></tr></table>';
   out.innerHTML = h;
+}
+</script>
+<script>
+/* ===== v11.0 : LAPORAN PEMANTAUAN OBB & KPI (jana .docx) ===== */
+const LP_NEG = [['Johor','JOHOR'],['Kedah','KEDAH'],['Kelantan','KELANTAN'],['Melaka','MELAKA'],['Negeri Sembilan','N. SEMBILAN'],['Pahang','PAHANG'],['Perak','PERAK'],['Perlis','PERLIS'],
+  ['Pulau Pinang','P. PINANG'],['Sabah','SABAH'],['Sarawak','SARAWAK'],['Selangor','SELANGOR'],['Terengganu','TERENGGANU'],['WP Kuala Lumpur & Putrajaya','WP KL&P'],['WP Labuan','WP LABUAN']];
+const LP_SASARAN = { '2026': { 'Johor':174, 'Kedah':73.5, 'Kelantan':73.5, 'Melaka':36.8, 'Negeri Sembilan':60, 'Pahang':73.5, 'Perak':105, 'Perlis':31.5, 'Pulau Pinang':99.8, 'Sabah':94.5, 'Sarawak':94.5, 'Selangor':174, 'Terengganu':63, 'WP Kuala Lumpur & Putrajaya':131.3, 'WP Labuan':15 } };
+const LP_SASARAN_NAS = { '2026': 1300 };
+const LP_Q = { 1: { m: [1,2,3], l: 'JAN-MAC' }, 2: { m: [4,5,6], l: 'APR-JUN', cm: [1,2,3,4,5,6], cl: 'JAN-JUN' }, 3: { m: [7,8,9], l: 'JUL-SEP', cm: [1,2,3,4,5,6,7,8,9], cl: 'JAN-SEP' }, 4: { m: [10,11,12], l: 'OKT-DIS', cm: [1,2,3,4,5,6,7,8,9,10,11,12], cl: 'JAN-DIS' } };
+let lpObbCache = { ref: null, map: null };
+const LP_OBBKEY = { 'Johor':'NEGERI JOHOR','Kedah':'NEGERI KEDAH','Kelantan':'NEGERI KELANTAN','Melaka':'NEGERI MELAKA','Negeri Sembilan':'NEGERI SEMBILAN','Pahang':'NEGERI PAHANG','Perak':'NEGERI PERAK','Perlis':'NEGERI PERLIS','Pulau Pinang':'NEGERI PULAU PINANG','Sabah':'NEGERI SABAH','Sarawak':'NEGERI SARAWAK','Selangor':'NEGERI SELANGOR','Terengganu':'NEGERI TERENGGANU','WP Kuala Lumpur & Putrajaya':'WP KUALA LUMPUR & PUTRAJAYA','WP Labuan':'WP LABUAN' };
+
+function lpObbBuild() {      // tahun -> negeri -> bulan -> Set(rujukan serbuan berjaya)
+  if (lpObbCache.ref === rawData && lpObbCache.map) return lpObbCache.map;
+  const map = {};
+  rawData.forEach(r => {
+    if (!r.__tahun || r.__statusserbuan !== 'Berjaya' || !r.__rujukan) return;
+    const k = pkKey(r.__negeri), m = r.__bulan_num || 0;
+    const y = (map[r.__tahun] = map[r.__tahun] || {}), n = (y[k] = y[k] || {});
+    (n[m] = n[m] || new Set()).add(r.__rujukan);
+  });
+  lpObbCache = { ref: rawData, map };
+  return map;
+}
+function lpObbCount(year, key, months) {
+  const n = (lpObbBuild()[year] || {})[key]; if (!n) return 0;
+  const u = new Set(); months.forEach(m => { if (n[m]) n[m].forEach(x => u.add(x)); }); return u.size;
+}
+function lpObbExcluded(year, months) {    // serbuan berjaya tanpa negeri dikenali (BPF KKM / tiada negeri) — tidak masuk jadual
+  const y = lpObbBuild()[year] || {}; const u = new Set();
+  Object.keys(y).forEach(k => { if (LP_NEG.some(x => x[0] === k)) return; months.forEach(m => { if (y[k][m]) y[k][m].forEach(x => u.add(x)); }); });
+  return u.size;
+}
+function lpData(year, q) {
+  const Q = LP_Q[q], pm = pkBuild(), sas = LP_SASARAN[year] || null;
+  const sasOf = k => sas ? sas[k] : ((OBB_SASARAN[year] || {})[LP_OBBKEY[k]] || 0);
+  const periods = [{ key: 'q', m: Q.m, l: Q.l }];
+  if (Q.cm) periods.push({ key: 'c', m: Q.cm, l: Q.cl });
+  const out = { year, q, Q, rows: [], periods, sasNas: 0 };
+  LP_NEG.forEach(([k, h]) => {
+    const row = { k, h, sas: sasOf(k) };
+    periods.forEach(p => {
+      row['o' + p.key] = lpObbCount(year, k, p.m);
+      const a = pkAgg(pm, year, p.m), i = PK_COLS.indexOf(k);
+      row['n' + p.key] = a.perNeg[i].n; row['d' + p.key] = a.perNeg[i].d;
+    });
+    out.rows.push(row);
+  });
+  out.sasNas = LP_SASARAN_NAS[year] || out.rows.reduce((a, r) => a + r.sas, 0);
+  out.tot = {};
+  periods.forEach(p => { ['o', 'n', 'd'].forEach(f => out.tot[f + p.key] = out.rows.reduce((a, r) => a + r[f + p.key], 0)); });
+  out.excl = periods.map(p => lpObbExcluded(year, p.m));
+  return out;
+}
+
+function lpRender() {
+  const out = document.getElementById('lp-out'); if (!out) return;
+  const selY = document.getElementById('lp-tahun'), selQ = document.getElementById('lp-suku');
+  if (!rawData || !rawData.length) { out.innerHTML = '<div class="kum-cap">Tiada data dimuatkan.</div>'; return; }
+  const ys = [...new Set(rawData.map(r => r.__tahun).filter(Boolean))].sort();
+  if (selY.options.length !== ys.length || [...selY.options].some((o, i) => o.value !== ys[i])) {
+    const prev = selY.value;
+    selY.innerHTML = ys.map(y => '<option value="' + cpoEsc(y) + '">' + cpoEsc(y) + '</option>').join('');
+    selY.value = ys.includes(prev) ? prev : ys[ys.length - 1];
+    let mx = 0; rawData.forEach(r => { if (r.__tahun === selY.value && r.__bulan_num > mx) mx = r.__bulan_num; });
+    if (!selQ.dataset.set) { selQ.value = String(Math.max(1, Math.ceil(mx / 3))); selQ.dataset.set = '1'; }
+  }
+  const year = selY.value, q = parseInt(selQ.value, 10), D = lpData(year, q), n = v => v.toLocaleString('en-US');
+  const hasC = D.periods.length > 1;
+  let h = '<div class="kum-cap">Angka <b>eDPF</b> bagi suku dipilih (Status Serbuan = Berjaya bagi OBB; Sub-KPI PK1-n5 bagi KPI). Lajur i.pharmacy, perbezaan, peratus OBB, ulasan dan tandatangan diisi sendiri dalam Word.</div>';
+  h += '<div class="kum-wrap"><table class="kum-tbl"><thead><tr><th class="kum-l">Negeri</th><th>Sasaran</th><th>OBB ' + D.Q.l + '</th>' + (hasC ? '<th>OBB ' + D.Q.cl + '</th>' : '') +
+    '<th>KPI N/D ' + D.Q.l + '</th>' + (hasC ? '<th>KPI N/D ' + D.Q.cl + '</th>' : '') + '</tr></thead><tbody>';
+  D.rows.forEach(r => { h += '<tr class="kum-sub"><td>' + cpoEsc(r.h) + '</td><td class="kum-n">' + r.sas.toFixed(1) + '</td><td class="kum-n">' + n(r.oq) + '</td>' + (hasC ? '<td class="kum-n">' + n(r.oc) + '</td>' : '') +
+    '<td class="kum-n">' + r.nq + '/' + r.dq + '</td>' + (hasC ? '<td class="kum-n">' + r.nc + '/' + r.dc + '</td>' : '') + '</tr>'; });
+  h += '<tr class="kum-hl"><td>JUMLAH</td><td class="kum-n">' + D.sasNas.toFixed(1) + '</td><td class="kum-n">' + n(D.tot.oq) + '</td>' + (hasC ? '<td class="kum-n">' + n(D.tot.oc) + '</td>' : '') +
+    '<td class="kum-n">' + D.tot.nq + '/' + D.tot.dq + '</td>' + (hasC ? '<td class="kum-n">' + D.tot.nc + '/' + D.tot.dc + '</td>' : '') + '</tr></tbody></table></div>';
+  out.innerHTML = h;
+  const ex = D.excl.reduce((a, b) => a + b, 0);
+  document.getElementById('lp-note').textContent = 'Jumlah = hasil tambah 15 negeri. ' + (ex ? 'Serbuan berjaya tanpa negeri dikenali (contohnya BPF KKM) tidak dimasukkan dalam jadual OBB: ' + D.excl.map((x, i) => D.periods[i].l + ' = ' + x).join(', ') + '. ' : '') +
+    'Sasaran negeri mengikut laporan contoh (' + (LP_SASARAN[year] ? 'nilai berperpuluhan' : 'nilai OBB tahun ini') + ').';
+}
+
+/* ── Penjana .docx ringkas (tanpa pustaka luar) ── */
+const lpEsc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const lpRun = (t, o) => { o = o || {}; return '<w:r><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/>' + (o.b ? '<w:b/><w:bCs/>' : '') + (o.u ? '<w:u w:val="single"/>' : '') + (o.sz ? '<w:sz w:val="' + o.sz + '"/><w:szCs w:val="' + o.sz + '"/>' : '') + '</w:rPr><w:t xml:space="preserve">' + lpEsc(t) + '</w:t></w:r>'; };
+const lpP = (t, o) => { o = o || {}; return '<w:p><w:pPr><w:spacing w:before="' + (o.before || 0) + '" w:after="' + (o.after === undefined ? 160 : o.after) + '" w:line="259" w:lineRule="auto"/>' + (o.jc ? '<w:jc w:val="' + o.jc + '"/>' : '') + '</w:pPr>' + (t === '' || t == null ? '' : lpRun(t, o)) + '</w:p>'; };
+const lpC = (t, w, o) => { o = o || {}; return '<w:tc><w:tcPr><w:tcW w:w="' + w + '" w:type="dxa"/>' + (o.span ? '<w:gridSpan w:val="' + o.span + '"/>' : '') + (o.vm ? '<w:vMerge' + (o.vm === 'r' ? ' w:val="restart"' : '') + '/>' : '') + (o.shade ? '<w:shd w:val="clear" w:color="auto" w:fill="' + o.shade + '"/>' : '') + '<w:vAlign w:val="center"/></w:tcPr>' + lpP(t, { b: o.b, jc: o.jc === undefined ? 'center' : o.jc, after: 0, sz: o.sz }) + '</w:tc>'; };
+const lpTr = (cells, h) => '<w:tr>' + (h ? '<w:trPr><w:trHeight w:val="' + h + '" w:hRule="atLeast"/></w:trPr>' : '') + cells.join('') + '</w:tr>';
+const lpBorders = on => '<w:tblBorders>' + ['top','left','bottom','right','insideH','insideV'].map(s => '<w:' + s + (on ? ' w:val="single" w:sz="4" w:space="0" w:color="000000"' : ' w:val="none" w:sz="0" w:space="0" w:color="auto"') + '/>').join('') + '</w:tblBorders>';
+const lpTbl = (grid, rows, borders) => '<w:tbl><w:tblPr><w:tblW w:w="' + grid.reduce((a, b) => a + b, 0) + '" w:type="dxa"/>' + lpBorders(borders) + '<w:tblLayout w:type="fixed"/><w:tblCellMar><w:left w:w="70" w:type="dxa"/><w:right w:w="70" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>' + grid.map(g => '<w:gridCol w:w="' + g + '"/>').join('') + '</w:tblGrid>' + rows.join('') + '</w:tbl>';
+const LP_H = 'D9D9D9';
+
+function lpInfoTable(rows) {
+  const g = [1500, 284, 7242];
+  return lpTbl(g, rows.map(r => lpTr([lpC(r[0], g[0], { jc: 'left' }), lpC(':', g[1], { jc: 'left' }), lpC(r[1], g[2], { jc: 'left' })])), false);
+}
+function lpTail() {
+  const g = [4513, 4513];
+  return lpP('ULASAN', { b: 1, u: 1, before: 200 }) + lpP('') + lpP('') + lpP('') +
+    lpP('ULASAN KETUA SEKSYEN', { b: 1, u: 1, before: 200 }) +
+    lpTbl([9026], [lpTr([lpC('', 9026, { jc: 'left' })], 1700)], true) + lpP('', { after: 120 }) +
+    lpTbl(g, [lpTr([lpC('Disediakan oleh:', g[0], { b: 1, jc: 'left' }), lpC('', g[1])], 360), lpTr([lpC('', g[0]), lpC('', g[1])], 700),
+      lpTr([lpC('Disemak oleh:', g[0], { b: 1, jc: 'left' }), lpC('Disahkan oleh', g[1], { b: 1, jc: 'left' })], 360), lpTr([lpC('', g[0]), lpC('', g[1])], 1000)], false);
+}
+function lpObbTable(D, per, withSas) {
+  const f1 = x => x.toFixed(1);
+  const g = withSas ? [560, 1350, 1100, 1300, 1100, 1900, 1716] : [700, 2300, 2000, 2000, 2026];
+  const hdr1 = withSas
+    ? [lpC('BIL', g[0], { b: 1, vm: 'r', shade: LP_H }), lpC('NEGERI', g[1], { b: 1, vm: 'r', shade: LP_H }), lpC('SASARAN', g[2], { b: 1, vm: 'r', shade: LP_H }), lpC('SUMBER MAKLUMAT', g[3] + g[4], { b: 1, span: 2, shade: LP_H }), lpC('Perbezaan (i.pharmacy vs eDPF)', g[5], { b: 1, vm: 'r', shade: LP_H }), lpC('Peratus (i.pharmacy)', g[6], { b: 1, vm: 'r', shade: LP_H })]
+    : [lpC('BIL', g[0], { b: 1, vm: 'r', shade: LP_H }), lpC('NEGERI', g[1], { b: 1, vm: 'r', shade: LP_H }), lpC('SUMBER MAKLUMAT', g[2] + g[3], { b: 1, span: 2, shade: LP_H }), lpC('Perbezaan (i.pharmacy vs eDPF)', g[4], { b: 1, vm: 'r', shade: LP_H })];
+  const hdr2 = withSas
+    ? [lpC('', g[0], { vm: 'c', shade: LP_H }), lpC('', g[1], { vm: 'c', shade: LP_H }), lpC('', g[2], { vm: 'c', shade: LP_H }), lpC('i.pharmacy', g[3], { b: 1, shade: LP_H }), lpC('eDPF', g[4], { b: 1, shade: LP_H }), lpC('', g[5], { vm: 'c', shade: LP_H }), lpC('', g[6], { vm: 'c', shade: LP_H })]
+    : [lpC('', g[0], { vm: 'c', shade: LP_H }), lpC('', g[1], { vm: 'c', shade: LP_H }), lpC('i.pharmacy', g[2], { b: 1, shade: LP_H }), lpC('eDPF', g[3], { b: 1, shade: LP_H }), lpC('', g[4], { vm: 'c', shade: LP_H })];
+  const rows = [lpTr(hdr1), lpTr(hdr2)];
+  D.rows.forEach((r, i) => rows.push(lpTr(withSas
+    ? [lpC(String(i + 1), g[0]), lpC(r.h, g[1], { jc: 'left' }), lpC(f1(r.sas), g[2]), lpC('', g[3]), lpC(String(r['o' + per]), g[4]), lpC('', g[5]), lpC('', g[6])]
+    : [lpC(String(i + 1), g[0]), lpC(r.h, g[1], { jc: 'left' }), lpC('', g[2]), lpC(String(r['o' + per]), g[3]), lpC('', g[4])])));
+  rows.push(lpTr(withSas
+    ? [lpC('JUMLAH', g[0] + g[1], { b: 1, span: 2 }), lpC(f1(D.sasNas), g[2], { b: 1 }), lpC('', g[3]), lpC(String(D.tot['o' + per]), g[4], { b: 1 }), lpC('', g[5]), lpC('', g[6])]
+    : [lpC('JUMLAH', g[0] + g[1], { b: 1, span: 2 }), lpC('', g[2]), lpC(String(D.tot['o' + per]), g[3], { b: 1 }), lpC('', g[4])]));
+  return lpTbl(g, rows, true);
+}
+function lpKpiTable(D, per) {
+  const g = [560, 1500, 700, 700, 700, 700, 2166];
+  const pct = (n, d) => d > 0 ? pkFmt(Math.round(n / d * 10000) / 100) : '';
+  const rows = [
+    lpTr([lpC('BIL', g[0], { b: 1, vm: 'r', shade: LP_H }), lpC('NEGERI', g[1], { b: 1, vm: 'r', shade: LP_H }), lpC('SUMBER MAKLUMAT', g[2] + g[3] + g[4] + g[5], { b: 1, span: 4, shade: LP_H }), lpC('CATATAN', g[6], { b: 1, vm: 'r', shade: LP_H })]),
+    lpTr([lpC('', g[0], { vm: 'c', shade: LP_H }), lpC('', g[1], { vm: 'c', shade: LP_H }), lpC('i.pharmacy', g[2] + g[3], { b: 1, span: 2, shade: LP_H }), lpC('eDPF', g[4] + g[5], { b: 1, span: 2, shade: LP_H }), lpC('', g[6], { vm: 'c', shade: LP_H })]),
+    lpTr([lpC('', g[0], { vm: 'c', shade: LP_H }), lpC('', g[1], { vm: 'c', shade: LP_H }), lpC('N', g[2], { b: 1, shade: LP_H }), lpC('D', g[3], { b: 1, shade: LP_H }), lpC('N', g[4], { b: 1, shade: LP_H }), lpC('D', g[5], { b: 1, shade: LP_H }), lpC('', g[6], { vm: 'c', shade: LP_H })])];
+  D.rows.forEach((r, i) => rows.push(lpTr([lpC(String(i + 1), g[0]), lpC(r.h, g[1], { jc: 'left' }), lpC('', g[2]), lpC('', g[3]), lpC(String(r['n' + per]), g[4]), lpC(String(r['d' + per]), g[5]), lpC('', g[6])])));
+  rows.push(lpTr([lpC('JUMLAH', g[0] + g[1], { b: 1, span: 2 }), lpC('', g[2]), lpC('', g[3]), lpC(String(D.tot['n' + per]), g[4], { b: 1 }), lpC(String(D.tot['d' + per]), g[5], { b: 1 }), lpC('', g[6])]));
+  rows.push(lpTr([lpC('PERATUS', g[0] + g[1], { b: 1, span: 2 }), lpC('', g[2] + g[3], { span: 2 }), lpC(pct(D.tot['n' + per], D.tot['d' + per]), g[4] + g[5], { b: 1, span: 2 }), lpC('', g[6])]));
+  return lpTbl(g, rows, true);
+}
+function lpBuildDoc(jenis, D) {
+  const Q = D.Q, y = D.year, hasC = !!Q.cm;
+  const nd = lpP('N: numerator, D: Denominator', { b: 1, before: 80 });
+  let b = lpP('LAPORAN PEMANTAUAN PELAPORAN ' + (jenis === 'obb' ? 'OBB' : 'KPI'), { b: 1, u: 1 });
+  if (jenis === 'obb') {
+    b += lpInfoTable([['TAJUK OBB', 'Serbuan yang dijalankan (AOTP15794)'], ['INDIKATOR', 'Serbuan berjaya diambil tindakan penguatkuasaan'], ['SUKU', 'Q' + D.q + ' (' + Q.l + ' ' + y + ')'], ['TAHUN', y]]);
+    b += lpP('PERBANDINGAN PELAPORAN Q' + D.q + ' (' + Q.l + ')', { before: 200 });
+    b += lpObbTable(D, 'q', !hasC) + nd;
+    if (hasC) b += lpP('PERBANDINGAN PELAPORAN KESELURUHAN (' + Q.cl + ')', { before: 200 }) + lpObbTable(D, 'c', true);
+  } else {
+    b += lpInfoTable([['TAJUK KPI', 'PK1: Indeks Keberkesanan Tindakan Penguatkuasaan Farmasi bagi Produk dalam Talian'], ['INDIKATOR', 'n5: % serbuan berjaya yang dijalankan melibatkan kesalahan dalam talian'], ['SUKU', 'Q' + D.q + ' (' + (hasC ? Q.cl : Q.l) + ' ' + y + ')'], ['TAHUN', y]]);
+    b += lpP('PERBANDINGAN PELAPORAN Q' + D.q + ' (' + Q.l + ')', { before: 200 }) + lpKpiTable(D, 'q') + nd;
+    if (hasC) b += lpP('PERBANDINGAN KESELURUHAN Q' + D.q + ' (' + Q.cl + ')', { before: 200 }) + lpKpiTable(D, 'c') + nd;
+  }
+  b += lpTail();
+  return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' + b +
+    '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440" w:header="708" w:footer="708" w:gutter="0"/></w:sectPr></w:body></w:document>';
+}
+/* zip tanpa mampatan */
+const LP_CRC = (function () { const t = []; for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function lpCrc(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = LP_CRC[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function lpZip(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const u16 = v => [v & 255, (v >>> 8) & 255], u32 = v => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  files.forEach(f => {
+    const name = enc.encode(f.name), data = enc.encode(f.data), crc = lpCrc(data);
+    const lh = new Uint8Array([0x50,0x4b,3,4, ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0)]);
+    parts.push(lh, name, data);
+    cen.push(new Uint8Array([0x50,0x4b,1,2, ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(data.length), ...u32(data.length), ...u16(name.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), name);
+    off += lh.length + name.length + data.length;
+  });
+  let cl = 0; cen.forEach(c => cl += c.length);
+  const end = new Uint8Array([0x50,0x4b,5,6, 0,0, 0,0, ...u16(files.length), ...u16(files.length), ...u32(cl), ...u32(off), 0,0]);
+  return new Blob(parts.concat(cen, [end]), { type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' });
+}
+function lpDownload(jenis) {
+  if (!rawData || !rawData.length) { alert('Tiada data dimuatkan.'); return; }
+  const year = document.getElementById('lp-tahun').value, q = parseInt(document.getElementById('lp-suku').value, 10);
+  const D = lpData(year, q);
+  const files = [
+    { name: '[Content_Types].xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/><Override PartName="/word/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml"/></Types>' },
+    { name: '_rels/.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>' },
+    { name: 'word/_rels/document.xml.rels', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>' },
+    { name: 'word/styles.xml', data: '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:docDefaults><w:rPrDefault><w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri" w:eastAsia="Calibri"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="ms-MY"/></w:rPr></w:rPrDefault><w:pPrDefault><w:pPr><w:spacing w:after="160" w:line="259" w:lineRule="auto"/></w:pPr></w:pPrDefault></w:docDefaults><w:style w:type="paragraph" w:default="1" w:styleId="Normal"><w:name w:val="Normal"/></w:style></w:styles>' },
+    { name: 'word/document.xml', data: lpBuildDoc(jenis, D) }
+  ];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(lpZip(files));
+  a.download = 'LAPORAN_PEMANTAUAN_' + (jenis === 'obb' ? 'OBB' : 'KPI') + '_Q' + q + '_' + year + '.docx';
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
