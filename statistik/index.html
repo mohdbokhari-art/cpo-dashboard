@@ -2338,7 +2338,7 @@
         <div class="tool-title">2. TUKAR EXCEL → PARQUET</div>
         <div class="tool-desc">Tukar .xlsx/.xls penuh kepada .parquet — lajur tak berkaitan dibuang automatik (guna di PC)</div>
         <div class="tool-note" id="convertpq-note"></div>
-        <select id="pq-jenis" class="pq-jenis-sel" title="Jenis daftar"><option value="rampasan">Daftar Rampasan</option><option value="siasatan">Daftar Siasatan</option><option value="mahkamah">Daftar Keputusan Mahkamah</option></select>
+        <select id="pq-jenis" class="pq-jenis-sel" title="Jenis daftar"><option value="rampasan">Daftar Rampasan</option><option value="siasatan">Daftar Siasatan</option><option value="mahkamah">Daftar Keputusan Mahkamah</option><option value="wub">Daftar Wang Uji Beli</option></select>
       </div>
       <button class="tool-btn btn-parquet" onclick="document.getElementById('excel-to-parquet-input').click()">PILIH EXCEL</button>
       <input type="file" id="excel-to-parquet-input" accept=".xlsx,.xls" style="display:none" onchange="convertToParquet(event)">
@@ -2368,6 +2368,19 @@
       </div>
       <button class="tool-btn btn-parquet" onclick="document.getElementById('mk-upload-input').click()">PILIH PARQUET</button>
       <input type="file" id="mk-upload-input" style="display:none" onchange="sqHandleFile('mk',event)">
+    </div>
+
+    <div class="tool-divider"></div>
+
+    <div class="tool-card" id="tool-wub">
+      <div class="tool-icon">💰</div>
+      <div class="tool-body">
+        <div class="tool-title">5. MUAT NAIK DAFTAR WANG UJI BELI</div>
+        <div class="tool-desc">Parquet (atau Excel/CSV) daftar wang uji beli — dipautkan ikut No. Rujukan Serbuan, dimuat automatik. Tukar Excel &rarr; Parquet: pilih "Daftar Wang Uji Beli" di kad 2.</div>
+        <div class="tool-note" id="wub-note-up"></div>
+      </div>
+      <button class="tool-btn btn-parquet" onclick="document.getElementById('wub-upload-input').click()">PILIH FAIL</button>
+      <input type="file" id="wub-upload-input" accept=".parquet,.xlsx,.xls,.csv" style="display:none" onchange="wubHandleFile(event)">
     </div>
 
     <div class="tool-divider"></div>
@@ -3221,6 +3234,67 @@
       </div>
     </div>
 
+    <!-- VSEC: WANG UJI BELI (v11.4 — sub-tab) -->
+    <div class="vsec-wrap">
+      <div class="vsec-header" onclick="toggleVsec('wub')">
+        <div class="vsec-title">💰 WANG UJI BELI <small>ringkasan · negeri · pegawai · anggaran peruntukan · kawalan</small></div>
+        <button class="vsec-toggle" id="vsec-btn-wub" onclick="event.stopPropagation();toggleVsec('wub')">
+          <span class="vsec-arrow" id="vsec-arrow-wub">▼</span> PAPARKAN
+        </button>
+      </div>
+      <div class="vsec-body" id="vsec-body-wub">
+        <div class="vsec-inner">
+          <div class="sq-note-line" style="margin:0 0 8px"><span id="wub-note"></span> <button class="kum-btn" onclick="wubDelete()" style="opacity:.8;padding:4px 10px;margin-left:6px">🗑 Padam tersimpan</button></div>
+          <div id="wub-main" style="display:none">
+            <div class="kum-bar">
+              <div class="kum-ctl"><label>Tahun (tarikh uji beli)</label><select id="wub-tahun" onchange="wubRender()"></select></div>
+              <div class="kum-btns"><button class="kum-btn" onclick="wubExcel()">⬇ Excel Ringkasan</button><button class="kum-btn" onclick="wubExcelAnggaran()">⬇ Excel Anggaran (formula)</button></div>
+            </div>
+            <div id="wub-cards" class="wub-cards"></div>
+            <div class="wub-tabs">
+              <button class="wub-st on" data-t="rg" onclick="wubTab('rg')">📊 Ringkasan Bulanan</button>
+              <button class="wub-st" data-t="ng" onclick="wubTab('ng')">🗺 Negeri</button>
+              <button class="wub-st" data-t="pg" onclick="wubTab('pg')">👮 Pegawai</button>
+              <button class="wub-st" data-t="ag" onclick="wubTab('ag')">📐 Anggaran Peruntukan</button>
+              <button class="wub-st" data-t="kw" onclick="wubTab('kw')">🛡 Kawalan &amp; Semakan</button>
+            </div>
+            <div class="wub-pane" data-p="rg">
+              <div style="height:240px;margin-bottom:10px"><canvas id="wub-chart"></canvas></div>
+              <div id="wub-bulan"></div>
+            </div>
+            <div class="wub-pane" data-p="ng" style="display:none">
+              <div class="kum-cap">Negeri diambil daripada data serbuan melalui No. Rujukan Serbuan.</div>
+              <div id="wub-negeri"></div>
+            </div>
+            <div class="wub-pane" data-p="pg" style="display:none">
+              <div class="kum-cap">15 pegawai teratas (senarai penuh dalam Excel Ringkasan).</div>
+              <div id="wub-peg"></div>
+            </div>
+            <div class="wub-pane" data-p="ag" style="display:none">
+              <div class="kum-bar">
+                <div class="kum-ctl"><label>Sasaran OBB tahun</label><select id="wub-sasthn" onchange="wubRender()"></select></div>
+                <div class="kum-ctl"><label>% serbuan guna uji beli</label><input id="wub-kadar" type="number" min="0" max="100" step="0.1" class="wub-inp" oninput="this.dataset.e=1;wubAnggaran()"></div>
+                <div class="kum-ctl"><label>Purata Wang Uji Beli / serbuan (RM)</label><input id="wub-purata" type="number" min="0" step="0.01" class="wub-inp" oninput="this.dataset.e=1;wubAnggaran()"></div>
+                <div class="kum-ctl"><label>Penampan (%)</label><input id="wub-buf" type="number" min="0" max="200" step="1" value="0" class="wub-inp" oninput="wubAnggaran()"></div>
+                <div class="kum-ctl"><button class="kum-btn" onclick="wubResetAng()">↺ Guna angka sebenar</button></div>
+              </div>
+              <div id="wub-ang"></div>
+              <div class="sq-note-line" id="wub-ang-note"></div>
+            </div>
+            <div class="wub-pane" data-p="kw" style="display:none">
+              <div class="kum-bar">
+                <div class="kum-ctl kum-ctl-grow"><label>Senarai semakan (semua tahun)</label><select id="wub-kaw" onchange="wubKawRender()"></select></div>
+                <div class="kum-btns"><button class="kum-btn" onclick="wubKawExcel(false)">⬇ Excel senarai ini</button><button class="kum-btn" onclick="wubKawExcel(true)">⬇ Excel semua semakan</button></div>
+              </div>
+              <div id="wub-aging"></div>
+              <div id="wub-kawtbl"></div>
+            </div>
+            <div class="sq-note-line" id="wub-note2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <!-- VSEC 5: BUKU STATISTIK -->
     <div class="vsec-wrap">
       <div class="vsec-header" onclick="toggleVsec('buku')">
@@ -3466,7 +3540,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 11.1&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 11.4&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -4260,7 +4334,7 @@ const chartDefaults = {
 // ─────────────────────────────────────────────
 // VISUAL SECTION TOGGLE — default: hidden
 // ─────────────────────────────────────────────
-const vsecState = { trend: false, siasatan: false, kumulatif: false, pemantauan: false, peta: false, agensi: false, kpiobb: false, buku: false };
+const vsecState = { trend: false, siasatan: false, kumulatif: false, pemantauan: false, wub: false, peta: false, agensi: false, kpiobb: false, buku: false };
 
 // ── OBB OUTPUT 7 SASARAN (hardcode)
 // Kunci ikut nama negeri dalam data Excel
@@ -4334,6 +4408,7 @@ function toggleVsec(id) {
     if (id === 'kumulatif' && typeof kumRender === 'function') kumRender();
     if (id === 'kpiobb' && typeof pkRender === 'function') pkRender();
     if (id === 'pemantauan' && typeof lpRender === 'function') lpRender();
+    if (id === 'wub' && typeof wubRender === 'function') wubRender();
     // Update charts bila trend section dibuka
     if (id === 'trend' && typeof updateCharts === 'function') {
       setTimeout(updateCharts, 50);
@@ -10360,7 +10435,7 @@ function sqDropRule(jenis, h) {
 }
 function sqPrepExcelRows(json, jenis) {
   const headers = Object.keys(json[0]);
-  const dropped = headers.filter(h => sqDropRule(jenis, h));
+  const dropped = jenis === 'wub' ? [] : headers.filter(h => sqDropRule(jenis, h));
   const keep = headers.filter(h => !dropped.includes(h));
   const rows = json.map(r => { const o = {}; keep.forEach(h => { o[String(h).trim()] = r[h]; }); return o; });
   return { rows, dropped: dropped.map(h => String(h).trim()), kept: keep.length, opts: { dateCols: new Set(), numCols: new Set(), jenis } };
@@ -11305,6 +11380,258 @@ function lpDownload(jenis) {
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
+</script>
+<style>
+.wub-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:6px 0 12px}
+.wub-card{background:#0a1628;border:1px solid rgba(0,245,255,.25);border-radius:8px;padding:10px 12px}
+.wub-card b{display:block;font-size:18px;color:#00f5ff}
+.wub-card span{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#5580a0}
+.wub-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 12px;border-bottom:1px solid rgba(0,245,255,.2);padding-bottom:8px}
+.wub-st{background:#0a1628;color:#8fb0d0;border:1px solid rgba(0,245,255,.25);border-radius:6px;padding:8px 14px;font-size:12px;cursor:pointer;letter-spacing:.5px}
+.wub-st.on{background:rgba(0,245,255,.15);color:#00f5ff;border-color:#00f5ff}
+.wub-inp{background:#0a1628;color:#cfe8ff;border:1px solid rgba(0,245,255,.3);border-radius:6px;padding:8px 10px;font-size:13px;min-height:38px;width:150px}
+</style>
+<script>
+/* ===== v11.2 : WANG UJI BELI ===== */
+const WUB_IDB = 'wang_uji_beli';
+const WUB_RX = { ruj: /no\.?\s*(rujukan\s*)?serbuan/i, tub: /tarikh\s*uji\s*beli/i, peg: /pegawai\s*serbuan/i, ap: /^nama\s*ap\b/i, tanda: /tanda\s*barang/i, siri: /siri\s*wang/i, nilai: /nilai\s*wang/i, jenis: /^jenis/i, tser: /tarikh\s*serahan/i, io: /^nama\s*io/i };
+const WUB = { items: [], fname: '', savedAt: 0, joinRef: null, join: null, chart: null, kaw: null };
+const WUB_BLN = ['Jan', 'Feb', 'Mac', 'Apr', 'Mei', 'Jun', 'Jul', 'Ogo', 'Sep', 'Okt', 'Nov', 'Dis'];
+const wubRM = v => (v || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const wubN = v => (v || 0).toLocaleString('en-US');
+const wubNg = h => LP_NEG.find(x => x[1] === h);
+
+function wubNormalise(rows) {
+  const hs = Object.keys(rows[0] || {}), M = {};
+  Object.keys(WUB_RX).forEach(k => { M[k] = hs.find(h => WUB_RX[k].test(String(h).trim())) || ''; });
+  const need = ['ruj', 'nilai', 'jenis'].filter(k => !M[k]);
+  if (need.length) throw new Error('Lajur tidak dijumpai: ' + need.map(k => ({ ruj: 'No Rujukan Serbuan', nilai: 'Nilai Wang Uji Beli', jenis: 'Jenis Rampasan/Serahan' })[k]).join(', '));
+  const v = (r, k) => (M[k] ? r[M[k]] : '');
+  const items = [];
+  rows.forEach(r => {
+    const ruj = String(v(r, 'ruj') == null ? '' : v(r, 'ruj')).trim(), nilaiRaw = v(r, 'nilai'), jenisRaw = String(v(r, 'jenis') == null ? '' : v(r, 'jenis')).trim();
+    if (!ruj && (nilaiRaw === '' || nilaiRaw == null) && !jenisRaw) return;      // baris kosong
+    items.push({ ruj, rn: sqNorm(ruj), tub: sqDay(v(r, 'tub')), peg: sqClean(v(r, 'peg')), ap: sqClean(v(r, 'ap')), tanda: sqClean(v(r, 'tanda')), siri: sqClean(v(r, 'siri')),
+      nilai: sqNum(nilaiRaw), nilaiAda: !(nilaiRaw === '' || nilaiRaw == null), jenisRaw, j: /baki/i.test(jenisRaw) ? 'B' : (jenisRaw ? 'W' : ''), tser: sqDay(v(r, 'tser')), io: sqClean(v(r, 'io')) });
+  });
+  if (!items.length) throw new Error('Tiada baris data');
+  return items;
+}
+function wubJoin() {
+  if (typeof rawData === 'undefined' || !rawData || !rawData.length) return null;
+  if (WUB.joinRef === rawData && WUB.join) return WUB.join;
+  const m = new Map(), tc = COL['Tarikh Serbuan'];
+  rawData.forEach(r => {
+    if (!r.__rujukan) return;
+    const k = sqNorm(r.__rujukan); let e = m.get(k);
+    if (!e) { e = { negeri: pkKey(r.__negeri), tahun: r.__tahun, berjaya: false, nilai: 0, tsb: tc ? sqDay(r[tc]) : null }; m.set(k, e); }
+    if (r.__statusserbuan === 'Berjaya') e.berjaya = true;
+    e.nilai += (r.__harga_num || 0);
+  });
+  WUB.joinRef = rawData; WUB.join = m; return m;
+}
+const wubYear = it => it.tub !== null ? String(new Date(it.tub * 864e5).getUTCFullYear()) : '-';
+const wubMonth = it => it.tub !== null ? new Date(it.tub * 864e5).getUTCMonth() + 1 : 0;
+
+function wubAgg(year) {
+  const J = wubJoin(), sb = new Map(), neg = {}, bln = [], peg = new Map();
+  for (let m = 0; m <= 12; m++) bln.push({ s: new Set(), p: 0, w: 0, b: 0 });
+  WUB.items.forEach(it => {
+    if (wubYear(it) !== year) return;
+    const e = J ? J.get(it.rn) : null, ng = e ? e.negeri : '(TIADA PADANAN)';
+    let s = sb.get(it.rn); if (!s) { s = { ruj: it.ruj, w: 0, b: 0, p: 0, neg: ng, ber: e ? e.berjaya : false, nilaiR: e ? e.nilai : 0 }; sb.set(it.rn, s); }
+    const add = (o, S) => { o.p++; if (it.j === 'B') o.b += it.nilai; else o.w += it.nilai; if (S) o.s.add(it.rn); };
+    s.p++; if (it.j === 'B') s.b += it.nilai; else s.w += it.nilai;
+    add(neg[ng] = neg[ng] || { s: new Set(), p: 0, w: 0, b: 0 }, 1);
+    add(bln[wubMonth(it)], 1);
+    const pn = it.peg || '(TIADA NAMA)'; add(peg.get(pn) || (peg.set(pn, { s: new Set(), p: 0, w: 0, b: 0 }), peg.get(pn)), 1);
+  });
+  const tot = { s: sb.size, p: 0, w: 0, b: 0 }; sb.forEach(s => { tot.p += s.p; tot.w += s.w; tot.b += s.b; });
+  return { sb, neg, bln, peg, tot, J };
+}
+function wubSas(year, k) { const o = LP_SASARAN[year]; if (o && o[k] !== undefined) return o[k]; return ((OBB_SASARAN[year] || {})[LP_OBBKEY[k]]) || 0; }
+
+WUB.tab = 'rg';
+function wubTab(t) {
+  WUB.tab = t;
+  document.querySelectorAll('#wub-main .wub-pane').forEach(e => { e.style.display = e.dataset.p === t ? '' : 'none'; });
+  document.querySelectorAll('#wub-main .wub-st').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  if (t === 'rg' && WUB.chart) { try { WUB.chart.resize(); } catch (e) {} }
+}
+function wubSetNote(color, text, append) {
+  ['wub-note', 'wub-note-up'].forEach(id => { const n = document.getElementById(id); if (!n) return; if (color !== null) n.style.color = color; n.textContent = append ? n.textContent + text : text; });
+}
+function wubTable(head, rows, foot) {
+  let h = '<div class="kum-wrap"><table class="kum-tbl"><thead><tr>' + head.map((x, i) => '<th' + (i === 0 ? ' class="kum-l"' : '') + '>' + cpoEsc(x) + '</th>').join('') + '</tr></thead><tbody>';
+  rows.forEach(r => { h += '<tr class="kum-sub">' + r.map((c, i) => '<td' + (i ? ' class="kum-n"' : '') + '>' + cpoEsc(c) + '</td>').join('') + '</tr>'; });
+  if (foot) h += '<tr class="kum-hl">' + foot.map((c, i) => '<td' + (i ? ' class="kum-n"' : '') + '>' + cpoEsc(c) + '</td>').join('') + '</tr>';
+  return h + '</tbody></table></div>';
+}
+function wubObbBerjaya(year, k) { return lpObbCount(year, k, [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]); }
+
+function wubRows(A, year) {          // jadual negeri (dikongsi paparan & Excel)
+  const rows = [];
+  LP_NEG.forEach(([k, h]) => {
+    const n = A.neg[k] || { s: new Set(), p: 0, w: 0, b: 0 }, ub = n.s.size;
+    let ber = 0; n.s.forEach(rn => { const s = A.sb.get(rn); if (s && s.ber) ber++; });
+    const ob = wubObbBerjaya(year, k);
+    rows.push({ h, ub, p: n.p, w: n.w, b: n.b, ber, ob, pct: ob ? ber / ob * 100 : null });
+  });
+  const x = A.neg['(TIADA PADANAN)']; if (x) rows.push({ h: '(TIADA PADANAN)', ub: x.s.size, p: x.p, w: x.w, b: x.b, ber: 0, ob: 0, pct: null });
+  return rows;
+}
+
+function wubRender() {
+  const main = document.getElementById('wub-main'); if (!main) return;
+  const note = document.getElementById('wub-note');
+  if (!WUB.items.length) { main.style.display = 'none'; if (note && !note.textContent) wubSetNote('', 'Belum ada daftar dimuat naik — muat naik di PENGURUSAN DATA (5. Muat naik daftar wang uji beli).'); return; }
+  main.style.display = '';
+  const sel = document.getElementById('wub-tahun'), ys = [...new Set(WUB.items.map(wubYear))].filter(y => y !== '-').sort();
+  if (!ys.length) { main.innerHTML = '<div class="kum-cap">Tiada Tarikh Uji Beli yang sah dalam fail.</div>'; return; }
+  if ([...sel.options].map(o => o.value).join() !== ys.join()) { const p = sel.value; sel.innerHTML = ys.map(y => '<option>' + cpoEsc(y) + '</option>').join(''); sel.value = ys.includes(p) ? p : ys[ys.length - 1]; }
+  const year = sel.value, A = wubAgg(year), T = A.tot;
+  const sst = document.getElementById('wub-sasthn'), sy = [...new Set([...Object.keys(OBB_SASARAN), ...Object.keys(LP_SASARAN)])].sort();
+  if ([...sst.options].map(o => o.value).join() !== sy.join()) { const p = sst.value; sst.innerHTML = sy.map(y => '<option>' + cpoEsc(y) + '</option>').join(''); sst.value = sy.includes(p) ? p : (sy.includes(year) ? year : sy[sy.length - 1]); }
+  const card = (l, v) => '<div class="wub-card"><b>' + v + '</b><span>' + l + '</span></div>';
+  document.getElementById('wub-cards').innerHTML =
+    card('Serbuan guna uji beli', wubN(T.s)) + card('Keping wang', wubN(T.p)) + card('Wang Uji Beli (RM)', wubRM(T.w)) + card('Baki Wang Uji Beli (RM)', wubRM(T.b)) +
+    card('Jumlah wang dirampas (RM)', wubRM(T.w + T.b)) + card('Kos produk bersih (RM)', wubRM(T.w - T.b)) + card('Purata Wang UB / serbuan (RM)', wubRM(T.s ? T.w / T.s : 0));
+  /* bulanan */
+  const br = []; let cum = 0;
+  for (let m = 1; m <= 12; m++) { const o = A.bln[m]; cum += o.w + o.b; br.push([WUB_BLN[m - 1], wubN(o.s.size), wubN(o.p), wubRM(o.w), wubRM(o.b), wubRM(o.w + o.b), wubRM(o.w - o.b), wubRM(cum)]); }
+  if (A.bln[0].p) br.push(['(tiada tarikh)', wubN(A.bln[0].s.size), wubN(A.bln[0].p), wubRM(A.bln[0].w), wubRM(A.bln[0].b), wubRM(A.bln[0].w + A.bln[0].b), wubRM(A.bln[0].w - A.bln[0].b), '']);
+  document.getElementById('wub-bulan').innerHTML = wubTable(['Bulan', 'Serbuan', 'Keping', 'Wang UB (RM)', 'Baki (RM)', 'Wang dirampas (RM)', 'Kos bersih (RM)', 'Kumulatif wang dirampas (RM)'], br, ['JUMLAH', wubN(T.s), wubN(T.p), wubRM(T.w), wubRM(T.b), wubRM(T.w + T.b), wubRM(T.w - T.b), '']);
+  try {
+    if (WUB.chart) WUB.chart.destroy();
+    const cv = document.getElementById('wub-chart');
+    if (cv && window.Chart) WUB.chart = new Chart(cv.getContext('2d'), { type: 'bar', data: { labels: WUB_BLN, datasets: [{ label: 'Wang Uji Beli (RM)', data: A.bln.slice(1).map(o => Math.round(o.w * 100) / 100), backgroundColor: 'rgba(0,245,255,.6)' }, { label: 'Baki (RM)', data: A.bln.slice(1).map(o => Math.round(o.b * 100) / 100), backgroundColor: 'rgba(255,170,0,.7)' }] }, options: { responsive: true, maintainAspectRatio: false, scales: { x: { stacked: true, ticks: { color: '#8fb0d0' } }, y: { stacked: true, ticks: { color: '#8fb0d0' } } }, plugins: { legend: { labels: { color: '#cfe8ff' } } } } });
+  } catch (e) {}
+  /* negeri */
+  const nr = wubRows(A, year), sum = f => nr.reduce((a, r) => a + r[f], 0);
+  document.getElementById('wub-negeri').innerHTML = wubTable(['Negeri', 'Serbuan UB', 'Keping', 'Wang UB (RM)', 'Baki (RM)', 'Wang dirampas (RM)', 'Kos bersih (RM)', 'Purata Wang UB / serbuan', 'Serbuan Berjaya OBB', '% serbuan guna UB'],
+    nr.map(r => [r.h, wubN(r.ub), wubN(r.p), wubRM(r.w), wubRM(r.b), wubRM(r.w + r.b), wubRM(r.w - r.b), wubRM(r.ub ? r.w / r.ub : 0), wubN(r.ob), r.pct === null ? '' : r.pct.toFixed(1) + '%']),
+    ['JUMLAH', wubN(sum('ub')), wubN(sum('p')), wubRM(sum('w')), wubRM(sum('b')), wubRM(sum('w') + sum('b')), wubRM(sum('w') - sum('b')), wubRM(sum('ub') ? sum('w') / sum('ub') : 0), wubN(sum('ob')), sum('ob') ? (nr.reduce((a, r) => a + r.ber, 0) / sum('ob') * 100).toFixed(1) + '%' : '']);
+  /* pegawai */
+  const pg = [...A.peg.entries()].sort((a, b) => (b[1].w + b[1].b) - (a[1].w + a[1].b));
+  document.getElementById('wub-peg').innerHTML = wubTable(['Pegawai serbuan', 'Serbuan', 'Keping', 'Wang UB (RM)', 'Baki (RM)', 'Wang dirampas (RM)'], pg.slice(0, 15).map(([n, o]) => [n, wubN(o.s.size), wubN(o.p), wubRM(o.w), wubRM(o.b), wubRM(o.w + o.b)]));
+  /* kadar & purata sebenar -> nilai awal anggaran */
+  const ob = LP_NEG.reduce((a, [k]) => a + wubObbBerjaya(year, k), 0), ubb = nr.reduce((a, r) => a + r.ber, 0);
+  WUB.obs = { kadar: ob ? Math.round(ubb / ob * 1000) / 10 : 0, purata: T.s ? Math.round(T.w / T.s * 100) / 100 : 0 };
+  const ik = document.getElementById('wub-kadar'), ip = document.getElementById('wub-purata');
+  if (!ik.dataset.e || ik.dataset.y !== year) { ik.value = WUB.obs.kadar; ip.value = WUB.obs.purata; ik.dataset.e = ''; ik.dataset.y = year; }
+  wubAnggaran();
+  document.getElementById('wub-note2').textContent = (A.J ? '' : '⚠ Data serbuan belum dimuatkan — negeri tidak dapat dipadankan. ') + 'Nilai wang uji beli ialah bukti tunai dan berasingan daripada nilai rampasan produk (tidak dicampur). Daftar ini hanya mencatat wang yang berjaya dirampas; wang uji beli yang gagal dirampas tidak terkandung dalam angka ini.';
+  wubKawBuild(); wubKawRender();
+}
+function wubAngCalc() {
+  const sy = document.getElementById('wub-sasthn').value, kad = parseFloat(document.getElementById('wub-kadar').value) || 0, pur = parseFloat(document.getElementById('wub-purata').value) || 0, buf = parseFloat(document.getElementById('wub-buf').value) || 0;
+  const year = document.getElementById('wub-tahun').value, A = wubAgg(year);
+  const rows = LP_NEG.map(([k, h]) => { const sas = wubSas(sy, k), sb = sas * kad / 100, mod = sb * pur * (1 + buf / 100); return { h, sas, sb, mod, sebenar: (A.neg[k] ? A.neg[k].w : 0) }; });
+  return { sy, kad, pur, buf, year, rows };
+}
+function wubAnggaran() {
+  const C = wubAngCalc(), t = f => C.rows.reduce((a, r) => a + r[f], 0);
+  document.getElementById('wub-ang').innerHTML = wubTable(['Negeri', 'Sasaran serbuan OBB ' + C.sy, 'Anggaran serbuan guna UB', 'Anggaran modal (RM)', 'Wang UB sebenar ' + C.year + ' (RM)'],
+    C.rows.map(r => [r.h, r.sas.toFixed(1), r.sb.toFixed(1), wubRM(r.mod), wubRM(r.sebenar)]), ['JUMLAH', (LP_SASARAN_NAS[C.sy] || t('sas')).toFixed(1), t('sb').toFixed(1), wubRM(t('mod')), wubRM(t('sebenar'))]);
+  document.getElementById('wub-ang-note').textContent = 'Anggaran modal = sasaran × % serbuan guna UB × purata Wang UB × (1 + penampan). Ini modal pusingan yang tertahan sebagai bukti, bukan belanja habis. Angka sebenar tahun ' + C.year + ': ' + WUB.obs.kadar + '% serbuan dan RM ' + wubRM(WUB.obs.purata) + ' purata.';
+}
+function wubResetAng() { const ik = document.getElementById('wub-kadar'); ik.dataset.e = ''; wubRender(); }
+
+/* ── Kawalan ── */
+function wubKawBuild() {
+  const J = wubJoin(), items = WUB.items, today = Math.floor(Date.now() / 864e5), L = {};
+  const R = it => ({ ruj: it.ruj, tub: sqDayStr(it.tub), peg: it.peg, siri: it.siri, jenis: it.jenisRaw, nilai: it.nilai, tser: sqDayStr(it.tser), io: it.io });
+  const C0 = [['ruj', 'No. Rujukan Serbuan'], ['tub', 'Tarikh Uji Beli'], ['peg', 'Pegawai Serbuan'], ['siri', 'No. Siri Wang'], ['jenis', 'Jenis'], ['nilai', 'Nilai (RM)'], ['tser', 'Tarikh Serahan IO'], ['io', 'Nama IO']];
+  const sg = new Map(); items.forEach(it => { const k = sqNorm(it.siri); if (k) { if (!sg.has(k)) sg.set(k, []); sg.get(k).push(it); } });
+  L.k1 = { t: '① No. Siri Wang berulang', c: C0.concat([['kali', 'Bil. kali dalam daftar']]), r: [] };
+  sg.forEach(a => { if (a.length > 1) a.forEach(it => L.k1.r.push(Object.assign(R(it), { kali: a.length }))); });
+  L.k2 = { t: '② No. Rujukan tiada dalam data serbuan', c: C0, r: J ? items.filter(it => it.rn && !J.has(it.rn)).map(R) : [] };
+  L.k3 = { t: '③ Tarikh uji beli selepas tarikh serbuan', c: C0.concat([['tsb', 'Tarikh Serbuan']]), r: J ? items.filter(it => { const e = J.get(it.rn); return e && e.tsb !== null && it.tub !== null && it.tub > e.tsb; }).map(it => Object.assign(R(it), { tsb: sqDayStr(J.get(it.rn).tsb) })) : [] };
+  L.k4 = { t: '④ Tarikh serahan kepada IO sebelum tarikh uji beli', c: C0, r: items.filter(it => it.tser !== null && it.tub !== null && it.tser < it.tub).map(R) };
+  const sb = new Map(); items.forEach(it => { let s = sb.get(it.rn); if (!s) { s = { ruj: it.ruj, w: 0, b: 0 }; sb.set(it.rn, s); } if (it.j === 'B') s.b += it.nilai; else s.w += it.nilai; });
+  L.k5 = { t: '⑤ Baki melebihi Wang UB / ada Baki tiada Wang (serbuan sama)', c: [['ruj', 'No. Rujukan Serbuan'], ['w', 'Jumlah Wang UB (RM)'], ['b', 'Jumlah Baki (RM)']], r: [...sb.values()].filter(s => s.b > s.w).map(s => ({ ruj: s.ruj, w: s.w, b: s.b })) };
+  const buckets = [0, 0, 0, 0], BL = ['0–30 hari', '31–60 hari', '61–90 hari', '> 90 hari'];
+  L.k6 = { t: '⑥ Belum diserahkan kepada IO (umur dari tarikh uji beli)', c: C0.concat([['umur', 'Umur (hari)'], ['kump', 'Kumpulan umur']]), r: [] };
+  items.filter(it => it.tser === null && it.tub !== null).forEach(it => { const u = today - it.tub, b = u <= 30 ? 0 : u <= 60 ? 1 : u <= 90 ? 2 : 3; buckets[b]++; L.k6.r.push(Object.assign(R(it), { umur: u, kump: BL[b] })); });
+  L.k6.r.sort((a, b) => b.umur - a.umur);
+  const vs = items.filter(it => it.j === 'W' && it.nilai > 0).map(it => it.nilai).sort((a, b) => a - b), med = vs.length ? vs[Math.floor(vs.length / 2)] : 0;
+  L.k7 = { t: '⑦ Nilai luar biasa / maklumat tidak lengkap', c: C0.concat([['sebab', 'Sebab']]), r: [] };
+  items.forEach(it => { const s = []; if (!it.ruj) s.push('tiada No. Rujukan'); if (it.tub === null) s.push('tiada Tarikh Uji Beli'); if (!it.j) s.push('tiada Jenis'); if (!it.nilaiAda || it.nilai <= 0) s.push('nilai kosong/≤0'); else if (med && it.nilai > med * 5) s.push('nilai > 5× median (RM ' + med + ')'); if (s.length) L.k7.r.push(Object.assign(R(it), { sebab: s.join('; ') })); });
+  WUB.kaw = { L, buckets, BL };
+  const sel = document.getElementById('wub-kaw'), p = sel.value;
+  sel.innerHTML = Object.keys(L).map(k => '<option value="' + k + '">' + cpoEsc(L[k].t) + ' (' + L[k].r.length + ')</option>').join('');
+  sel.value = L[p] ? p : 'k6';
+}
+function wubKawRender() {
+  if (!WUB.kaw) return;
+  const k = document.getElementById('wub-kaw').value, X = WUB.kaw.L[k]; if (!X) return;
+  document.getElementById('wub-aging').innerHTML = k === 'k6' ? wubTable(['Umur', ...WUB.kaw.BL], [['Bil. keping wang', ...WUB.kaw.buckets.map(wubN)]]) : '';
+  const f = (c, v) => (typeof v === 'number' && /RM|nilai|^w$|^b$/i.test(c)) ? wubRM(v) : v;
+  document.getElementById('wub-kawtbl').innerHTML = X.r.length ? wubTable(X.c.map(x => x[1]), X.r.slice(0, 50).map(r => X.c.map(([c]) => String(f(c, r[c]) == null ? '' : f(c, r[c])))), null) + (X.r.length > 50 ? '<div class="sq-note-line">Menunjukkan 50 daripada ' + X.r.length + ' baris — senarai penuh dalam Excel.</div>' : '') : '<div class="kum-cap">✅ Tiada isu dijumpai.</div>';
+}
+function wubXlsx(sheets, name) {
+  const wb = XLSX.utils.book_new();
+  sheets.forEach(([n, aoa, w]) => { const ws = XLSX.utils.aoa_to_sheet(aoa); if (w) ws['!cols'] = w.map(x => ({ wch: x })); XLSX.utils.book_append_sheet(wb, ws, n.slice(0, 31)); });
+  XLSX.writeFile(wb, name);
+}
+function wubKawExcel(all) {
+  if (!WUB.kaw) return; const L = WUB.kaw.L, one = document.getElementById('wub-kaw').value;
+  const sh = k => [L[k].t.replace(/[\\\/\?\*\[\]:]/g, '').slice(0, 28), [L[k].c.map(x => x[1])].concat(L[k].r.map(r => L[k].c.map(([c]) => r[c] == null ? '' : r[c]))), L[k].c.map(() => 18)];
+  wubXlsx((all ? Object.keys(L) : [one]).map(sh), 'WANG_UJI_BELI_semakan' + (all ? '' : '_' + one) + '.xlsx');
+}
+function wubExcel() {
+  const year = document.getElementById('wub-tahun').value, A = wubAgg(year), T = A.tot, nr = wubRows(A, year);
+  const bl = [['Bulan', 'Serbuan', 'Keping', 'Wang UB (RM)', 'Baki (RM)', 'Wang dirampas (RM)', 'Kos bersih (RM)']];
+  for (let m = 1; m <= 12; m++) { const o = A.bln[m]; bl.push([WUB_BLN[m - 1], o.s.size, o.p, o.w, o.b, o.w + o.b, o.w - o.b]); }
+  bl.push(['JUMLAH', T.s, T.p, T.w, T.b, T.w + T.b, T.w - T.b]);
+  const ng = [['Negeri', 'Serbuan UB', 'Keping', 'Wang UB (RM)', 'Baki (RM)', 'Wang dirampas (RM)', 'Kos bersih (RM)', 'Serbuan Berjaya OBB', '% serbuan guna UB']].concat(nr.map(r => [r.h, r.ub, r.p, r.w, r.b, r.w + r.b, r.w - r.b, r.ob, r.pct === null ? '' : Math.round(r.pct * 10) / 10]));
+  const pg = [['Pegawai serbuan', 'Serbuan', 'Keping', 'Wang UB (RM)', 'Baki (RM)', 'Wang dirampas (RM)']].concat([...A.peg.entries()].sort((a, b) => (b[1].w + b[1].b) - (a[1].w + a[1].b)).map(([n, o]) => [n, o.s.size, o.p, o.w, o.b, o.w + o.b]));
+  const J = A.J, sw = [['No. Rujukan Serbuan', 'Negeri', 'Tarikh Uji Beli', 'Pegawai Serbuan', 'Nama AP', 'Tanda Barang', 'No. Siri Wang', 'Jenis', 'Nilai (RM)', 'Tarikh Serahan IO', 'Nama IO']];
+  WUB.items.filter(it => wubYear(it) === year).forEach(it => { const e = J ? J.get(it.rn) : null; sw.push([it.ruj, e ? e.negeri : '(TIADA PADANAN)', sqDayStr(it.tub), it.peg, it.ap, it.tanda, it.siri, it.jenisRaw, it.nilai, sqDayStr(it.tser), it.io]); });
+  wubXlsx([['Bulanan', bl, [10, 10, 10, 15, 14, 15, 15]], ['Negeri', ng, [16, 11, 9, 15, 14, 15, 15, 14, 14]], ['Pegawai', pg, [28, 10, 9, 15, 14, 15]], ['Senarai wang', sw, [22, 16, 13, 24, 20, 20, 16, 18, 12, 14, 20]]], 'WANG_UJI_BELI_' + year + '.xlsx');
+}
+function wubExcelAnggaran() {
+  const C = wubAngCalc(), A = XLSX.utils.encode_cell, ws = XLSX.utils.aoa_to_sheet([
+    ['ANGGARAN PERUNTUKAN (MODAL PUSINGAN) WANG UJI BELI'], ['Ubah sel kuning (B3:B5) — jadual dikira semula'], ['% serbuan guna uji beli', C.kad], ['Purata Wang UB / serbuan (RM)', C.pur], ['Penampan (%)', C.buf], [],
+    ['Negeri', 'Sasaran serbuan OBB ' + C.sy, 'Anggaran serbuan guna UB', 'Anggaran modal (RM)', 'Wang UB sebenar ' + C.year + ' (RM)']]);
+  C.rows.forEach((r, i) => { const x = 7 + i; ws[A({ c: 0, r: x })] = { t: 's', v: r.h }; ws[A({ c: 1, r: x })] = { t: 'n', v: r.sas }; ws[A({ c: 2, r: x })] = { t: 'n', f: 'B' + (x + 1) + '*$B$3/100' }; ws[A({ c: 3, r: x })] = { t: 'n', f: 'C' + (x + 1) + '*$B$4*(1+$B$5/100)' }; ws[A({ c: 4, r: x })] = { t: 'n', v: r.sebenar }; });
+  const tr = 7 + C.rows.length; ws[A({ c: 0, r: tr })] = { t: 's', v: 'JUMLAH' };
+  ['B', 'C', 'D', 'E'].forEach((c, i) => { ws[A({ c: i + 1, r: tr })] = { t: 'n', f: 'SUM(' + c + '8:' + c + (tr) + ')' }; });
+  if (LP_SASARAN_NAS[C.sy]) ws[A({ c: 1, r: tr })] = { t: 'n', v: LP_SASARAN_NAS[C.sy] };
+  ws['!ref'] = 'A1:E' + (tr + 1); ws['!cols'] = [34, 20, 22, 20, 24].map(w => ({ wch: w }));
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Anggaran'); wb.Workbook = { CalcPr: { fullCalcOnLoad: true } };
+  XLSX.writeFile(wb, 'WANG_UJI_BELI_anggaran_' + C.sy + '_formula.xlsx');
+}
+
+/* ── Muat naik / simpan ── */
+async function wubIngest(rows, name, save, buf) {
+  WUB.items = wubNormalise(rows); WUB.fname = name; WUB.savedAt = Date.now();
+  wubSetNote('var(--neon-green)', '✅ ' + name + ' — ' + WUB.items.length.toLocaleString('en-US') + ' keping wang dimuatkan');
+  if (save) { try { await idbPut(WUB_IDB, { rows, name, savedAt: WUB.savedAt }); } catch (e) { wubSetNote('var(--neon-orange)', ' (⚠ tidak dapat disimpan untuk auto-load)', true); } }
+  wubRender();
+}
+async function wubHandleFile(evt) {
+  const f = evt.target.files[0]; if (!f) return;
+  wubSetNote('var(--neon-cyan)', '⏳ Membaca ' + f.name + '...');
+  try {
+    const buf = await f.arrayBuffer(); let rows;
+    if (parquetLooksValid(buf)) rows = (await sqReadParquet(buf)).rows;
+    else { const wb = XLSX.read(buf, { type: 'array' }); rows = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: '', raw: true }); }
+    if (!rows.length) throw new Error('Fail tiada baris');
+    await wubIngest(rows, f.name, true);
+  } catch (e) { wubSetNote('var(--neon-pink)', '❌ ' + e.message); }
+  evt.target.value = '';
+}
+async function wubAutoLoad() {
+  try { const rec = await idbGet(WUB_IDB); if (rec && rec.rows && rec.rows.length) { WUB.items = wubNormalise(rec.rows); WUB.fname = rec.name; WUB.savedAt = rec.savedAt || 0; wubSetNote('var(--neon-green)', '✅ ' + rec.name + ' — ' + WUB.items.length.toLocaleString('en-US') + ' keping wang (tersimpan)'); } } catch (e) {}
+  if (!WUB.items.length) wubSetNote('', 'Belum ada daftar dimuat naik.');
+}
+async function wubDelete() {
+  if (!confirm('Padam daftar wang uji beli tersimpan dalam browser ini?')) return;
+  try { await idbDel(WUB_IDB); } catch (e) {}
+  WUB.items = []; WUB.kaw = null; wubSetNote('', 'Daftar dipadam.'); wubRender();
+}
+document.addEventListener('DOMContentLoaded', () => { wubAutoLoad().then(() => { const b = document.getElementById('vsec-body-wub'); if (b && b.classList.contains('open')) wubRender(); }); });
 </script>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 </body>
