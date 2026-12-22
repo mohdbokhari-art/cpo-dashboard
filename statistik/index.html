@@ -2549,6 +2549,14 @@
           </select>
         </div>
         <div class="filter-group">
+          <label class="filter-label" title="Berdasarkan daftar wang uji beli (dipadankan melalui No. Rujukan Serbuan)">Rampasan Wang Uji Beli</label>
+          <select class="filter-select" id="f-wub" onchange="applyFilters()">
+            <option value="">— Semua —</option>
+            <option value="ada">Ada rekod wang uji beli</option>
+            <option value="tiada">Tiada rekod wang uji beli</option>
+          </select>
+        </div>
+        <div class="filter-group">
           <label class="filter-label has-mode" title="Gabungan lajur Agensi Lain Yang Terlibat + Nyatakan Agensi">🔍 Agensi Terlibat <span class="mode-toggle" id="mode-agensi" title="ATAU = mana-mana satu · DAN = mesti ada semua · TEPAT = hanya yang dipilih, tiada yang lain"><button type="button" data-mode="atau" onclick="setFilterMode('agensi','atau')">ATAU</button><button type="button" data-mode="dan" onclick="setFilterMode('agensi','dan')">DAN</button><button type="button" data-mode="tepat" onclick="setFilterMode('agensi','tepat')">TEPAT</button></span></label>
           <div class="tag-input-wrap" id="wrap-agensi" onclick="focusTagInput('agensi')">
             <div class="tag-list" id="tags-agensi"></div>
@@ -2856,7 +2864,7 @@
           <button type="button" class="pt-tile" id="pt-tile-buku" data-k="v" data-id="buku" data-tip="Jadual seperti Buku Statistik BPF" onclick="ptSelect('buku','v')"><span class="ico">📘</span><span class="nm">Buku Statistik</span></button>
           <button type="button" class="pt-tile" id="pt-tile-analysis" data-k="s" data-id="analysis" data-tip="Analisis eksekutif mengikut penapis aktif" onclick="ptSelect('analysis','s')"><span class="ico">⬡</span><span class="nm">Analisis Eksekutif</span></button>
           <button type="button" class="pt-tile" id="pt-tile-table" data-k="s" data-id="table" data-tip="Senarai rekod terperinci mengikut penapis aktif" onclick="ptSelect('table','s')"><span class="ico">🗂️</span><span class="nm">Senarai Terperinci</span></button>
-          <button type="button" class="pt-tile" id="pt-tile-laporan" data-k="s" data-id="laporan" data-tip="Laporan ringkasan tahunan untuk dimuat turun (PDF / Word)" onclick="ptSelect('laporan','s')"><span class="ico">📄</span><span class="nm">Laporan Ringkasan Tahunan</span></button>
+          <button type="button" class="pt-tile" id="pt-tile-laporan" data-k="s" data-id="laporan" data-tip="Laporan ringkasan untuk dimuat turun (PDF / Word)" onclick="ptSelect('laporan','s')"><span class="ico">📄</span><span class="nm">Laporan</span></button>
         </div>
         <div id="pt-content">
 
@@ -3577,7 +3585,7 @@
           </button>
           <button class="section-toggle-btn inactive" id="toggle-laporan" onclick="toggleSection('laporan')" style="border-color:rgba(197,160,60,0.35);color:#c5a03c">
             <span class="toggle-dot" id="dot-laporan" style="background:#c5a03c;box-shadow:0 0 6px #c5a03c"></span>
-            <span>📄 Laporan Ringkasan Tahunan</span>
+            <span>📄 Laporan</span>
           </button>
         </div>
       </div>
@@ -3591,7 +3599,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 12.2&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 12.3&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -4145,7 +4153,7 @@ function resetFilters() {
     const sel = document.getElementById(id);
     [...sel.options].forEach(o => o.selected = false);
   });
-  ['f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-statusserbuan','f-online','f-tindakan','f-sq-ip','f-sq-terkini','f-sq-keputusan','f-sq-tahunselesai','f-sq-noip'].forEach(id => {
+  ['f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-statusserbuan','f-online','f-wub','f-tindakan','f-sq-ip','f-sq-terkini','f-sq-keputusan','f-sq-tahunselesai','f-sq-noip'].forEach(id => {
     const e = document.getElementById(id); if (e) e.value = '';
   });
   ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi','sqpert','sqcari'].forEach(id => clearAllTags(id));
@@ -4176,6 +4184,7 @@ function applyFilters() {
   const fTindakan = getSingle('f-tindakan');
   const fSerbuan = getSingle('f-statusserbuan');
   const fOnline = getSingle('f-online');
+  const fWub = getSingle('f-wub');
   const fAgensi = getTagTerms('agensi');
   const fNamaPremis = getTagTerms('namapremis');
   const fAlamat = getTagTerms('alamat');
@@ -4205,6 +4214,7 @@ function applyFilters() {
   if (fNob.length) countSerbuan++;
   if (fSerbuan) countSerbuan++;
   if (fOnline) countSerbuan++;
+  if (fWub) countSerbuan++;
   if (fAgensi.length) countSerbuan++;
   if (fRujukan.length) countSerbuan++;
   if (fNamaOps.length) countSerbuan++;
@@ -4265,6 +4275,7 @@ function applyFilters() {
     if (fTindakan && r.__tindakan !== fTindakan) return false;
     if (SQF.active && !sqRowMatch(r, SQF)) return false;
     if (fOnline && r.__online !== fOnline) return false;
+    if (fWub && !wubMatch(r, fWub)) return false;
     if (fAgensi.length && !matchByMode(filterMode.agensi, fAgensi, r.__agensi_f, (t, a) => a.toLowerCase().includes(t))) return false;
     if (fNamaPremis.length && !fNamaPremis.some(t => r.__namapremis_lc.includes(t))) return false;
     if (fAlamat.length && !fAlamat.some(t => r.__alamat_lc.includes(t))) return false;
@@ -8580,7 +8591,7 @@ function scSave(list) {
 
 function scCaptureState() {
   const multi = ['f-tahun','f-bulan','f-negeri','f-katitem','f-nob'];
-  const single = ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan','f-sq-ip','f-sq-terkini','f-sq-keputusan','f-sq-tahunselesai','f-sq-noip'];
+  const single = ['f-statusserbuan','f-online','f-wub','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan','f-sq-ip','f-sq-terkini','f-sq-keputusan','f-sq-tahunselesai','f-sq-noip'];
   const tags = ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi','sqpert'];
   const state = { multi:{}, single:{}, tags:{}, modes:{} };
   multi.forEach(id => {
@@ -8610,7 +8621,7 @@ function scApplyState(state) {
   ['f-tahun','f-bulan','f-negeri','f-katitem','f-nob'].forEach(id => {
     [...document.getElementById(id).options].forEach(o => o.selected = false);
   });
-  ['f-statusserbuan','f-online','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan','f-sq-ip','f-sq-terkini','f-sq-keputusan','f-sq-tahunselesai','f-sq-noip'].forEach(id => {
+  ['f-statusserbuan','f-online','f-wub','f-pengkelasan','f-statuspendaftaran','f-statusnotifikasi','f-tindakan','f-sq-ip','f-sq-terkini','f-sq-keputusan','f-sq-tahunselesai','f-sq-noip'].forEach(id => {
     const e = document.getElementById(id); if (e) e.value = '';
   });
   ['katkhas','namaracun','namaproduk','namapremis','alamat','poskod','rujukan','namaops','katpremis','jenispremis','agensi','sqpert','sqcari'].forEach(f => clearAllTags(f));
@@ -8642,7 +8653,7 @@ function scSummaryHTML(state) {
   const LABELS = {
     'f-tahun':'Tahun','f-bulan':'Bulan','f-negeri':'Negeri',
     'f-katitem':'Kat. Item','f-nob':'Nature of Business','sqpert':'Pertuduhan','agensi':'Agensi',
-    'f-statusserbuan':'Status Serbuan','f-online':'Jualan Online',
+    'f-statusserbuan':'Status Serbuan','f-online':'Jualan Online','f-wub':'Wang Uji Beli',
     'f-pengkelasan':'Pengkelasan','f-statuspendaftaran':'Status Pendaftaran',
     'f-statusnotifikasi':'Status Notifikasi','f-tindakan':'Tindakan',
     'f-sq-ip':'Status IP','f-sq-terkini':'Status Terkini Siasatan','f-sq-keputusan':'Keputusan Mahkamah','f-sq-tahunselesai':'Tahun Selesai','f-sq-noip':'No. IP',
@@ -10654,7 +10665,7 @@ function kumLc(s) { return String(s || '').trim().toLowerCase(); }
 // Semua penapis lain dipatuhi KECUALI Tahun, Bulan, Julat Tarikh dan Status Serbuan (dikawal oleh tab ini)
 function kumBase() {
   const fNegeri = getSelected('f-negeri'), fKatPremis = tagState.katpremis, fJenisPremis = tagState.jenispremis;
-  const fNob = getSelected('f-nob'), fTindakan = getSingle('f-tindakan'), fOnline = getSingle('f-online');
+  const fNob = getSelected('f-nob'), fTindakan = getSingle('f-tindakan'), fOnline = getSingle('f-online'), fWub = getSingle('f-wub');
   const fAgensi = getTagTerms('agensi'), fNamaPremis = getTagTerms('namapremis'), fAlamat = getTagTerms('alamat');
   const fPoskod = getTagTerms('poskod'), fRujukan = getTagTerms('rujukan'), fNamaOps = getTagTerms('namaops');
   const fKatItem = getSelected('f-katitem'), fPengkelasan = getSingle('f-pengkelasan');
@@ -10673,6 +10684,7 @@ function kumBase() {
     if (fTindakan && r.__tindakan !== fTindakan) return false;
     if (SQF.active && !sqRowMatch(r, SQF)) return false;
     if (fOnline && r.__online !== fOnline) return false;
+    if (fWub && !wubMatch(r, fWub)) return false;
     if (fAgensi.length && !matchByMode(filterMode.agensi, fAgensi, r.__agensi_f, (t, a) => a.toLowerCase().includes(t))) return false;
     if (fNamaPremis.length && !fNamaPremis.some(t => r.__namapremis_lc.includes(t))) return false;
     if (fAlamat.length && !fAlamat.some(t => r.__alamat_lc.includes(t))) return false;
@@ -11522,6 +11534,24 @@ function wubTab(t) {
 function wubSetNote(color, text, append) {
   ['wub-note', 'wub-note-up'].forEach(id => { const n = document.getElementById(id); if (!n) return; if (color !== null) n.style.color = color; n.textContent = append ? n.textContent + text : text; });
   try { sqSourceLabel(); } catch (e) {}
+  try { wubSyncFilter(); } catch (e) {}
+}
+function wubRujSet() {
+  if (!WUB.items.length) return null;
+  if (WUB._setRef !== WUB.items) { WUB._set = new Set(WUB.items.map(i => i.rn).filter(Boolean)); WUB._setRef = WUB.items; }
+  return WUB._set;
+}
+function wubMatch(r, mode) {      // penapis panel: serbuan ada / tiada dalam daftar wang uji beli
+  const st = wubRujSet(); if (!st) return true;
+  const has = st.has(sqNorm(r.__rujukan));
+  return mode === 'ada' ? has : !has;
+}
+function wubSyncFilter() {
+  const sel = document.getElementById('f-wub'); if (!sel) return;
+  const ok = WUB.items.length > 0, changed = (!ok && sel.value) ? true : false;
+  sel.disabled = !ok; sel.title = ok ? '' : 'Daftar wang uji beli belum dimuat naik (PENGURUSAN DATA)';
+  if (!ok) sel.value = '';
+  if (typeof applyFilters === 'function' && typeof rawData !== 'undefined' && rawData && rawData.length && (changed || sel.value)) { try { applyFilters(); } catch (e) {} }
 }
 function wubTable(head, rows, foot) {
   let h = '<div class="kum-wrap"><table class="kum-tbl"><thead><tr>' + head.map((x, i) => '<th' + (i === 0 ? ' class="kum-l"' : '') + '>' + cpoEsc(x) + '</th>').join('') + '</tr></thead><tbody>';
@@ -11700,7 +11730,7 @@ async function wubDelete() {
   try { await idbDel(WUB_IDB); } catch (e) {}
   WUB.items = []; WUB.kaw = null; wubSetNote('', 'Daftar dipadam.'); wubRender();
 }
-document.addEventListener('DOMContentLoaded', () => { wubAutoLoad().then(() => { const b = document.getElementById('vsec-body-wub'); if (b && b.classList.contains('open')) wubRender(); }); });
+document.addEventListener('DOMContentLoaded', () => { wubSyncFilter(); wubAutoLoad().then(() => { const b = document.getElementById('vsec-body-wub'); if (b && b.classList.contains('open')) wubRender(); }); });
 </script>
 <script>
 /* ===== v12.0 : PAPARAN TAMBAHAN — grid jubin, satu kandungan pada satu masa ===== */
@@ -11758,7 +11788,14 @@ function cpoFilterNote(o) {
     add('pendaftaran', 'Status Pendaftaran', one(getSingle('f-statuspendaftaran'))); add('notifikasi', 'Status Notifikasi', one(getSingle('f-statusnotifikasi')));
     add('katkhas', 'Kategori Khas', getTagTerms('katkhas')); add('racun', 'Nama Racun', getTagTerms('namaracun')); add('produk', 'Produk', getTagTerms('namaproduk'));
     add('tindakan', 'Tindakan', one(getSingle('f-tindakan')));
-    if (typeof sqReadFilters === 'function') { const q = sqReadFilters(); if (q && q.active && !skip.has('siasatan')) P.push('Siasatan (' + (q.count || 1) + ' penapis)'); }
+    add('wub', 'Wang Uji Beli', one(getSingle('f-wub') === 'ada' ? 'Ada rekod' : getSingle('f-wub') === 'tiada' ? 'Tiada rekod' : ''));
+    if (typeof sqReadFilters === 'function' && !skip.has('siasatan')) {
+      const q = sqReadFilters(), S = [], j = a => a.slice(0, 3).join(', ') + (a.length > 3 ? ' +' + (a.length - 3) + ' lagi' : '');
+      if (q.ip && q.ip.length) S.push('Status IP = ' + j(q.ip)); if (q.terkini && q.terkini.length) S.push('Status Terkini = ' + j(q.terkini));
+      if (q.kput && q.kput.length) S.push('Keputusan Mahkamah = ' + j(q.kput)); if (q.tahun && q.tahun.length) S.push('Tahun Selesai = ' + j(q.tahun));
+      if (q.noip) S.push('No. IP = ' + q.noip); if (q.pert && q.pert.length) S.push('Pertuduhan = ' + j(q.pert)); if (q.cari && q.cari.length) S.push('Carian = ' + j(q.cari));
+      if (S.length) P.push('Siasatan [' + S.join('; ') + ']');
+    }
   } catch (e) {}
   const pre = o.skip && o.skip.length ? 'Penapis aktif (selain ' + (o.skipLabel || 'yang dikawal laporan ini') + '): ' : 'Penapis aktif: ';
   return P.length ? pre + P.join(' · ') : (o.skip && o.skip.length ? 'Tiada penapis tambahan' : 'Tiada penapis aktif (semua data)');
