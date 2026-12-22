@@ -3591,7 +3591,7 @@
     <div class="footer-inner">
       <div class="footer-text">
         <div class="footer-title">CPO 2026</div>
-        <div class="footer-sub">&nbsp;·&nbsp;Versi 12.1&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
+        <div class="footer-sub">&nbsp;·&nbsp;Versi 12.2&nbsp;·&nbsp;Untuk Kegunaan CPO dan Cawangan berkaitan Sahaja&nbsp;·&nbsp;Bukan untuk Tatapan Umum&nbsp;·&nbsp;</div>
       </div>
     </div>
   </footer>
@@ -10224,11 +10224,13 @@ function sqSourceLabel() {         // pengepala: SUMBER → Rampasan / Siasatan 
   const line = (lbl, name, n, tip) => `<div${tip ? ' title="' + cpoEsc(tip) + '"' : ''}>${lbl}: ` + (name
     ? `<b>${cpoEsc(name)}</b> · ${nf(n)} rekod` : '<span style="opacity:.5">belum dimuat naik</span>') + '</div>';
   const rn = window.__sourceName || '', hasR = typeof rawData !== 'undefined' && rawData && rawData.length;
-  if (!rn && !hasR && !sqRegOK('sq') && !sqRegOK('mk')) { el.style.display = 'none'; el.innerHTML = ''; return; }
+  let wubN = 0, wubF = ''; try { wubN = WUB.items.length; wubF = WUB.fname || 'daftar dimuat'; } catch (e) {}
+  if (!rn && !hasR && !sqRegOK('sq') && !sqRegOK('mk') && !wubN) { el.style.display = 'none'; el.innerHTML = ''; return; }
   el.innerHTML = '<div style="letter-spacing:2px;font-size:9px;opacity:.7">SUMBER</div>'
     + line('Rampasan', rn || (hasR ? 'data dimuat' : ''), hasR ? rawData.length : 0, window.__sourceTip)
     + line('Siasatan', sqRegOK('sq') ? REGS.sq.fname : '', sqRegOK('sq') ? REGS.sq.rows.length : 0)
-    + line('Mahkamah', sqRegOK('mk') ? REGS.mk.fname : '', sqRegOK('mk') ? REGS.mk.rows.length : 0);
+    + line('Mahkamah', sqRegOK('mk') ? REGS.mk.fname : '', sqRegOK('mk') ? REGS.mk.rows.length : 0)
+    + line('Wang Uji Beli', wubN ? wubF : '', wubN);
   el.style.display = 'block';
 }
 function sqRenderBars(warn) {
@@ -11519,6 +11521,7 @@ function wubTab(t) {
 }
 function wubSetNote(color, text, append) {
   ['wub-note', 'wub-note-up'].forEach(id => { const n = document.getElementById(id); if (!n) return; if (color !== null) n.style.color = color; n.textContent = append ? n.textContent + text : text; });
+  try { sqSourceLabel(); } catch (e) {}
 }
 function wubTable(head, rows, foot) {
   let h = '<div class="kum-wrap"><table class="kum-tbl"><thead><tr>' + head.map((x, i) => '<th' + (i === 0 ? ' class="kum-l"' : '') + '>' + cpoEsc(x) + '</th>').join('') + '</tr></thead><tbody>';
